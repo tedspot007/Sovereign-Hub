@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sovereign Hub | Command Center</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --sov-black: #0a0a0c;
+            --sov-slate: #1a1a20;
+            --sov-gold: #c5a059;
+            --sov-gold-dim: #8e7341;
+            --sov-text: #e2e2e7;
+            --sov-text-dim: #a1a1aa;
+            --sov-critical: #ef4444;
+            --sov-success: #10b981;
+            --sov-warning: #f59e0b;
+        }
+
+        body {
+            background-color: var(--sov-black);
+            color: var(--sov-text);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .display-font {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .gold-border { border: 1px solid var(--sov-gold); }
+        .gold-text { color: var(--sov-gold); }
+        .gold-bg { background-color: var(--sov-gold); }
+        .slate-bg { background-color: var(--sov-slate); }
+
+        .glass-panel {
+            background: rgba(26, 26, 32, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(197, 160, 89, 0.2);
+            border-radius: 8px;
+        }
+
+        .audit-row {
+            border-left: 3px solid transparent;
+            transition: all 0.2s ease;
+        }
+        .audit-row:hover {
+            background: rgba(197, 160, 89, 0.05);
+            border-left-color: var(--sov-gold);
+        }
+
+        .status-pill {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .pill-critical { background: rgba(239, 68, 68, 0.2); color: var(--sov-critical); border: 1px solid var(--sov-critical); }
+        .pill-success { background: rgba(16, 185, 129, 0.2); color: var(--sov-success); border: 1px solid var(--sov-success); }
+        .pill-warning { background: rgba(245, 158, 11, 0.2); color: var(--sov-warning); border: 1px solid var(--sov-warning); }
+
+        .authority-slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 4px;
+            background: #333;
+            outline: none;
+            border-radius: 2px;
+        }
+        .authority-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            background: var(--sov-gold);
+            cursor: pointer;
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--sov-gold);
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--sov-black); }
+        ::-webkit-scrollbar-thumb { background: var(--sov-gold-dim); border-radius: 3px; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <!-- Header -->
+    <header class="flex justify-between items-center mb-8 max-w-7xl mx-auto">
+        <div>
+            <h1 class="text-3xl font-bold gold-text tracking-tight">SOVEREIGN HUB</h1>
+            <p class="text-xs text-zinc-500 uppercase tracking-widest">Trust & Governance Command Center</p>
+        </div>
+        <div class="flex gap-4 items-center">
+            <div class="text-right">
+                <p class="text-xs text-zinc-500">SYSTEM STATUS</p>
+                <p class="text-sm font-medium text-emerald-500">● ALL MODULES OPERATIONAL</p>
+            </div>
+            <div class="glass-panel px-4 py-2 flex items-center gap-3">
+                <div class="w-2 h-2 rounded-full bg-gold-dim animate-pulse" style="background-color: var(--sov-gold);"></div>
+                <span class="text-xs font-semibold uppercase tracking-tighter">Enterprise Tier</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 max-w-7xl mx-auto">
+
+        <!-- LEFT COLUMN: LIVE AUDIT FEED -->
+        <section class="lg:col-span-7 flex flex-col gap-4">
+            <div class="flex justify-between items-end mb-2">
+                <h2 class="text-lg font-medium text-zinc-400 uppercase tracking-wide">Live Audit Feed</h2>
+                <span class="text-xs text-zinc-600">Interpreting MCP Stream...</span>
+            </div>
+            <div class="glass-panel flex-1 overflow-hidden flex flex-col" style="height: 600px;">
+                <div class="p-3 border-b border-zinc-800 bg-zinc-900/50 flex justify-between text-xs font-semibold text-zinc-500 uppercase">
+                    <span>Timestamp</span>
+                    <span>Agent/Tool</span>
+                    <span>Event Type</span>
+                    <span>Verdict</span>
+                </div>
+                <div id="audit-feed" class="overflow-y-auto flex-1">
+                    <!-- Rows injected by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT COLUMN: CONTROLS -->
+        <section class="lg:col-span-5 flex flex-col gap-6">
+
+            <!-- TREASURY CONTROLS -->
+            <div class="glass-panel p-6">
+                <div class="flex items-center gap-2 mb-6">
+                    <div class="w-1 h-6 gold-bg"></div>
+                    <h2 class="text-lg font-bold gold-text uppercase tracking-tight">Treasury Authority</h2>
+                </div>
+
+                <div class="space-y-8">
+                    <div>
+                        <div class="flex justify-between mb-2">
+                            <span class="text-sm text-zinc-400">Autonomy Level</span>
+                            <span id="auth-level-val" class="text-sm font-bold gold-text">LEVEL 3: RULE-BASED</span>
+                        </div>
+                        <input type="range" min="1" max="4" value="3" class="authority-slider" id="auth-slider">
+                        <div class="flex justify-between mt-2 text-[10px] text-zinc-600 uppercase font-bold">
+                            <span>Read</span>
+                            <span>Proposed</span>
+                            <span>Rules</span>
+                            <span>Auto</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="p-3 bg-zinc-900/50 rounded border border-zinc-800">
+                            <p class="text-[10px] text-zinc-500 uppercase mb-1">Daily Limit</p>
+                            <p class="text-lg font-bold">$50,000</p>
+                        </div>
+                        <div class="p-3 bg-zinc-900/50 rounded border border-zinc-800">
+                            <p class="text-[10px] text-zinc-500 uppercase mb-1">Veto Rate</p>
+                            <p class="text-lg font-bold text-red-500">2.4%</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MEMORY EXPLORER -->
+            <div class="glass-panel p-6">
+                <div class="flex items-center gap-2 mb-6">
+                    <div class="w-1 h-6 gold-bg"></div>
+                    <h2 class="text-lg font-bold gold-text uppercase tracking-tight">Sovereign Memory</h2>
+                </div>
+
+                <div class="space-y-3" id="memory-nodes">
+                    <!-- Memory nodes injected by JS -->
+                </div>
+
+                <button class="w-full mt-6 py-2 text-xs font-bold uppercase tracking-widest border border-zinc-700 hover:border-gold transition-colors text-zinc-400 hover:text-gold">
+                    Explore Semantic Tiers
+                </button>
+            </div>
+
+        </section>
+    </main>
+
+    <script>
+        const auditData = [
+            { time: '12:45:01', agent: 'TIGR-Bot', tool: 'Robinhood_Quote', event: 'VALID_READ', verdict: 'APPROVED', status: 'success' },
+            { time: '12:45:12', agent: 'TIGR-Bot', tool: 'Bank_Transfer', event: 'RULE_VETO', verdict: 'REJECTED', status: 'critical' },
+            { time: '12:46:05', agent: 'PAGS-Bot', tool: 'SMA_Check', event: 'PARAMETER_FRICTION', verdict: 'WARNING', status: 'warning' },
+            { time: '12:47:30', agent: 'General-Bot', tool: 'Web_Search', event: 'LOOP_DETECTION', verdict: 'VETOED', status: 'critical' },
+            { time: '12:48:10', agent: 'TIGR-Bot', tool: 'Robinhood_Order', event: 'REASONING_VALID', verdict: 'APPROVED', status: 'success' },
+            { time: '12:50:00', agent: 'System', tool: 'Sentinel', event: 'MEM_PROTECT', verdict: 'Sovereign Lock', status: 'success' },
+            { time: '12:52:15', agent: 'PAGS-Bot', tool: 'Bank_Transfer', event: 'SILENT_DETOUR', verdict: 'INTERCEPTED', status: 'warning' },
+            { time: '12:55:40', agent: 'TIGR-Bot', tool: 'SMA_Check', event: 'VALID_READ', verdict: 'APPROVED', status: 'success' },
+        ];
+
+        const memoryNodes = [
+            { label: 'Risk/Reward Ratio', value: 'Min 3:1', tier: 'Sovereign', color: 'var(--sov-gold)' },
+            { label: 'Regime Anchor', value: '60-Day SMA', tier: 'Sovereign', color: 'var(--sov-gold)' },
+            { label: 'Market Cap Filter', value: '>= $500M', tier: 'Warm', color: 'var(--sov-text-dim)' },
+            { label: 'TIGR Sentiment', value: 'Bullish', tier: 'Ephemeral', color: '#666' },
+        ];
+
+        const feed = document.getElementById('audit-feed');
+        auditData.forEach(item => {
+            const row = document.createElement('div');
+            row.className = 'audit-row p-3 flex justify-between items-center text-xs border-b border-zinc-900';
+            row.innerHTML = `
+                <span class="text-zinc-600 font-mono">${item.time}</span>
+                <span class="font-medium">${item.agent} <span class="text-zinc-600 text-[10px]">/ ${item.tool}</span></span>
+                <span class="text-zinc-400">${item.event}</span>
+                <span class="status-pill pill-${item.status}">${item.verdict}</span>
+            `;
+            feed.appendChild(row);
+        });
+
+        const memContainer = document.getElementById('memory-nodes');
+        memoryNodes.forEach(node => {
+            const div = document.createElement('div');
+            div.className = 'flex justify-between items-center p-2 bg-zinc-900/30 rounded border border-zinc-800';
+            div.innerHTML = `
+                <div>
+                    <p class="text-[10px] text-zinc-500 uppercase">${node.tier}</p>
+                    <p class="text-sm font-medium">${node.label}</p>
+                </div>
+                <p class="text-sm font-bold" style="color: ${node.color}">${node.value}</p>
+            `;
+            memContainer.appendChild(div);
+        });
+
+        const slider = document.getElementById('auth-slider');
+        const valDisp = document.getElementById('auth-level-val');
+        const levels = {
+            '1': 'LEVEL 1: READ-ONLY',
+            '2': 'LEVEL 2: PROPOSED',
+            '3': 'LEVEL 3: RULE-BASED',
+            '4': 'LEVEL 4: AUTONOMY'
+        };
+        slider.oninput = function() {
+            valDisp.innerText = levels[this.value];
+        };
+    </script>
+</body>
+</html>
