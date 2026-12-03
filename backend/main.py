@@ -22,6 +22,11 @@ STRIPE_PRICE_IDS = {
 app = FastAPI(title="Sovereign Hub Backend")
 
 DB_PATH = os.getenv("DATABASE_URL", "sqlite:///./sovereign_hub.db").replace("sqlite:///", "")
+# CLOUD STABILITY FIX: Force DB to /tmp on Railway to prevent permission crashes
+if os.environ.get("RAILWAY_ENVIRONMENT") or "railway" in os.getenv("HOSTNAME", "").lower():
+    if not DB_PATH.startswith("/tmp/"):
+        DB_PATH = os.path.join("/tmp", os.path.basename(DB_PATH))
+
 if os.environ.get("RAILWAY_ENVIRONMENT") or "railway" in os.getenv("HOSTNAME", "").lower():
     # Ensure DB is in a writable directory on Railway
     if not DB_PATH.startswith("/tmp/"):
