@@ -1,0 +1,24 @@
+import os
+import sys
+
+# INSTITUTIONAL PATH LOCK: Resolve project root dynamically
+# This ensures the app finds the 'backend' package regardless of where it is deployed
+current_dir = os.path.dirname(os.path.abspath(__file__))
+# In Railway/Docker, the root is usually the current directory
+project_root = current_dir
+if project_root not in sys.path:
+    sys.path.insert(0, project_root)
+
+import uvicorn
+try:
+    from backend.main import app
+except ImportError:
+    # Fallback for different directory structures (e.g. if run from inside /backend)
+    sys.path.insert(0, os.path.abspath(os.path.join(current_dir, "..")))
+    from backend.main import app
+
+if __name__ == "__main__":
+    # DYNAMIC PORT BINDING: Use the PORT provided by Railway/Cloud or default to 8000
+    port = int(os.environ.get("PORT", 8000))
+    print(f"Sovereign Hub starting on port {port}...")
+    uvicorn.run(app, host="0.0.0.0", port=port)
