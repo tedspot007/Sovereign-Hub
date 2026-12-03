@@ -1,0 +1,7 @@
+# Railway / Render Configuration
+[build]
+docker = true
+
+[deploy]
+healthcheck_path = "/api/system-status"
+healthcheck_timeout = 30

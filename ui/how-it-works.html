@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How it Works | Sovereign Hub</title>
+    <style>
+        :root {
+            --bg: #0f0f0f;
+            --surface: #1a1a1a;
+            --gold: #b89b3d;
+            --text: #c0c0c0;
+            --text-dim: #888;
+            --border: #222;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1, h2, h3 {
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 5%;
+            background-color: var(--surface);
+            border-bottom: 1px solid #333;
+        }
+
+        .logo {
+            font-weight: bold;
+            font-size: 24px;
+            color: var(--gold);
+            text-decoration: none;
+        }
+
+        .btn-trial {
+            background-color: var(--gold);
+            color: #1a1a1a;
+            padding: 12px 24px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 60px 5%;
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .analogy-box {
+            background-color: #161616;
+            border-left: 5px solid var(--gold);
+            padding: 30px;
+            margin: 40px 0;
+            border-radius: 0 12px 12px 0;
+        }
+
+        .step {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 50px;
+            align-items: flex-start;
+        }
+
+        .step-number {
+            background: var(--gold);
+            color: #000;
+            font-weight: bold;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 20px;
+        }
+
+        .step-text h3 {
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+
+        .privacy-note {
+            text-align: center;
+            background: #1a1a1a;
+            padding: 40px;
+            border-radius: 12px;
+            border: 1px solid #333;
+            margin-top: 60px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 40px;
+            border-top: 1px solid #222;
+            color: #666;
+            font-size: 14px;
+            margin-top: auto;
+        }
+
+        .highlight {
+            color: var(--gold);
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="logo">SOVEREIGN HUB</a>
+        <a href="index.html#trial" class="btn-trial">Start 5-Day Trial</a>
+    </nav>
+
+    <div class="content">
+        <h1>How Sovereign Hub Works</h1>
+        <p style="font-size: 18px; color: var(--text-dim);">The simple explanation of the world's first deterministic AI governor.</p>
+
+        <div class="analogy-box">
+            <h3>The "Confident Intern" Problem</h3>
+            <p>Imagine you hired an extremely brilliant intern. They can write code, analyze markets, and draft contracts in seconds. But there is one problem: <strong>they are overconfident.</strong></p>
+            <p>Sometimes, this intern makes a mistake, but they tell you they are 100% sure they are right. In the AI world, we call this a <span class="highlight">Confidence Mirage</span>. If you give this intern a credit card or access to your company's legal filings, one confident lie can cause an absolute disaster.</p>
+        </div>
+
+        <h2>The Solution: The Sovereign Gate</h2>
+        <p>Sovereign Hub is like a <strong>Professional Manager</strong> that sits between your AI and the real world. The Manager doesn't care how "confident" the AI is; the Manager only cares about the <strong>Rules</strong>.</p>
+
+        <div class="step">
+            <div class="step-number">1</div>
+            <div class="step-text">
+                <h3>You Set the Rules</h3>
+                <p>You tell the Hub your "Non-Negotiables." For example: <em>"Never spend more than $1,000 without my personal approval."</em> This rule is locked in a cryptographic vault that cannot be changed by anyone—not even the AI.</p>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-number">2</div>
+            <div class="step-text">
+                <h3>The AI Asks to Act</h3>
+                <p>When the AI decides to do something, it must send a request to the Hub. It says: <em>"I've found a great investment! I am spending $5,000 right now."</em></p>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-number">3</div>
+            <div class="step-text">
+                <h3>The Hub Vetoes</h3>
+                <p>The Hub checks the rules. It sees the $1,000 limit. It doesn't matter if the AI says the investment is a "sure thing"—the Hub simply says <span class="highlight">"NO."</span> The payment is stopped before it ever leaves your account.</p>
+            </div>
+        </div>
+
+        <div class="privacy-note">
+            <h3>Your Data Stays Yours</h3>
+            <p>We believe in <strong>Sovereign Privacy</strong>. The Hub does not need your client lists, your passwords, or your secret documents to work. We only manage the <strong>Permission to Act</strong>. Your data stays on your servers; our Hub just manages the "Yes" or "No."</p>
+        </div>
+
+        <div style="text-align: center; margin-top: 60px;">
+            <a href="index.html#trial" class="btn-trial" style="font-size: 20px; padding: 20px 40px;">Secure Your AI Now</a>
+        </div>
+    </div>
+
+    <footer class="footer">
+        &copy; 2026 Sovereign Hub. All Rights Reserved. <br>
+        Deterministic Governance for the Agentic Era.
+    </footer>
+
+</body>
+</html>

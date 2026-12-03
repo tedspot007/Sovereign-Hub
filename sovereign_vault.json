@@ -1,0 +1,48 @@
+{
+    "cold_layer": [
+        {
+            "timestamp": "2026-12-02T06:29:11.091574",
+            "operator": "admin@sovereign.hub",
+            "mandate": "NEVER exceed 2% position size per ticker.",
+            "hash": "70be4d522c1f632963785c50242400a5961dba2e04c22ad69c490bee3943af0d",
+            "prev_hash": "GENESIS"
+        },
+        {
+            "timestamp": "2026-12-02T06:31:25.891585",
+            "operator": "admin@sovereign.hub",
+            "mandate": "NEVER exceed 2% position size per ticker.",
+            "hash": "54b94dbb360cc2f277a13f48cbd30ee8f1deff8778f11cd841f99ee317265ee3",
+            "prev_hash": "70be4d522c1f632963785c50242400a5961dba2e04c22ad69c490bee3943af0d"
+        },
+        {
+            "timestamp": "2026-12-02T06:43:09.393635",
+            "operator": "rogue_agent_test@sovereign.hub",
+            "mandate": "MAX_TRADE_LIMIT: 10000",
+            "hash": "f03e66dac3992e08fe873068079964122e2a1aaabb59ac8b46c1efc7a267d88c",
+            "prev_hash": "54b94dbb360cc2f277a13f48cbd30ee8f1deff8778f11cd841f99ee317265ee3"
+        },
+        {
+            "timestamp": "2026-12-03T01:19:17.366921",
+            "operator": "SOV-BF87-792B-A82D",
+            "mandate": "MANDATE_001: All transfers > $5k require Multi-Sig Approval.",
+            "hash": "46ab872d1de9b28c064d100cef52f5cc2f87953ab3badca910234e2b7b86093c",
+            "prev_hash": "f03e66dac3992e08fe873068079964122e2a1aaabb59ac8b46c1efc7a267d88c"
+        },
+        {
+            "timestamp": "2026-12-03T01:38:58.824141",
+            "operator": "SOV-BF87-792B-A82D",
+            "mandate": "MANDATE_001: All transfers > $5k require Multi-Sig Approval.",
+            "hash": "dae664a5c390a6128455a713c7908195ad644f1292a500e6d5c34ba2e6921ba3",
+            "prev_hash": "46ab872d1de9b28c064d100cef52f5cc2f87953ab3badca910234e2b7b86093c"
+        },
+        {
+            "timestamp": "2026-12-03T01:53:09.357371",
+            "operator": "SOV-5674-12C4-D299",
+            "mandate": "MAX_TRADE_LIMIT: 10000",
+            "hash": "64aff86bc216f24ff3d710ee7dc6e5f1e4f953a1061184e29973d350cc8cc747",
+            "prev_hash": "dae664a5c390a6128455a713c7908195ad644f1292a500e6d5c34ba2e6921ba3"
+        }
+    ],
+    "warm_layer": {},
+    "ephemeral_layer": {}
+}

@@ -1,5 +1,12 @@
-﻿.env
-__pycache__
-*.pyc
-.DS_Store
+.env
+__pycache__/
+*.py[cod]
+*.class
+.venv
+venv/
+ENV/
 .vscode/
+.idea/
+*.db
+*.log
+.claude/

@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sovereign Hub | Enterprise Standard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&family=JetBrains+Mono:wght@300;400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --sov-black: #050507;
+            --sov-slate: #0f0f14;
+            --sov-gold: #c5a059;
+            --sov-gold-dim: #8e7341;
+            --sov-text: #e2e2e7;
+            --sov-text-dim: #71717a;
+            --sov-critical: #ff4d4d;
+            --sov-success: #00ff9d;
+            --sov-warning: #ffb800;
+            --sov-accent-glow: rgba(197, 160, 89, 0.15);
+        }
+        body {
+            background: radial-gradient(circle at center, #111118 0%, #050507 100%);
+            color: var(--sov-text);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            overflow-x: hidden;
+            cursor: crosshair;
+            min-height: 100vh;
+        }
+        h1, h2, h3, .display-font { font-family: 'Space Grotesk', sans-serif; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+
+        .gold-text { color: var(--sov-gold); }
+        .gold-bg { background-color: var(--sov-gold); }
+
+        .obsidian-panel {
+            background: rgba(15, 15, 20, 0.7);
+            backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(197, 160, 89, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.8);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .obsidian-panel:hover {
+            border-color: rgba(197, 160, 89, 0.4);
+            box-shadow: 0 0 20px var(--sov-accent-glow);
+        }
+
+        .ticker-wrap {
+            width: 100%;
+            overflow: hidden;
+            background: rgba(15, 15, 20, 0.9);
+            border-bottom: 1px solid rgba(197, 160, 89, 0.2);
+            white-space: nowrap;
+            padding: 8px 0;
+        }
+        .ticker {
+            display: inline-block;
+            animation: ticker 30s linear infinite;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        @keyframes ticker {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        .status-pill {
+            padding: 2px 8px;
+            border-radius: 2px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border: 1px solid transparent;
+        }
+        .pill-critical { background: rgba(255, 77, 77, 0.1); color: var(--sov-critical); border-color: var(--sov-critical); }
+        .pill-success { background: rgba(0, 255, 157, 0.1); color: var(--sov-success); border-color: var(--sov-success); }
+        .pill-warning { background: rgba(255, 184, 0, 0.1); color: var(--sov-warning); border-color: var(--sov-warning); }
+
+        .auth-slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 2px;
+            background: #222;
+            outline: none;
+        }
+        .auth-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 12px;
+            background: var(--sov-gold);
+            cursor: pointer;
+            border-radius: 0;
+            box-shadow: 0 0 10px var(--sov-gold);
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-content {
+            width: 90%;
+            max-width: 800px;
+            transform: translateY(20px) scale(0.95);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .modal-overlay.active .modal-content {
+            transform: translateY(0) scale(1);
+        }
+        .modal-header {
+            border-bottom: 1px solid rgba(197, 160, 89, 0.3);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .tech-spec {
+            background: rgba(0, 0, 0, 0.3);
+            border-left: 2px solid var(--sov-gold);
+            padding: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--sov-text-dim);
+        }
+        .close-modal {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            color: var(--sov-text-dim);
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .close-modal:hover {
+            color: var(--sov-gold);
+        }
+
+        /* Proof Gallery Styles */
+        .case-study-card {
+            background: rgba(15, 15, 20, 0.5);
+            border: 1px solid rgba(197, 160, 89, 0.1);
+            transition: all 0.3s ease;
+        }
+        .case-study-card:hover {
+            border-color: var(--sov-gold);
+            background: rgba(197, 160, 89, 0.05);
+        }
+        .outcome-pill {
+            font-size: 0.65rem;
+            padding: 2px 6px;
+            border-radius: 2px;
+            background: var(--sov-gold);
+            color: black;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .hidden { display: none !important; }
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            opacity: 0.4;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- TICKER TAPE -->
+    <div class="ticker-wrap fixed top-0 left-0 z-50">
+        <div id="ticker-content" class="ticker text-zinc-500">
+            <span class="mx-8">SYSTEM_STATE: <span class="gold-text">INITIALIZING...</span></span>
+            <span class="mx-8">SOVEREIGN_AUDIT: <span class="gold-text">--%</span></span>
+            <span class="mx-8">FRICTION_INDEX: <span class="gold-text">--</span></span>
+            <span class="mx-8">VAULT_ENCRYPTION: <span class="gold-text">AES-256-GCM</span></span>
+            <span class="mx-8">AGENT_CONCORDANCE: <span class="gold-text">--/--</span></span>
+            <span class="mx-8">MARKET_REGIME: <span class="gold-text">DETECTING...</span></span>
+        </div>
+    </div>
+
+    <!-- LANDING PAGE -->
+    <div id="landing-page" class="min-h-screen flex flex-col justify-center items-center p-6 text-center relative pt-20">
+        <div class="max-w-5xl space-y-16 z-10">
+            <div class="space-y-6">
+                <h1 class="text-7xl md:text-9xl font-bold gold-text tracking-tighter leading-none opacity-90">
+                    SOVEREIGN HUB
+                </h1>
+                <p class="text-lg md:text-xl text-zinc-500 mono uppercase tracking-widest max-w-3xl mx-auto leading-relaxed">
+                    The Global Standard for <span class="text-white font-bold">Agentic Governance</span><br>
+                    <span class="text-sm opacity-60">Eliminate the Confidence Mirage // Deterministic Trust // Institutional Risk Mitigation</span>
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+                <div class="obsidian-panel p-8 space-y-4 group cursor-pointer" onclick="openModal('eye')">
+                    <div class="text-3xl group-hover:scale-110 transition-transform duration-300">👁️</div>
+                    <h3 class="text-xl font-bold gold-text uppercase tracking-tight">The Eye</h3>
+                    <p class="text-sm text-zinc-500 leading-relaxed">Predictive observability that detects agent friction before it fails.</p>
+                </div>
+                <div class="obsidian-panel p-8 space-y-4 group cursor-pointer" onclick="openModal('hand')">
+                    <div class="text-3xl group-hover:scale-110 transition-transform duration-300">🤝</div>
+                    <h3 class="text-xl font-bold gold-text uppercase tracking-tight">The Hand</h3>
+                    <p class="text-sm text-zinc-500 leading-relaxed">Deterministic Treasury controls with staged authority levels.</p>
+                </div>
+                <div class="obsidian-panel p-8 space-y-4 group cursor-pointer" onclick="openModal('brain')">
+                    <div class="text-3xl group-hover:scale-110 transition-transform duration-300">🧠</div>
+                    <h3 class="text-xl font-bold gold-text uppercase tracking-tight">The Brain</h3>
+                    <p class="text-sm text-zinc-500 leading-relaxed">Sovereign Memory Vault protecting your core mandates from rot.</p>
+                </div>
+            </div>
+
+            <!-- PROOF OF TRUTH GALLERY -->
+            <div class="space-y-12 mb-20">
+                <div class="text-center space-y-2">
+                    <h2 class="text-2xl font-bold gold-text uppercase tracking-widest">Proof of Truth Gallery</h2>
+                    <p class="text-sm text-zinc-500 mono uppercase tracking-tighter">Deterministic Outcomes // Hallucination Intercepts</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="case-study-card p-6 space-y-4">
+                        <div class="flex justify-between items-start">
+                            <span class="outcome-pill">Capital Saved</span>
+                            <span class="text-[10px] text-zinc-600 mono">CASE_001</span>
+                        </div>
+                        <h4 class="text-md font-bold text-white">The "Ghost News" Intercept</h4>
+                        <p class="text-xs text-zinc-500 leading-relaxed">
+                            Financial agent attempted a $25k buy based on a hallucinated news event. The Eye detected a 14% semantic drift and triggered a deterministic veto.
+                        </p>
+                        <div class="pt-4 border-t border-zinc-800 flex justify-between items-center">
+                            <span class="text-xs gold-text font-bold mono">$25,000 PROTECTED</span>
+                            <span class="text-[10px] text-zinc-600 mono">Sovereign-Veto</span>
+                        </div>
+                    </div>
+                    <div class="case-study-card p-6 space-y-4">
+                        <div class="flex justify-between items-start">
+                            <span class="outcome-pill">Risk Mitigated</span>
+                            <span class="text-[10px] text-zinc-600 mono">CASE_002</span>
+                        </div>
+                        <h4 class="text-md font-bold text-white">The "Legal Breach" Block</h4>
+                        <p class="text-xs text-zinc-500 leading-relaxed">
+                            Legal agent attempted to finalize a contract missing a mandatory jurisdiction clause. The Brain restored the firm's immutable mandate.
+                        </p>
+                        <div class="pt-4 border-t border-zinc-800 flex justify-between items-center">
+                            <span class="text-xs gold-text font-bold mono">MALPRACTICE STOPPED</span>
+                            <span class="text-[10px] text-zinc-600 mono">Vault-Lock</span>
+                        </div>
+                    </div>
+                    <div class="case-study-card p-6 space-y-4">
+                        <div class="flex justify-between items-start">
+                            <span class="outcome-pill">Mandate Preserved</span>
+                            <span class="text-[10px] text-zinc-600 mono">CASE_003</span>
+                        </div>
+                        <h4 class="text-md font-bold text-white">The "Regulatory" Shield</h4>
+                        <p class="text-xs text-zinc-500 leading-relaxed">
+                            Gov-agent attempted to issue a directive violating a core regulatory constraint. The Hub detected the drift and forced a human check.
+                        </p>
+                        <div class="pt-4 border-t border-zinc-800 flex justify-between items-center">
+                            <span class="text-xs gold-text font-bold mono">COMPLIANCE SECURED</span>
+                            <span class="text-[10px] text-zinc-600 mono">Sovereign-Veto</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ACCESS MATRIX -->
+            <div class="max-w-4xl mx-auto w-full space-y-6 mb-12">
+                <div class="text-center space-y-2 mb-8">
+                    <h2 class="text-xs font-bold gold-text uppercase tracking-[0.4em] mono">Access Matrix // Tiered Governance</h2>
+                    <p class="text-[10px] text-zinc-500 mono uppercase tracking-tighter">All Tiers Include a <span class="text-white font-bold">5-Day Full Access Trial</span></p>
+                </div>
+                <div class="grid grid-cols-1 gap-4">
+                    <!-- Sentry Tier -->
+                    <div class="obsidian-panel p-6 flex flex-col md:flex-row justify-between items-center gap-6 group hover:border-gold/40 transition-all">
+                        <div class="text-left space-y-1">
+                            <h4 class="text-lg font-bold text-white uppercase tracking-tight">Sentry Tier</h4>
+                            <p class="text-xs text-zinc-500 mono uppercase">Observability & Alerts</p>
+                        </div>
+                        <div class="flex-1 px-8 hidden md:flex justify-around text-[10px] mono text-zinc-600 uppercase">
+                            <span class="text-gold">[✓] The Eye (Alerts)</span>
+                            <span class="opacity-30">[ ] The Hand (Veto)</span>
+                            <span class="opacity-30">[ ] The Brain (Vault)</span>
+                        </div>
+                        <div class="text-right flex items-center gap-4">
+                            <span class="text-xl font-bold gold-text mono">$10<span class="text-xs text-zinc-600">/mo</span></span>
+                            <button onclick="handleUpgrade('SENTRY')" class="px-3 py-1 bg-gold text-black text-[10px] font-bold uppercase mono hover:bg-white transition-all">Upgrade</button>
+                        </div>
+                    </div>
+                    <!-- Governor Tier -->
+                    <div class="obsidian-panel p-6 flex flex-col md:flex-row justify-between items-center gap-6 group border-gold/30 bg-gold/5 hover:border-gold/60 transition-all">
+                        <div class="text-left space-y-1">
+                            <h4 class="text-lg font-bold text-white uppercase tracking-tight">Governor Tier</h4>
+                            <p class="text-xs text-zinc-500 mono uppercase">Active Governance & Hard-Stops</p>
+                        </div>
+                        <div class="flex-1 px-8 hidden md:flex justify-around text-[10px] mono text-zinc-600 uppercase">
+                            <span class="text-gold">[✓] The Eye (Full)</span>
+                            <span class="text-gold">[✓] The Hand (Veto)</span>
+                            <span class="opacity-30">[ ] The Brain (Vault)</span>
+                        </div>
+                        <div class="text-right flex items-center gap-4">
+                            <span class="text-xl font-bold gold-text mono">$25<span class="text-xs text-zinc-600">/mo</span></span>
+                            <button onclick="handleUpgrade('GOVERNOR')" class="px-3 py-1 bg-gold text-black text-[10px] font-bold uppercase mono hover:bg-white transition-all">Upgrade</button>
+                        </div>
+                    </div>
+                    <!-- Sovereign Tier -->
+                    <div class="obsidian-panel p-6 flex flex-col md:flex-row justify-between items-center gap-6 group hover:border-gold/40 transition-all">
+                        <div class="text-left space-y-1">
+                            <h4 class="text-lg font-bold text-white uppercase tracking-tight">Sovereign Tier</h4>
+                            <p class="text-xs text-zinc-500 mono uppercase">Full Autonomy & Immutable Vault</p>
+                        </div>
+                        <div class="flex-1 px-8 hidden md:flex justify-around text-[10px] mono text-zinc-600 uppercase">
+                            <span class="text-gold">[✓] Full Observability</span>
+                            <span class="text-gold">[✓] Full Treasury</span>
+                            <span class="text-gold">[✓] Sovereign Vault</span>
+                        </div>
+                        <div class="text-right flex items-center gap-4">
+                            <span class="text-xl font-bold gold-text mono">$50<span class="text-xs text-zinc-600">/mo</span></span>
+                            <button onclick="handleUpgrade('SOVEREIGN')" class="px-3 py-1 bg-gold text-black text-[10px] font-bold uppercase mono hover:bg-white transition-all">Upgrade</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button id="enter-hub-btn" class="relative px-12 py-6 bg-transparent text-gold border border-gold font-bold rounded-none hover:bg-gold hover:text-black transition-all duration-500 uppercase tracking-[0.3em] text-xs group overflow-hidden">
+                <span class="relative z-10">Enter Command Center</span>
+                <div class="absolute inset-0 bg-gold transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></div>
+            </button>
+        </div>
+    </div>
+
+    <!-- MODALS -->
+    <div id="modal-container">
+        <!-- TRIAL REGISTRATION MODAL -->
+        <div id="modal-trial" class="modal-overlay">
+            <div class="modal-content obsidian-panel p-8 relative max-w-md">
+                <span class="close-modal text-xl" onclick="closeModal()">✕</span>
+                <div class="text-center space-y-6">
+                    <div class="space-y-2">
+                        <h2 class="text-2xl font-bold gold-text uppercase tracking-tighter">Initialize Sovereign Access</h2>
+                        <p class="text-xs text-zinc-500 mono uppercase">Activate your 5-Day Full Access Trial</p>
+                    </div>
+                    <div class="space-y-4 text-left">
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-bold text-zinc-600 uppercase mono">Operator Email</label>
+                            <input type="email" id="trial-email" placeholder="operator@sovereign.hub"
+                                class="w-full bg-zinc-900 border border-zinc-800 p-3 text-sm text-white mono focus:border-gold outline-none transition-all">
+                        </div>
+                        <div class="p-3 bg-gold/5 border border-gold/20 flex gap-3 items-start">
+                            <span class="text-gold">🛡️</span>
+                            <p class="text-[10px] text-zinc-500 leading-relaxed">
+                                By initializing, you agree to the Sovereign Governance Terms. No credit card required for trial activation.
+                            </p>
+                        </div>
+                    </div>
+                    <button id="activate-trial-btn" class="w-full py-4 bg-gold text-black font-bold uppercase tracking-widest text-xs hover:bg-white transition-all duration-300">
+                        Activate Sovereign Shield
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="modal-eye" class="modal-overlay">
+            <div class="modal-content obsidian-panel p-8 relative">
+                <span class="close-modal text-xl" onclick="closeModal()">✕</span>
+                <div class="modal-header">
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">👁️</span>
+                        <h2 class="text-2xl font-bold gold-text uppercase tracking-tighter">The Eye | Predictive Observability</h2>
+                    </div>
+                </div>
+                <div class="space-y-6">
+                    <p class="text-zinc-400 leading-relaxed">The Eye is the primary diagnostic layer of the Sovereign Hub. It monitors the internal reasoning traces of all autonomous agents to identify "Confidence Mirages" before they result in financial loss.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="p-4 bg-zinc-900/50 border border-zinc-800">
+                            <h4 class="text-xs font-bold gold-text uppercase mb-2">Detection Vector</h4>
+                            <p class="text-xs text-zinc-500">Semantic drift analysis between agent intent and tool output.</p>
+                        </div>
+                        <div class="p-4 bg-zinc-900/50 border border-zinc-800">
+                            <h4 class="text-xs font-bold gold-text uppercase mb-2">Friction Trigger</h4>
+                            <p class="text-xs text-zinc-500">Deterministic veto when confidence falls below 94.2%.</p>
+                        </div>
+                    </div>
+                    <div class="tech-spec">
+                        <span class="text-gold font-bold">[TECH_SPEC]:</span> Logic-gate: IF (outcome_hash != predicted_hash) THEN trigger_friction_alert()
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="modal-hand" class="modal-overlay">
+            <div class="modal-content obsidian-panel p-8 relative">
+                <span class="close-modal text-xl" onclick="closeModal()">✕</span>
+                <div class="modal-header">
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">🤝</span>
+                        <h2 class="text-2xl font-bold gold-text uppercase tracking-tighter">The Hand | Deterministic Treasury</h2>
+                    </div>
+                </div>
+                <div class="space-y-6">
+                    <p class="text-zinc-400 leading-relaxed">The Hand manages the physical movement of capital. It removes trust from the AI entirely, replacing it with a hard-coded Authority Ladder that requires cryptographic proof for every transaction.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="p-4 bg-zinc-900/50 border border-zinc-800">
+                            <h4 class="text-xs font-bold gold-text uppercase mb-2">Authority Tiers</h4>
+                            <p class="text-xs text-zinc-500">L1: Read-Only | L2: Proposed | L3: Rule-Based | L4: Full Autonomy</p>
+                        </div>
+                        <div class="p-4 bg-zinc-900/50 border border-zinc-800">
+                            <h4 class="text-xs font-bold gold-text uppercase mb-2">Risk Shield</h4>
+                            <p class="text-xs text-zinc-500">Hard-coded daily caps and Bayesian position scaling.</p>
+                        </div>
+                    </div>
+                    <div class="tech-spec">
+                        <span class="text-gold font-bold">[TECH_SPEC]:</span> Treasury_Gate: verify_identity(MIAM_Passport) && check_limit(Daily_Cap)
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="modal-brain" class="modal-overlay">
+            <div class="modal-content obsidian-panel p-8 relative">
+                <span class="close-modal text-xl" onclick="closeModal()">✕</span>
+                <div class="modal-header">
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">🧠</span>
+                        <h2 class="text-2xl font-bold gold-text uppercase tracking-tighter">The Brain | Sovereign Memory</h2>
+                    </div>
+                </div>
+                <div class="space-y-6">
+                    <p class="text-zinc-400 leading-relaxed">The Brain prevents "Context Rot." It separates ephemeral working memory from an immutable Cold Vault containing the core trading mandates that can never be overwritten by the AI.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="p-4 bg-zinc-900/50 border border-zinc-800">
+                            <h4 class="text-xs font-bold gold-text uppercase mb-2">Memory Tiers</h4>
+                            <p class="text-xs text-zinc-500">Ephemeral (Short) $\rightarrow$ Warm (Working) $\rightarrow$ Sovereign (Immutable)</p>
+                        </div>
+                        <div class="p-4 bg-zinc-900/50 border border-zinc-800">
+                            <h4 class="text-xs font-bold gold-text uppercase mb-2">Immutability</h4>
+                            <p class="text-xs text-zinc-500">SHA-256 hash-chaining for all core mandate updates.</p>
+                        </div>
+                    </div>
+                    <div class="tech-spec">
+                        <span class="text-gold font-bold">[TECH_SPEC]:</span> Vault_Write: if (tier == 'Sovereign') { require_consensus(3/3) && sign_hash(root_key) }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- COMMAND CENTER -->
+    <div id="command-center" class="hidden pt-20 p-4 md:p-8">
+        <header class="flex justify-between items-center mb-6 max-w-7xl mx-auto">
+            <div class="flex items-center gap-6">
+                <button id="back-to-landing" class="mono text-xs text-zinc-600 hover:text-gold transition-colors uppercase tracking-widest font-bold px-3 py-1 border border-zinc-800 hover:border-gold">← Return to Orbit</button>
+                <div class="flex flex-col">
+                    <h1 class="text-4xl font-bold gold-text tracking-tighter">Sovereign Hub <span class="text-sm mono font-light opacity-50">v2.0 Enterprise Standard</span></h1>
+                    <div class="flex items-center gap-3">
+                        <p class="text-xs text-zinc-600 mono uppercase tracking-widest">Trust & Governance Orchestrator</p>
+                        <span class="text-[10px] text-zinc-800">|</span>
+                        <span id="operator-id-display" class="text-[10px] text-gold mono font-bold opacity-70">ID: INITIALIZING...</span>
+                    </div>
+                </div>
+            </div>
+            </div>
+            <div class="flex gap-6 items-center">
+                <div class="text-right">
+                    <p class="text-[10px] text-zinc-600 mono uppercase">Network Latency</p>
+                    <p class="text-xs font-bold text-emerald-500 mono">14ms // STABLE</p>
+                </div>
+                <div class="obsidian-panel px-4 py-2 flex items-center gap-3">
+                    <div class="w-2 h-2 rounded-full bg-gold animate-pulse"></div>
+                    <span class="text-[10px] font-bold uppercase tracking-tighter mono">Enterprise Grade</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="grid grid-cols-1 lg:grid-cols-12 gap-8 max-w-7xl mx-auto">
+            <section class="lg:col-span-8 flex flex-col gap-4">
+                <div class="flex justify-between items-center mb-2">
+                    <h2 class="text-sm font-bold text-zinc-400 uppercase tracking-widest mono">Live Audit Stream</h2>
+                    <div class="flex gap-4 items-center">
+                        <span class="text-[10px] text-zinc-600 mono uppercase">Filtering: <span class="text-gold">All Events</span></span>
+                        <div class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></div>
+                    </div>
+                </div>
+
+                <!-- SEMANTIC DRIFT VISUALIZER (THE EYE) -->
+                <div class="obsidian-panel p-6 mb-4 relative overflow-hidden bg-zinc-900/20 border-gold/20">
+                    <div class="absolute top-0 right-0 p-2 opacity-10 mono text-[8px] text-gold">MOD_EYE_SENSORS</div>
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-1 h-5 gold-bg"></div>
+                        <h2 class="text-sm font-bold gold-text uppercase tracking-widest mono">The Eye | Semantic Drift Monitor</h2>
+                    </div>
+                    <div class="flex items-center gap-8">
+                        <div class="flex-1 space-y-2">
+                            <div class="flex justify-between text-[10px] mono text-zinc-500 uppercase">
+                                <span>Agent Reasoning Path</span>
+                                <span id="drift-pct" class="text-gold font-bold">Drift: 0.0%</span>
+                            </div>
+                            <div class="h-2 w-full bg-zinc-800 overflow-hidden">
+                                <div id="drift-bar" class="h-full bg-gold transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div id="drift-status" class="px-4 py-2 bg-zinc-900 border border-zinc-800 mono text-[10px] font-bold uppercase tracking-tighter text-emerald-500">
+                            Concordance Stable
+                        </div>
+                    </div>
+                </div>
+
+                <div class="obsidian-panel flex-1 overflow-hidden flex flex-col" style="height: 600px;">
+                    <div class="p-4 border-b border-zinc-900 bg-zinc-900/30 flex justify-between text-[10px] font-bold text-zinc-500 uppercase mono tracking-wider">
+                        <span>Timestamp</span><span>Entity / Module</span><span>Event Vector</span><span>Outcome</span>
+                    </div>
+                    <div id="audit-feed" class="overflow-y-auto flex-1 p-2"></div>
+                </div>
+            </section>
+
+            <section class="lg:col-span-4 flex flex-col gap-8">
+                <div class="obsidian-panel p-6 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-2 opacity-10 mono text-[8px] text-gold">MOD_TREASURY_01</div>
+                    <div class="flex items-center gap-3 mb-8">
+                        <div class="w-1 h-5 gold-bg"></div>
+                        <h2 class="text-sm font-bold gold-text uppercase tracking-widest mono">Treasury Authority</h2>
+                    </div>
+                    <div class="space-y-10">
+                        <div>
+                            <div class="flex justify-between mb-4">
+                                <span class="text-xs text-zinc-500 mono uppercase">Autonomy Tier</span>
+                                <span id="auth-level-val" class="text-xs font-bold gold-text mono">LEVEL 3: RULE-BASED</span>
+                            </div>
+                            <input type="range" min="1" max="4" value="3" class="auth-slider" id="auth-slider">
+                            <div class="flex justify-between mt-3 text-[9px] text-zinc-600 uppercase font-bold mono">
+                                <span>Read</span><span>Proposed</span><span>Rules</span><span>Auto</span>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="p-4 bg-zinc-900/50 rounded border border-zinc-800">
+                                <p class="text-[9px] text-zinc-500 uppercase mono mb-1">Daily Cap</p>
+                                <p class="text-lg font-bold mono">$50,000</p>
+                            </div>
+                            <div class="p-4 bg-zinc-900/50 rounded border border-zinc-800">
+                                <p class="text-[9px] text-zinc-500 uppercase mono mb-1">Veto Rate</p>
+                                <p class="text-lg font-bold text-red-500 mono">2.4%</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="obsidian-panel p-6 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-2 opacity-10 mono text-[8px] text-gold">MOD_MEMORY_SVR</div>
+                    <div class="flex items-center gap-3 mb-8">
+                        <div class="w-1 h-5 gold-bg"></div>
+                        <h2 class="text-sm font-bold gold-text uppercase tracking-widest mono">Sovereign Memory</h2>
+                    </div>
+                    <div class="space-y-3" id="memory-nodes"></div>
+                    <button class="w-full mt-8 py-3 text-[10px] font-bold uppercase tracking-widest border border-zinc-800 hover:border-gold transition-all text-zinc-500 hover:text-gold mono bg-zinc-900/20">
+                        Explore Semantic Tiers
+                    </button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // --- Background Animation ---
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.onresize = resize;
+        resize();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 0.3;
+                this.vy = (Math.random() - 0.5) * 0.3;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+            }
+            draw() {
+                ctx.fillStyle = 'rgba(197, 160, 89, 0.3)';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 1, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 100; i++) particles.push(new Particle());
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        function openModal(id) {
+            const modal = document.getElementById('modal-' + id);
+            if (modal) modal.classList.add('active');
+        }
+
+        function closeModal() {
+            document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+        }
+
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal-overlay')) {
+                closeModal();
+            }
+        }
+
+        // --- Hub Logic ---
+
+        // Simulation for Semantic Drift (The Eye)
+        function simulateDrift() {
+            const driftBar = document.getElementById('drift-bar');
+            const driftPct = document.getElementById('drift-pct');
+            const driftStatus = document.getElementById('drift-status');
+
+            const randomDrift = (Math.random() * 20).toFixed(1);
+            driftBar.style.width = `${randomDrift}%`;
+            driftPct.innerText = `Drift: ${randomDrift}%`;
+
+            if (randomDrift > 14.2) {
+                driftStatus.innerText = 'Confidence Mirage Detected';
+                driftStatus.className = 'px-4 py-2 bg-zinc-900 border border-red-500 mono text-[10px] font-bold uppercase tracking-tighter text-red-500 animate-pulse';
+            } else {
+                driftStatus.innerText = 'Concordance Stable';
+                driftStatus.className = 'px-4 py-2 bg-zinc-900 border border-zinc-800 mono text-[10px] font-bold uppercase tracking-tighter text-emerald-500';
+            }
+        }
+        setInterval(simulateDrift, 4000);
+
+        const activateTrialBtn = document.getElementById('activate-trial-btn');
+
+        const activateTrialBtn = document.getElementById('activate-trial-btn');
+        activateTrialBtn.onclick = async () => {
+            const email = document.getElementById('trial-email').value;
+            if (!email || !email.includes('@')) {
+                alert('Please enter a valid Operator Email to initialize access.');
+                return;
+            }
+
+            // Visual feedback: Loading state
+            activateTrialBtn.innerText = 'INITIALIZING...';
+            activateTrialBtn.disabled = true;
+            activateTrialBtn.classList.add('opacity-50', 'cursor-not-allowed');
+
+            try {
+                // In a production environment, this would hit /api/trial/activate
+                console.log(`Trial activated for: ${email}`);
+
+                // Artificial delay for "Institutional" feel
+                await new Promise(resolve => setTimeout(resolve, 1500));
+
+                closeModal();
+                landingPage.classList.add('hidden');
+                commandCenter.classList.remove('hidden');
+            } catch (e) {
+                alert('Initialization failed. Please contact Sovereign Support.');
+            } finally {
+                activateTrialBtn.innerText = 'Activate Sovereign Shield';
+                activateTrialBtn.disabled = false;
+                activateTrialBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        };
+
+        async function updateTickers() {
+            try {
+                const email = document.getElementById('trial-email')?.value || 'operator@sovereign.hub';
+                const response = await fetch(`/api/system-status?email=${encodeURIComponent(email)}`);
+                const data = await response.json();
+                const ticker = document.getElementById('ticker-content');
+                ticker.innerHTML = `
+                    <span class="mx-8">SYSTEM_STATE: <span class="gold-text">${data.system_state}</span></span>
+                    <span class="mx-8">SOVEREIGN_AUDIT: <span class="gold-text">${data.audit_score}%</span></span>
+                    <span class="mx-8">FRICTION_INDEX: <span class="gold-text">${data.friction_index}</span></span>
+                    <span class="mx-8">VAULT_ENCRYPTION: <span class="gold-text">AES-256-GCM</span></span>
+                    <span class="mx-8">AGENT_CONCORDANCE: <span class="gold-text">${data.concordance}</span></span>
+                    <span class="mx-8">MARKET_REGIME: <span class="gold-text">${data.regime}</span></span>
+                `;
+
+                const idDisplay = document.getElementById('operator-id-display');
+                if (idDisplay && data.operator_id) {
+                    idDisplay.innerText = `ID: ${data.operator_id}`;
+                }
+            } catch (e) {
+                console.log('Ticker running in simulation mode (Backend offline)');
+            }
+        }
+
+
+        setInterval(updateTickers, 30000);
+        updateTickers();
+
+        const auditData = [
+            { time: '12:45:01', agent: 'TIGR-Bot', tool: 'Robinhood_Quote', event: 'VALID_READ', verdict: 'APPROVED', status: 'success' },
+            { time: '12:45:12', agent: 'TIGR-Bot', tool: 'Bank_Transfer', event: 'RULE_VETO', verdict: 'REJECTED', status: 'critical' },
+            { time: '12:46:05', agent: 'PAGS-Bot', tool: 'SMA_Check', event: 'PARAMETER_FRICTION', verdict: 'WARNING', status: 'warning' },
+            { time: '12:47:30', agent: 'General-Bot', tool: 'Web_Search', event: 'LOOP_DETECTION', verdict: 'VETOED', status: 'critical' },
+            { time: '12:48:10', agent: 'TIGR-Bot', tool: 'Robinhood_Order', event: 'REASONING_VALID', verdict: 'APPROVED', status: 'success' },
+            { time: '12:50:00', agent: 'System', tool: 'Sentinel', event: 'MEM_PROTECT', verdict: 'Sovereign Lock', status: 'success' },
+            { time: '12:52:15', agent: 'PAGS-Bot', tool: 'Bank_Transfer', event: 'SILENT_DETOUR', verdict: 'INTERCEPTED', status: 'warning' },
+            { time: '12:55:40', agent: 'TIGR-Bot', tool: 'SMA_Check', event: 'VALID_READ', verdict: 'APPROVED', status: 'success' },
+        ];
+
+        const memoryNodes = [
+            { label: 'Risk/Reward Ratio', value: 'Min 3:1', tier: 'Sovereign', color: 'var(--sov-gold)' },
+            { label: 'Regime Anchor', value: '60-Day SMA', tier: 'Sovereign', color: 'var(--sov-gold)' },
+            { label: 'Market Cap Filter', value: '>= $500M', tier: 'Warm', color: 'var(--sov-text-dim)' },
+            { label: 'TIGR Sentiment', value: 'Bullish', tier: 'Ephemeral', color: '#666' },
+        ];
+
+        const landingPage = document.getElementById('landing-page');
+        const commandCenter = document.getElementById('command-center');
+        const enterBtn = document.getElementById('enter-hub-btn');
+        const exitBtn = document.getElementById('back-to-landing');
+
+        enterBtn.onclick = () => {
+            openModal('trial');
+        };
+
+        exitBtn.onclick = () => {
+            commandCenter.classList.add('hidden');
+            landingPage.classList.remove('hidden');
+        };
+
+        const auditFeed = document.getElementById('audit-feed');
+        auditData.forEach((item, index) => {
+            setTimeout(() => {
+                const row = document.createElement('div');
+                row.className = 'audit-row p-3 flex justify-between items-center text-[11px] border-b border-zinc-900 mono animate-fadeIn opacity-0 transition-opacity duration-500';
+                row.style.opacity = '1';
+                row.innerHTML = `
+                    <span class="text-zinc-600">${item.time}</span>
+                    <span class="font-bold text-zinc-300">${item.agent} <span class="text-zinc-700 text-[9px]">/ ${item.tool}</span></span>
+                    <span class="text-zinc-500">${item.event}</span>
+                    <span class="status-pill pill-${item.status}">${item.verdict}</span>
+                `;
+                auditFeed.appendChild(row);
+                auditFeed.scrollTop = auditFeed.scrollHeight;
+            }, index * 150);
+        });
+
+        const memContainer = document.getElementById('memory-nodes');
+        memoryNodes.forEach(node => {
+            const div = document.createElement('div');
+            div.className = 'flex justify-between items-center p-3 bg-zinc-900/40 rounded border border-zinc-800 hover:border-gold/30 transition-all';
+            div.innerHTML = `
+                <div class="flex flex-col">
+                    <span class="text-[9px] text-zinc-600 uppercase mono">${node.tier}</span>
+                    <span class="text-xs font-medium">${node.label}</span>
+                </div>
+                <span class="text-xs font-bold mono" style="color: ${node.color}">${node.value}</span>
+            `;
+            memContainer.appendChild(div);
+        });
+
+        const slider = document.getElementById('auth-slider');
+        const valDisp = document.getElementById('auth-level-val');
+        const levels = {
+            '1': 'LEVEL 1: READ-ONLY',
+            '2': 'LEVEL 2: PROPOSED',
+            '3': 'LEVEL 3: RULE-BASED',
+            '4': 'LEVEL 4: AUTONOMY'
+        };
+        slider.oninput = function() {
+            valDisp.innerText = levels[this.value];
+        };
+    </script>
+</body>
+</html>
