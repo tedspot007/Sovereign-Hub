@@ -16,6 +16,7 @@ from pydantic import BaseModel, EmailStr
 from datetime import datetime, timedelta
 import sqlite3
 import stripe
+from typing import List, Optional, Dict, Any
 
 
 # Now we can import from the 'backend' package safely
