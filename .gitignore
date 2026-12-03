@@ -10,3 +10,5 @@ ENV/
 *.db
 *.log
 .claude/
+**.db
+__pycache__/

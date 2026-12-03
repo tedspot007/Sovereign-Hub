@@ -1,9 +1,20 @@
+import sys
+import os
+
+# INSTITUTIONAL PATH FIX: Resolve project root dynamically
+# This prevents "ModuleNotFoundError: No module named 'backend'" regardless of launch directory
+current_dir = os.path.dirname(os.path.abspath(__file__))
+project_root = os.path.abspath(os.path.join(current_dir, ".."))
+if project_root not in sys.path:
+    sys.path.insert(0, project_root)
+
 from fastapi import FastAPI, HTTPException, Depends, Request
 from pydantic import BaseModel, EmailStr
 from datetime import datetime, timedelta
 import sqlite3
-import os
 import stripe
+
+# Now we can import from the 'backend' package safely
 from backend.vault.vault_manager import SovereignVault
 from backend.auth.identity_manager import IdentityManager
 from backend.auth.license_manager import LicenseManager
