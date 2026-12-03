@@ -280,6 +280,7 @@
         <div class="nav-links">
             <a href="how-it-works.html" class="nav-link">How it Works</a>
             <a href="#pricing" class="nav-link">Pricing</a>
+            <a href="javascript:void(0)" onclick="loginUser()" class="nav-link" style="color: var(--gold); font-weight: bold;">Client Login</a>
             <a href="javascript:void(0)" onclick="startTrial()" class="btn-trial">Start 5-Day Trial</a>
         </div>
     </nav>
@@ -387,6 +388,28 @@
         // We use a relative path because the UI and Backend are now the same service
         const API_URL = "";
 
+        async function loginUser() {
+            const email = prompt("Enter your registered institutional email to access your Hub:");
+            if (!email) return;
+
+            try {
+                const response = await fetch(`${API_URL}/api/trial/activate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: email })
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    window.location.href = "/dashboard";
+                } else {
+                    alert("Login failed: " + data.detail);
+                }
+            } catch (e) {
+                alert("Connectivity Error: Please check if the backend is online.");
+                console.error(e);
+            }
+        }
+
         async function startTrial() {
             const email = prompt("Please enter your institutional email to activate your 5-day trial:");
             if (!email) return;
@@ -405,8 +428,7 @@
                     alert("Error: " + data.detail);
                 }
             } catch (e) {
-                alert("Connectivity Error: Please check if the backend is online.");
-                console.error(e);
+                alert("Error: " + data.detail);
             }
         }
     </script>

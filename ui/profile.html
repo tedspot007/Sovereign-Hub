@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sovereign Hub | Operator Profile</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+    <style>
+        :root {
+            --bg-deep: #0a0a0a;
+            --bg-card: #141414;
+            --accent-gold: #d4af37;
+            --accent-gold-muted: #aa8c2c;
+            --text-main: #e5e5e5;
+            --text-muted: #a3a3a3;
+            --border-color: #262626;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1, h2, h3, .font-heading {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .glass-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+        }
+
+        .gold-gradient-text {
+            background: linear-gradient(135deg, #fff 0%, var(--accent-gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .input-dark {
+            background: #000;
+            border: 1px solid var(--border-color);
+            color: white;
+            padding: 12px;
+            border-radius: 6px;
+            width: 100%;
+            outline: none;
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-muted));
+            color: black;
+            font-weight: bold;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            font-size: 13px;
+        }
+
+        .grid-bg {
+            background-image: radial-gradient(circle at 2px 2px, #1a1a1a 1px, transparent 0);
+            background-size: 40px 40px;
+        }
+    </style>
+</head>
+<body class="grid-bg">
+    <nav class="flex items-center justify-between px-8 py-6 border-b border-[#262626] bg-black/50 backdrop-blur-md sticky top-0 z-50">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="window.location.href='/dashboard'">
+            <div class="w-8 h-8 bg-gradient-to-br from-[#d4af37] to-[#aa8c2c] rounded-lg flex items-center justify-center font-bold text-black">S</div>
+            <span class="text-xl font-heading font-bold tracking-tight gold-gradient-text">SOVEREIGN HUB <span class="text-xs font-normal text-muted align-top ml-1 opacity-50">Profile</span></span>
+        </div>
+        <div class="flex items-center gap-6">
+            <a href="/dashboard" class="text-xs text-muted hover:text-white transition-colors uppercase tracking-widest font-medium">← Back to Dashboard</a>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto px-8 py-12">
+        <header class="mb-12 text-center">
+            <div id="profile-avatar" class="w-24 h-24 rounded-full bg-gradient-to-b from-gray-700 to-gray-900 border-2 border-gold mx-auto mb-4 flex items-center justify-center text-2xl font-bold">
+                ...
+            </div>
+            <h1 class="text-3xl font-heading font-bold gold-gradient-text" id="user-display-name">Loading Operator...</h1>
+            <p class="text-muted" id="user-tier">Identifying Sovereignty Level...</p>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- Account Details -->
+            <div class="glass-card p-8">
+                <h3 class="text-xl font-heading font-bold mb-6 flex items-center gap-2">
+                    <span>👤</span> Account Settings
+                </h3>
+                <div class="space-y-6">
+                    <div>
+                        <label class="text-xs text-muted uppercase mb-2 block">Institutional Email</label>
+                        <input type="email" id="profile-email" class="input-dark" readonly>
+                    </div>
+                    <div>
+                        <label class="text-xs text-muted uppercase mb-2 block">Sovereign ID</label>
+                        <div class="p-3 bg-black rounded border border-dashed border-gray-700 font-mono text-xs text-gold" id="sov-id">
+                            fetching...
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-xs text-muted uppercase mb-2 block">Subscription Status</label>
+                        <div id="sub-status" class="text-sm font-medium">Checking...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subscription & Billing -->
+            <div class="glass-card p-8">
+                <h3 class="text-xl font-heading font-bold mb-6 flex items-center gap-2">
+                    <span>💳</span> Billing & Tier
+                </h3>
+                <div class="space-y-6">
+                    <div class="flex justify-between items-center p-4 bg-black rounded border border-gray-800">
+                        <div>
+                            <div class="text-xs text-muted uppercase">Current Plan</div>
+                            <div class="text-lg font-bold" id="plan-name">--</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-xs text-muted uppercase">Next Renewal</div>
+                            <div class="text-sm" id="renewal-date">--</div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 bg-gold-muted/5 border border-gold-muted/20 rounded">
+                        <p class="text-xs text-muted mb-4">Upgrade your tier to access higher authority levels (L2-L4) and unlock advanced drift detection.</p>
+                        <button onclick="redirectToPricing()" class="btn-gold w-full">Upgrade Plan</button>
+                    </div>
+
+                    <button onclick="cancelSubscription()" class="w-full text-xs text-danger hover:underline opacity-50 hover:opacity-100 transition-opacity">
+                        Cancel Subscription
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const API_URL = "";
+
+        async function loadProfile() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const email = params.get('email');
+
+                if (!email) {
+                    window.location.href = "/dashboard";
+                    return;
+                }
+
+                const res = await fetch(`${API_URL}/api/session/me?email=${email}`);
+                const data = await res.json();
+
+                if (res.ok) {
+                    // Update Display
+                    document.getElementById('user-display-name').innerText = data.email;
+                    document.getElementById('profile-email').value = data.email;
+                    document.getElementById('user-tier').innerText = `Tier: ${data.tier} | Status: ${data.status}`;
+                    document.getElementById('plan-name').innerText = data.tier;
+
+                    const initials = data.email.substring(0, 2).toUpperCase();
+                    document.getElementById('profile-avatar').innerText = initials;
+
+                    // Expiry
+                    if (data.expiry) {
+                        document.getElementById('renewal-date').innerText = new Date(data.expiry).toLocaleDateString();
+                    }
+
+                    // Status
+                    document.getElementById('sub-status').innerText = data.status === 'PAID' ? 'Active Institutional Subscription' : 'Active Trial Period';
+                    document.getElementById('sub-status').className = data.status === 'PAID' ? 'text-sm font-medium text-success' : 'text-sm font-medium text-warning';
+
+                    // Get SOV-ID (since it's a public utility in our SDK)
+                    // In a real app, this would be a specific endpoint. For now we mock the ID based on the email.
+                    document.getElementById('sov-id').innerText = `SOV-${btoa(data.email).substring(0, 12).toUpperCase()}`;
+                }
+            } catch (e) {
+                console.error("Profile Load Error:", e);
+            }
+        }
+
+        function redirectToPricing() {
+            window.location.href = "/";
+        }
+
+        async function cancelSubscription() {
+            if (confirm("Are you sure you want to cancel your Sovereign Hub subscription? You will lose access to high-level authority on your next renewal date.")) {
+                alert("Cancellation request submitted. Please contact institutional support to finalize.");
+            }
+        }
+
+        loadProfile();
+    </script>
+</body>
+</html>

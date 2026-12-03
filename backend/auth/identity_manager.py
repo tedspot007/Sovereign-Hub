@@ -1,31 +1,48 @@
+import os
+import secrets
 import hashlib
-import uuid
-from typing import Dict
+from datetime import datetime, timedelta
+from typing import Optional
 
 class IdentityManager:
     """
-    Sovereign ID (The 'Identity' Play)
-    Generates and manages unique, cryptographically tied operator identities.
+    Handles the generation and verification of Sovereign IDs and API Keys.
     """
     def __init__(self):
-        # In a production system, this would be backed by a DB
-        self.identity_registry: Dict[str, str] = {}
+        # In production, these would be stored in a secure encrypted DB
+        # For now, we use a local mapping for the demonstration
+        self._key_store = {} # email -> api_key
 
-    def generate_sovereign_id(self, email: str) -> str:
+    def generate_sov_id(self, email: str) -> str:
         """
-        Creates a deterministic Sovereign ID based on the email and a system salt.
+        Generates a deterministic, cryptographically tied operator identity.
         Format: SOV-XXXX-XXXX-XXXX
         """
-        salt = "SOVEREIGN_HUB_ENTERPRISE_2026"
-        hash_obj = hashlib.sha256(f"{email}{salt}".encode())
-        hex_digest = hash_obj.hexdigest().upper()
+        email = email.lower().strip()
+        hash_digest = hashlib.sha256(email.encode()).hexdigest().upper()
+        # Create a structured ID: SOV-First4-Mid4-Last4
+        return f"SOV-{hash_digest[0:4]}-{hash_digest[4:8]}-{hash_digest[8:12]}"
 
-        # Format as a professional institutional ID
-        formatted_id = f"SOV-{hex_digest[:4]}-{hex_digest[4:8]}-{hex_digest[8:12]}"
-        self.identity_registry[email] = formatted_id
-        return formatted_id
+    def create_api_key(self, email: str) -> str:
+        """
+        Generates a secure, random API key for an agent.
+        """
+        email = email.lower().strip()
+        api_key = f"sk_sov_{secrets.token_urlsafe(32)}"
+        self._key_store[email] = api_key
+        return api_key
+
+    def verify_api_key(self, email: str, provided_key: str) -> bool:
+        """
+        Verifies if the provided API key matches the stored key for the email.
+        """
+        email = email.lower().strip()
+        stored_key = self._key_store.get(email)
+        if not stored_key:
+            return False
+        return secrets.compare_digest(stored_key, provided_key)
 
     def get_id_for_email(self, email: str) -> str:
-        if email in self.identity_registry:
-            return self.identity_registry[email]
-        return self.generate_sovereign_id(email)
+        return self.generate_sov_id(email)
+
+id_manager = IdentityManager()

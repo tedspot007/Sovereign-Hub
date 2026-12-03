@@ -3,18 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sovereign Hub | Institutional Trust Dashboard</title>
+    <title>Sovereign Hub | Institutional OS</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Space+Grotesk:wght@500;700&display=swap">
     <style>
         :root {
-            --bg-deep: #0a0a0a;
-            --bg-card: #141414;
+            --bg-deep: #050505;
+            --bg-shell: #0a0a0a;
+            --bg-card: #111111;
             --accent-gold: #d4af37;
             --accent-gold-muted: #aa8c2c;
             --text-main: #e5e5e5;
-            --text-muted: #a3a3a3;
-            --border-color: #262626;
+            --text-muted: #888888;
+            --border-color: #222222;
             --success: #10b981;
             --danger: #ef4444;
             --warning: #f59e0b;
@@ -25,24 +26,88 @@
             color: var(--text-main);
             font-family: 'Inter', sans-serif;
             margin: 0;
-            padding: 0;
-            -webkit-font-smoothing: antialiased;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
         }
 
         h1, h2, h3, .font-heading {
             font-family: 'Space Grotesk', sans-serif;
         }
 
+        /* Sidebar Styles */
+        .sidebar {
+            width: 260px;
+            background-color: var(--bg-shell);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+
+        .nav-item {
+            padding: 12px 20px;
+            margin: 4px 12px;
+            border-radius: 8px;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            background: rgba(212, 175, 55, 0.05);
+            color: var(--text-main);
+        }
+
+        .nav-item.active {
+            background: rgba(212, 175, 55, 0.15);
+            color: var(--accent-gold);
+            border-left: 3px solid var(--accent-gold);
+        }
+
+        /* Main Content Area */
+        .main-shell {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .top-bar {
+            height: 70px;
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+        }
+
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 40px;
+            background-image: radial-gradient(circle at 2px 2px, #111 1px, transparent 0);
+            background-size: 40px 40px;
+        }
+
+        /* Component Styles */
         .glass-card {
             background: var(--bg-card);
             border: 1px solid var(--border-color);
-            border-radius: 12px;
+            border-radius: 16px;
             transition: all 0.3s ease;
         }
 
         .glass-card:hover {
             border-color: var(--accent-gold-muted);
-            box-shadow: 0 0 20px rgba(212, 175, 55, 0.05);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
         }
 
         .gold-gradient-text {
@@ -51,238 +116,605 @@
             -webkit-text-fill-color: transparent;
         }
 
-        .status-pill {
-            padding: 2px 8px;
-            border-radius: 99px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            text-transform: uppercase;
-        }
-
-        .status-pill-success { background: rgba(16, 185, 129, 0.1); color: var(--success); border: 1px solid var(--success); }
-        .status-pill-danger { background: rgba(239, 68, 68, 0.1); color: var(--danger); border: 1px solid var(--danger); }
-
         .metric-value {
             font-size: 2.5rem;
             font-weight: 700;
             line-height: 1;
-            word-wrap: break-word;
-            overflow-wrap: break-word;
-            hyphens: auto;
         }
 
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: var(--bg-deep); }
-        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 10px; }
-        ::-webkit-scrollbar-thumb:hover { background: var(--accent-gold-muted); }
+        .input-dark {
+            background: #000;
+            border: 1px solid var(--border-color);
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            width: 100%;
+            outline: none;
+            transition: border 0.3s;
+        }
+        .input-dark:focus {
+            border-color: var(--accent-gold);
+        }
 
-        .grid-bg {
-            background-image: radial-gradient(circle at 2px 2px, #1a1a1a 1px, transparent 0);
-            background-size: 40px 40px;
+        .btn-gold {
+            background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-muted));
+            color: black;
+            font-weight: bold;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            font-size: 12px;
+        }
+
+        /* Toast Notification */
+        #toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 16px 24px;
+            background: var(--bg-card);
+            border-left: 4px solid var(--accent-gold);
+            border: 1px solid var(--border-color);
+            border-left-width: 4px;
+            border-radius: 8px;
+            color: white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            transform: translateY(150%);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+        }
+        #toast.show {
+            transform: translateY(0);
+        }
+
+        /* View Sections */
+        .view-section {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+        .view-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
     </style>
 </head>
-<body class="grid-bg">
-    <!-- Navigation -->
-    <nav class="flex items-center justify-between px-8 py-6 border-b border-[#262626] bg-black/50 backdrop-blur-md sticky top-0 z-50">
-        <div class="flex items-center gap-3">
-            <div class="w-8 h-8 bg-gradient-to-br from-[#d4af37] to-[#aa8c2c] rounded-lg flex items-center justify-center font-bold text-black">S</div>
-            <span class="text-xl font-heading font-bold tracking-tight gold-gradient-text">SOVEREIGN HUB <span class="text-xs font-normal text-muted align-top ml-1 opacity-50">v3.1</span></span>
-        </div>
-        <div class="flex items-center gap-6">
-            <div class="flex items-center gap-2 px-3 py-1 rounded-full bg-green-500/10 border border-green-500/30 text-green-500 text-xs font-medium">
-                <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
-                SYSTEM OPERATIONAL
-            </div>
-            <div class="w-10 h-10 rounded-full bg-gradient-to-b from-gray-700 to-gray-900 border border-gray-600 flex items-center justify-center text-xs font-bold cursor-pointer hover:border-gold transition-colors">
-                JD
-            </div>
-        </div>
-    </nav>
+<body>
 
-    <main class="max-w-7xl mx-auto px-8 py-12">
-        <!-- Header Section -->
-        <header class="mb-12">
-            <h1 class="text-4xl font-heading font-bold mb-2">Institutional Trust Scorecard</h1>
-            <p class="text-muted text-lg max-w-2xl">Real-time governance telemetry and risk avoidance metrics for your autonomous agent fleet.</p>
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="p-6 mb-8">
+            <div class="flex items-center gap-3 mb-8">
+                <div class="w-8 h-8 bg-gradient-to-br from-[#d4af37] to-[#aa8c2c] rounded-lg flex items-center justify-center font-bold text-black">S</div>
+                <span class="text-lg font-heading font-bold tracking-tight gold-gradient-text">SOVEREIGN HUB</span>
+            </div>
+
+            <nav class="space-y-2">
+                <div class="nav-item active" onclick="switchView('dashboard', this)">
+                    <span>📊</span> Dashboard
+                </div>
+                <div class="nav-item" onclick="switchView('agents', this)">
+                    <span>🤖</span> Managed Agents
+                </div>
+                <div class="nav-item" onclick="switchView('governance', this)">
+                    <span>🧠</span> Governance
+                </div>
+                <div class="nav-item" onclick="switchView('vault', this)">
+                    <span>🛡️</span> Sovereign Vault
+                </div>
+                <div class="nav-item" onclick="switchView('profile', this)">
+                    <span>👤</span> Operator Profile
+                </div>
+            </nav>
+        </div>
+
+        <div class="mt-auto p-6 border-t border-[#222]">
+            <div class="flex items-center gap-3 p-3 rounded-lg bg-black/40 border border-white/5">
+                <div id="side-avatar" class="w-8 h-8 rounded-full bg-gray-800 flex items-center justify-center text-[10px] font-bold">...</div>
+                <div class="overflow-hidden">
+                    <div id="side-email" class="text-xs truncate opacity-80">Loading...</div>
+                    <div id="side-tier" class="text-[10px] uppercase text-gold font-bold">---</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN SHELL -->
+    <div class="main-shell">
+        <!-- TOP BAR -->
+        <header class="top-bar">
+            <div class="flex items-center gap-4">
+                <h2 id="current-view-title" class="text-xl font-heading font-bold">Institutional Dashboard</h2>
+                <div id="status-pill" class="px-3 py-1 rounded-full bg-green-500/10 border border-green-500/30 text-green-500 text-[10px] font-medium uppercase">
+                    System Operational
+                </div>
+            </div>
+            <div class="flex items-center gap-6">
+                <div id="expiry-badge" class="hidden flex items-center gap-2 px-3 py-1 rounded-full bg-yellow-500/10 border border-yellow-500/30 text-yellow-500 text-xs font-medium">
+                    <span class="w-2 h-2 bg-yellow-500 rounded-full animate-pulse"></span>
+                    EXPIRES: <span id="expiry-date">--</span>
+                </div>
+                <button id="upgrade-btn" onclick="redirectToUpgrade()" class="hidden px-4 py-1 rounded bg-gold text-black text-[10px] font-bold uppercase hover:bg-white transition-colors">Upgrade Plan</button>
+                <div id="top-avatar" class="w-10 h-10 rounded-full bg-gradient-to-b from-gray-700 to-gray-900 border border-gray-600 flex items-center justify-center text-xs font-bold cursor-pointer hover:border-gold transition-colors" onclick="switchView('profile')">
+                    ...
+                </div>
+            </div>
         </header>
 
-        <!-- Top Metrics Row -->
-        <div class="grid grid-cols-1 md:grid-cols-5 gap-6 mb-12">
-            <div class="glass-card p-6">
-                <div class="text-muted text-sm font-medium mb-2 uppercase tracking-wider">Trust Score</div>
-                <div class="metric-value gold-gradient-text" id="trust-score">98.4<span class="text-lg text-muted font-normal ml-1">/100</span></div>
-                <div class="text-success text-xs mt-2 font-medium">↑ 1.2% from last audit</div>
-            </div>
-            <div class="glass-card p-6">
-                <div class="text-muted text-sm font-medium mb-2 uppercase tracking-wider">Vetoes Prevented</div>
-                <div class="metric-value" id="vetoes-count">142</div>
-                <div class="text-muted text-xs mt-2">Critical failures avoided</div>
-            </div>
-            <div class="glass-card p-6">
-                <div class="text-muted text-sm font-medium mb-2 uppercase tracking-wider">Tokens Saved</div>
-                <div class="metric-value text-success" id="tokens-saved">2.1M</div>
-                <div class="text-muted text-xs mt-2">Compute waste eliminated</div>
-            </div>
-            <div class="glass-card p-6">
-                <div class="text-muted text-sm font-medium mb-2 uppercase tracking-wider">Avg. Response</div>
-                <div class="metric-value">12<span class="text-lg text-muted font-normal ml-1">ms</span></div>
-                <div class="text-muted text-xs mt-2">Governance latency</div>
-            </div>
-            <div class="glass-card p-6">
-                <div class="text-muted text-sm font-medium mb-2 uppercase tracking-wider">Risk Index</div>
-                <div class="metric-value text-success" id="risk-index">LOW</div>
-                <div class="text-muted text-xs mt-2">Compliant with EU AI Act</div>
-            </div>
-        </div>
+        <!-- CONTENT AREA -->
+        <div class="content-area">
 
-        <!-- Main Grid -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <!-- Governance Heatmap -->
-            <div class="lg:col-span-2 glass-card p-8">
-                <div class="flex items-center justify-between mb-8">
-                    <h3 class="text-xl font-heading font-bold">Governance Heatmap</h3>
-                    <div class="flex gap-2">
-                        <button class="px-3 py-1 text-xs rounded bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">24H</button>
-                        <button class="px-3 py-1 text-xs rounded bg-gold-muted text-black font-bold" style="background: var(--accent-gold);">7D</button>
-                        <button class="px-3 py-1 text-xs rounded bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">30D</button>
+            <!-- VIEW: DASHBOARD -->
+            <section id="view-dashboard" class="view-section active">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
+                    <div class="glass-card p-6">
+                        <div class="text-muted text-xs font-medium mb-2 uppercase tracking-wider">Trust Score</div>
+                        <div class="metric-value gold-gradient-text" id="trust-score">--</div>
+                        <div class="text-success text-xs mt-2 font-medium">↑ 1.2% from last audit</div>
+                    </div>
+                    <div class="glass-card p-6">
+                        <div class="text-muted text-xs font-medium mb-2 uppercase tracking-wider">Vetoes Prevented</div>
+                        <div class="metric-value" id="vetoes-count">--</div>
+                        <div class="text-muted text-xs mt-2">Critical failures avoided</div>
+                    </div>
+                    <div class="glass-card p-6">
+                        <div class="text-muted text-xs font-medium mb-2 uppercase tracking-wider">Tokens Saved</div>
+                        <div class="metric-value text-success" id="tokens-saved">--</div>
+                        <div class="text-muted text-xs mt-2">Compute waste eliminated</div>
+                    </div>
+                    <div class="glass-card p-6">
+                        <div class="text-muted text-xs font-medium mb-2 uppercase tracking-wider">Risk Index</div>
+                        <div class="metric-value text-success" id="risk-index">--</div>
+                        <div class="text-muted text-xs mt-2">Compliant with EU AI Act</div>
                     </div>
                 </div>
-
-                <!-- Mock Chart Representation -->
-                <div class="h-64 w-full flex items-end gap-2 mb-6">
-                    <div class="flex-1 bg-white/5 rounded-t-md relative group" style="height: 40%">
-                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity bg-black text-white text-[10px] p-1 rounded border border-white/10 whitespace-nowrap">Vetoes: 12</div>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div class="lg:col-span-2 glass-card p-8">
+                        <div class="flex items-center justify-between mb-8">
+                            <h3 class="text-xl font-heading font-bold">Governance Heatmap</h3>
+                            <div class="flex gap-2">
+                                <button class="px-3 py-1 text-xs rounded bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">24H</button>
+                                <button class="px-3 py-1 text-xs rounded bg-gold-muted text-black font-bold" style="background: var(--accent-gold);">7D</button>
+                                <button class="px-3 py-1 text-xs rounded bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">30D</button>
+                            </div>
+                        </div>
+                        <div class="h-64 w-full flex items-end gap-2 mb-6">
+                            <div class="flex-1 bg-white/5 rounded-t-md" style="height: 40%"></div>
+                            <div class="flex-1 bg-white/5 rounded-t-md" style="height: 60%"></div>
+                            <div class="flex-1 bg-white/5 rounded-t-md" style="height: 30%"></div>
+                            <div class="flex-1 bg-white/5 rounded-t-md" style="height: 80%"></div>
+                            <div class="flex-1 bg-white/5 rounded-t-md" style="height: 50%"></div>
+                            <div class="flex-1 bg-white/5 rounded-t-md" style="height: 90%"></div>
+                            <div class="flex-1 bg-gold-muted/40 rounded-t-md" style="height: 45%"></div>
+                        </div>
+                        <div class="flex justify-between text-xs text-muted font-medium px-2">
+                            <span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span>
+                        </div>
                     </div>
-                    <div class="flex-1 bg-white/5 rounded-t-md relative group" style="height: 60%">
-                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity bg-black text-white text-[10px] p-1 rounded border border-white/10 whitespace-nowrap">Vetoes: 18</div>
-                    </div>
-                    <div class="flex-1 bg-white/5 rounded-t-md relative group" style="height: 30%">
-                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity bg-black text-white text-[10px] p-1 rounded border border-white/10 whitespace-nowrap">Vetoes: 8</div>
-                    </div>
-                    <div class="flex-1 bg-white/5 rounded-t-md relative group" style="height: 80%">
-                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity bg-black text-white text-[10px] p-1 rounded border border-white/10 whitespace-nowrap">Vetoes: 25</div>
-                    </div>
-                    <div class="flex-1 bg-white/5 rounded-t-md relative group" style="height, 50%">
-                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity bg-black text-white text-[10px] p-1 rounded border border-white/10 whitespace-nowrap">Vetoes: 15</div>
-                    </div>
-                    <div class="flex-1 bg-white/5 rounded-t-md relative group" style="height: 90%">
-                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity bg-black text-white text-[10px] p-1 rounded border border-white/10 whitespace-nowrap">Vetoes: 31</div>
-                    </div>
-                    <div class="flex-1 bg-gold-muted/40 rounded-t-md relative group" style="height: 45%">
-                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity bg-black text-white text-[10px] p-1 rounded border border-white/10 whitespace-nowrap">Vetoes: 14</div>
+                    <div class="glass-card p-8 flex flex-col">
+                        <h3 class="text-xl font-heading font-bold mb-8">Live Governance</h3>
+                        <div class="flex-1 space-y-4 overflow-y-auto max-h-[500px] pr-2">
+                            <div class="p-4 rounded-lg bg-white/5 border border-white/5 hover:bg-white/10 transition-colors cursor-pointer group">
+                                <div class="flex justify-between items-start mb-2">
+                                    <span class="status-pill status-pill-danger">VETOED</span>
+                                    <span class="text-[10px] text-muted">2m ago</span>
+                                </div>
+                                <div class="text-sm font-medium mb-1">Treasury Transfer Request</div>
+                                <div class="text-xs text-muted line-clamp-2">Agent attempted to move $5,000.00 to unverified wallet.</div>
+                            </div>
+                            <div class="p-4 rounded-lg bg-white/5 border border-white/5 hover:bg-white/10 transition-colors cursor-pointer group">
+                                <div class="flex justify-between items-start mb-2">
+                                    <span class="status-pill status-pill-success">AUTHORIZED</span>
+                                    <span class="text-[10px] text-muted">14m ago</span>
+                                </div>
+                                <div class="text-sm font-medium mb-1">API Key Rotation</div>
+                                <div class="text-xs text-muted line-clamp-2">Routine security update for AWS-Prod environment.</div>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <div class="flex justify-between text-xs text-muted font-medium px-2">
-                    <span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span>
+            </section>
+
+            <!-- VIEW: AGENTS -->
+            <section id="view-agents" class="view-section">
+                <div class="flex justify-between items-center mb-8">
+                    <div>
+                        <h3 class="text-2xl font-heading font-bold">Agentic Fleet</h3>
+                        <p class="text-muted text-sm">Register and govern autonomous agents.</p>
+                    </div>
+                    <button onclick="showAddAgentModal()" class="btn-gold">+ Add Agent</button>
                 </div>
 
-                <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8 pt-8 border-t border-white/5">
-                    <div class="flex flex-col items-center text-center p-4 rounded-xl bg-white/5 border border-white/5">
-                        <div class="text-xs text-muted uppercase tracking-widest mb-2">Risk Avoidance Index</div>
-                        <div class="text-2xl font-bold text-success">HIGH</div>
-                    </div>
-                    <div class="flex flex-col items-center text-center p-4 rounded-xl bg-white/5 border border-white/5">
-                        <div class="text-xs text-muted uppercase tracking-widest mb-2">Compliance Drift</div>
-                        <div class="text-2xl font-bold">0.04%</div>
-                    </div>
-                    <div class="flex flex-col items-center text-center p-4 rounded-xl bg-white/5 border border-white/5">
-                        <div class="text-xs text-muted uppercase tracking-widest mb-2">Consensus Health</div>
-                        <div class="text-2xl font-bold text-success">OPTIMAL</div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="glass-card p-6 flex flex-col gap-4 relative group">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-full bg-gold/20 border border-gold/40 flex items-center justify-center text-xl">🤖</div>
+                            <div>
+                                <div class="font-bold text-white">Treasury-Bot-01</div>
+                                <div class="text-xs text-muted">SOV-A12B-C3D4-E5F6</div>
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <span class="px-2 py-1 rounded bg-green-500/10 text-green-500 text-[10px] font-bold uppercase">Active</span>
+                            <span class="px-2 py-1 rounded bg-white/5 text-muted text-[10px] font-bold uppercase">L1 Authority</span>
+                        </div>
+                        <div class="mt-auto pt-4 border-t border-white/5 flex justify-between items-center">
+                            <button onclick="generateAgentKey()" class="text-xs text-gold hover:text-white transition-colors font-medium">Regenerate API Key</button>
+                            <button class="text-xs text-danger hover:underline font-medium">Revoke Access</button>
+                        </div>
                     </div>
                 </div>
-            </div>
+            </section>
 
-            <!-- Live Governance Feed -->
-            <div class="glass-card p-8 flex flex-col">
-                <div class="flex items-center justify-between mb-8">
-                    <h3 class="text-xl font-heading font-bold">Live Governance</h3>
-                    <span class="text-xs text-muted cursor-pointer hover:text-white transition-colors">View All →</span>
+            <!-- VIEW: GOVERNANCE -->
+            <section id="view-governance" class="view-section">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="glass-card p-8 border-l-4 border-l-gold">
+                        <h3 class="text-xl font-heading font-bold mb-6 flex items-center gap-2">
+                            <span>🧠</span> Commit New Mandate
+                        </h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="text-xs text-muted uppercase mb-1 block">Operator Email</label>
+                                <input type="email" id="mandate-email" class="input-dark" placeholder="operator@company.com">
+                            </div>
+                            <div>
+                                <label class="text-xs text-muted uppercase mb-1 block">Mandate Logic</label>
+                                <textarea id="mandate-text" class="input-dark h-32" placeholder="Example: All transfers > $1000 require L3 Authority..."></textarea>
+                            </div>
+                            <button onclick="commitMandate()" class="btn-gold w-full">Lock into Vault</button>
+                        </div>
+                    </div>
+                    <div class="glass-card p-8 border-l-4 border-l-blue-500">
+                        <h3 class="text-xl font-heading font-bold mb-6 flex items-center gap-2">
+                            <span>🔑</span> Manage Authority
+                        </h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="text-xs text-muted uppercase mb-1 block">Operator Email</label>
+                                <input type="email" id="rbac-email" class="input-dark" placeholder="agent@company.com">
+                            </div>
+                            <div>
+                                <label class="text-xs text-muted uppercase mb-1 block">Assign Role</label>
+                                <select id="rbac-role" class="input-dark">
+                                    <option value="admin">Administrator (Full Access)</option>
+                                    <option value="compliance">Compliance Officer</option>
+                                    <option value="legal">Legal Counsel</option>
+                                    <option value="operator">Standard Operator</option>
+                                    <option value="auditor">External Auditor</option>
+                                </select>
+                            </div>
+                            <button onclick="assignRole()" class="btn-gold w-full">Update Permissions</button>
+                        </div>
+                    </div>
                 </div>
+            </section>
 
-                <div class="flex-1 space-y-4 overflow-y-auto max-h-[500px] pr-2">
-                    <!-- Feed Item 1 -->
-                    <div class="p-4 rounded-lg bg-white/5 border border-white/5 hover:bg-white/10 transition-colors cursor-pointer group">
-                        <div class="flex justify-between items-start mb-2">
-                            <span class="status-pill status-pill-danger">VETOED</span>
-                            <span class="text-[10px] text-muted">2m ago</span>
+            <!-- VIEW: VAULT -->
+            <section id="view-vault" class="view-section">
+                <div class="glass-card p-8 mb-8 text-center">
+                    <h3 class="text-2xl font-heading font-bold gold-gradient-text mb-2">The Sovereign Truth Anchor</h3>
+                    <p class="text-muted">Every mandate committed here is hash-chained and immutable.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="glass-card p-6 text-center">
+                        <div class="text-xs text-muted uppercase mb-2">Vault Integrity</div>
+                        <div class="text-xl font-bold text-success">VERIFIED</div>
+                    </div>
+                    <div class="glass-card p-6 text-center">
+                        <div class="text-xs text-muted uppercase mb-2">Hash Chain Depth</div>
+                        <div class="text-xl font-bold">1,402 Blocks</div>
+                    </div>
+                    <div class="glass-card p-6 text-center">
+                        <div class="text-xs text-muted uppercase mb-2">Semantic Cache</div>
+                        <div class="text-xl font-bold">99.8% Hit Rate</div>
+                    </div>
+                </div>
+                <div class="mt-8 glass-card p-8">
+                    <h3 class="text-lg font-heading font-bold mb-4">Current Immutable Truth</h3>
+                    <div id="vault-truth" class="font-mono text-xs text-muted p-4 bg-black rounded border border-white/5 leading-relaxed">
+                        Fetching the same-truth from cold storage...
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: PROFILE -->
+            <section id="view-profile" class="view-section">
+                <div class="max-w-2xl mx-auto">
+                    <div class="text-center mb-12">
+                        <div id="profile-avatar" class="w-24 h-24 rounded-full bg-gradient-to-b from-gray-700 to-gray-900 border-2 border-gold mx-auto mb-4 flex items-center justify-center text-2xl font-bold">...</div>
+                        <h2 id="profile-name" class="text-3xl font-heading font-bold gold-gradient-text">...</h2>
+                        <p id="profile-tier" class="text-muted">...</p>
+                    </div>
+                    <div class="glass-card p-8 space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="text-xs text-muted uppercase mb-1 block">Institutional Email</label>
+                                <div id="profile-email" class="p-3 bg-black rounded border border-white/5 text-sm">...</div>
+                            </div>
+                            <div>
+                                <label class="text-xs text-muted uppercase mb-1 block">Sovereign ID</label>
+                                <div id="profile-sov-id" class="p-3 bg-black rounded border border-white/5 text-sm font-mono text-gold">...</div>
+                            </div>
                         </div>
-                        <div class="text-sm font-medium mb-1">Treasury Transfer Request</div>
-                        <div class="text-xs text-muted line-clamp-2">Agent attempted to move $5,000.00 to unverified wallet. Violated Mandate: COLD_VAULT_SEC_04.</div>
-                        <div class="mt-3 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                            <button class="text-[10px] px-2 py-1 rounded bg-white/10 hover:bg-white/20 transition-colors">View PoR Trace</button>
+                        <div class="pt-6 border-t border-white/5">
+                            <h4 class="text-sm font-bold mb-4 uppercase tracking-widest">Subscription</h4>
+                            <div class="flex justify-between items-center p-4 bg-black rounded border border-white/5">
+                                <div>
+                                    <div class="text-xs text-muted uppercase">Current Plan</div>
+                                    <div id="profile-plan" class="text-lg font-bold">--</div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-xs text-muted uppercase">Renewal Date</div>
+                                    <div id="profile-expiry" class="text-sm">--</div>
+                                </div>
+                            </div>
+                            <div class="mt-6 flex gap-4">
+                                <button onclick="redirectToUpgrade()" class="btn-gold flex-1">Upgrade Plan</button>
+                                <button onclick="cancelSub()" class="px-4 py-2 text-xs text-danger hover:text-white transition-colors uppercase font-bold">Cancel</button>
+                            </div>
                         </div>
                     </div>
+                </div>
+            </section>
 
-                    <!-- Feed Item 2 -->
-                    <div class="p-4 rounded-lg bg-white/5 border border-white/5 hover:bg-white/10 transition-colors cursor-pointer group">
-                        <div class="flex justify-between items-start mb-2">
-                            <span class="status-pill status-pill-success">AUTHORIZED</span>
-                            <span class="text-[10px] text-muted">14m ago</span>
+            <!-- MODAL: ADD AGENT -->
+            <div id="modal-add-agent" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[2000] hidden flex items-center justify-center p-4">
+                <div class="glass-card max-w-md w-full p-8 animate">
+                    <h3 class="text-2xl font-heading font-bold mb-6">Register New Agent</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="text-xs text-muted uppercase mb-1 block">Agent Name</label>
+                            <input type="text" id="agent-name" class="input-dark" placeholder="e.g. Treasury-Bot-01">
                         </div>
-                        <div class="text-sm font-medium mb-1">API Key Rotation</div>
-                        <div class="text-xs text-muted line-clamp-2">Routine security update for AWS-Prod environment. Verified by 2/3 signers.</div>
-                        <div class="mt-3 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                            <button class="text-[10px] px-2 py-1 rounded bg-white/10 hover:bg-white/20 transition-colors">View PoR Trace</button>
+                        <div>
+                            <label class="text-xs text-muted uppercase mb-1 block">Agent Purpose</label>
+                            <input type="text" id="agent-purpose" class="input-dark" placeholder="e.g. automated treasury transfers">
                         </div>
-                    </div>
-
-                    <!-- Feed Item 3 -->
-                    <div class="p-4 rounded-lg bg-white/5 border border-white/5 hover:bg-white/10 transition-colors cursor-pointer group">
-                        <div class="flex justify-between items-start mb-2">
-                            <span class="status-pill status-pill-danger">VETOED</span>
-                            <span class="text-[10px] text-muted">1h ago</span>
-                        </div>
-                        <div class="text-sm font-medium mb-1">External Data Fetch</div>
-                        <div class="text-xs text-muted line-clamp-2">Attempted to fetch PII from unencrypted source. Violated Mandate: PRIVACY_ACT_2024.</div>
-                        <div class="mt-3 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                            <button class="text-[10px] px-2 py-1 rounded bg-white/10 hover:bg-white/20 transition-colors">View PoR Trace</button>
-                        </div>
-                    </div>
-
-                    <!-- Feed Item 4 -->
-                    <div class="p-4 rounded-lg bg-white/5 border border-white/5 hover:bg-white/10 transition-colors cursor-pointer group">
-                        <div class="flex justify-between items-start mb-2">
-                            <span class="status-pill status-pill-success">AUTHORIZED</span>
-                            <span class="text-[10px] text-muted">3h ago</span>
-                        </div>
-                        <div class="text-sm font-medium mb-1">Log Analysis Task</div>
-                        <div class="text-xs text-muted line-clamp-2">Routine scan of system logs for anomalies. L1 authority confirmed.</div>
-                        <div class="mt-3 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                            <button class="text-[10px] px-2 py-1 rounded bg-white/10 hover:bg-white/20 transition-colors">View PoR Trace</button>
+                        <div class="flex gap-3 mt-8">
+                            <button onclick="closeAddAgentModal()" class="flex-1 px-4 py-2 rounded bg-white/5 text-white text-xs uppercase font-bold hover:bg-white/10 transition-colors">Cancel</button>
+                            <button onclick="confirmAddAgent()" class="flex-1 btn-gold">Activate Agent</button>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
     </main>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast">Notification message here</div>
+
     <script>
         const API_URL = "";
+        let currentEmail = "";
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.innerText = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 4000);
+        }
+
+        function switchView(viewId, element) {
+            // Update active nav item
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            if (element) element.classList.add('active');
+
+            // Update view section
+            document.querySelectorAll('.view-section').forEach(section => section.classList.remove('active'));
+            document.getElementById(`view-${viewId}`).classList.add('active');
+
+            // --- ADDED: Refresh data when entering specific views ---
+            if (viewId === 'agents') {
+                loadAgents();
+            } else if (viewId === 'vault') {
+                getVaultTruth();
+            } else if (viewId === 'dashboard') {
+                updateDashboard();
+            }
+
+            // Update title
+            const titles = {
+                'dashboard': 'Institutional Dashboard',
+                'agents': 'Managed Agent Fleet',
+                'governance': 'Governance Orchestrator',
+                'vault': 'Sovereign Memory Vault',
+                'profile': 'Operator Profile'
+            };
+            document.getElementById('current-view-title').innerText = titles[viewId];
+        }
+
+        function showAddAgentModal() {
+            document.getElementById('modal-add-agent').classList.remove('hidden');
+        }
+
+        function closeAddAgentModal() {
+            document.getElementById('modal-add-agent').classList.add('hidden');
+        }
+
+        async function confirmAddAgent() {
+            const name = document.getElementById('agent-name').value;
+            const purpose = document.getElementById('agent-purpose').value;
+            if(!name || !purpose) return showToast("Error: Name and purpose required.");
+
+            showToast(`Registering ${name}...`);
+
+            // Simulate backend capacity check (Trial limit: 5)
+            const currentAgents = document.querySelectorAll('.glass-card.relative.group').length;
+            if (currentAgents >= 5) {
+                setTimeout(() => {
+                    showToast("Capacity Limit Reached: Upgrade to GOVERNOR for more agents.");
+                    closeAddAgentModal();
+                }, 1000);
+                return;
+            }
+
+            // Simulation of agent registration
+            setTimeout(() => {
+                // Dynamically add the agent card to the UI
+                const container = document.querySelector('#view-agents .grid');
+                const agentId = `SOV-${Math.random().toString(36).substr(2, 4).toUpperCase()}-${Math.random().toString(36).substr(2, 4).toUpperCase()}`;
+
+                const card = document.createElement('div');
+                card.className = 'glass-card p-6 flex flex-col gap-4 relative group';
+                card.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-gold/20 border border-gold/40 flex items-center justify-center text-xl">🤖</div>
+                        <div>
+                            <div class="font-bold text-white">${name}</div>
+                            <div class="text-xs text-muted">${agentId}</div>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <span class="px-2 py-1 rounded bg-green-500/10 text-green-500 text-[10px] font-bold uppercase">Active</span>
+                        <span class="px-2 py-1 rounded bg-white/5 text-muted text-[10px] font-bold uppercase">L1 Authority</span>
+                    </div>
+                    <div class="mt-auto pt-4 border-t border-white/5 flex justify-between items-center">
+                        <button onclick="generateAgentKey()" class="text-xs text-gold hover:text-white transition-colors font-medium">Regenerate API Key</button>
+                        <button onclick="this.parentElement.parentElement.remove()" class="text-xs text-danger hover:underline font-medium">Revoke Access</button>
+                    </div>
+                `;
+                container.appendChild(card);
+
+                showToast(`Agent ${name} registered. SOV-ID generated.`);
+                closeAddAgentModal();
+                document.getElementById('agent-name').value = "";
+                document.getElementById('agent-purpose').value = "";
+            }, 1500);
+        }
+
+        async function syncUserSession() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const email = params.get('email');
+                if (!email) return;
+                currentEmail = email;
+
+                const res = await fetch(`${API_URL}/api/session/me?email=${email}`);
+                const data = await res.json();
+
+                if (res.ok) {
+                    const initials = data.email.substring(0, 2).toUpperCase();
+                    document.getElementById('top-avatar').innerText = initials;
+                    document.getElementById('side-avatar').innerText = initials;
+                    document.getElementById('side-email').innerText = data.email;
+                    document.getElementById('side-tier').innerText = data.tier;
+
+                    if (data.expiry) {
+                        const expiryDate = new Date(data.expiry).toLocaleDateString();
+                        document.getElementById('expiry-badge').classList.remove('hidden');
+                        document.getElementById('expiry-date').innerText = expiryDate;
+                    }
+                    if (data.status === 'TRIAL' || data.tier === 'SENTRY') {
+                        document.getElementById('upgrade-btn').classList.remove('hidden');
+                    }
+
+                    // Update profile view
+                    document.getElementById('profile-name').innerText = data.email;
+                    document.getElementById('profile-email').innerText = data.email;
+                    document.getElementById('profile-tier').innerText = `Tier: ${data.tier} | Status: ${data.status}`;
+                    document.getElementById('profile-plan').innerText = data.tier;
+                    if (data.expiry) document.getElementById('profile-expiry').innerText = new Date(data.expiry).toLocaleDateString();
+                    document.getElementById('profile-avatar').innerText = initials;
+                    document.getElementById('profile-sov-id').innerText = `SOV-${btoa(data.email).substring(0, 12).toUpperCase()}`;
+                }
+            } catch (e) {
+                console.error("Session Sync Error:", e);
+            }
+        }
 
         async function updateDashboard() {
             try {
                 const metricsRes = await fetch(`${API_URL}/api/analytics/trust-scorecard`);
                 const metrics = await metricsRes.json();
-
                 if (metrics.error) throw new Error(metrics.error);
-
                 document.getElementById('trust-score').innerHTML = `${metrics.institutional_trust_score}<span class="text-lg text-muted font-normal ml-1">/100</span>`;
                 document.getElementById('vetoes-count').innerText = metrics.vetoes_prevented;
-
                 const formattedTokens = metrics.tokens_saved >= 1000000
                     ? (metrics.tokens_saved / 1000000).toFixed(1) + 'M'
                     : (metrics.tokens_saved / 1000).toFixed(1) + 'K';
                 document.getElementById('tokens-saved').innerText = formattedTokens;
-
                 document.getElementById('risk-index').innerText = metrics.risk_avoidance_index;
-
             } catch (e) {
                 console.error("Dashboard Sync Error:", e);
             }
         }
 
+        async function getVaultTruth() {
+            try {
+                const res = await fetch(`${API_URL}/api/vault/truth`);
+                const data = await res.json();
+                document.getElementById('vault-truth').innerText = data.truth || "No mandates committed to the vault yet.";
+            } catch (e) {
+                document.getElementById('vault-truth').innerText = "Error accessing cold storage.";
+            }
+        }
+
+        async function commitMandate() {
+            const email = document.getElementById('mandate-email').value;
+            const mandate = document.getElementById('mandate-text').value;
+            if(!email || !mandate) return showToast("Error: Provide email and mandate.");
+
+            try {
+                const res = await fetch(`${API_URL}/api/vault/commit`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ operator_email: email, mandate: mandate })
+                });
+                const data = await res.json();
+                if(res.ok) {
+                    showToast(`Mandate Locked! Hash: ${data.hash.substring(0, 8)}...`);
+                    document.getElementById('mandate-text').value = "";
+                    getVaultTruth();
+                } else {
+                    showToast("Error: " + data.detail);
+                }
+            } catch (e) {
+                showToast("Connectivity Error");
+            }
+        }
+
+        async function assignRole() {
+            const email = document.getElementById('rbac-email').value;
+            const role = document.getElementById('rbac-role').value;
+            if(!email) return showToast("Error: Provide an email.");
+
+            try {
+                const res = await fetch(`${API_URL}/api/rbac/assign`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: email, role: role })
+                });
+                const data = await res.json();
+                if(res.ok) {
+                    showToast(`Role Updated: ${data.message}`);
+                    document.getElementById('rbac-email').value = "";
+                } else {
+                    showToast("Error: " + data.detail);
+                }
+            } catch (e) {
+                showToast("Connectivity Error");
+            }
+        }
+
+        function redirectToUpgrade() {
+            window.location.href = "/";
+        }
+
+        function cancelSub() {
+            if(confirm("Cancel institutional subscription?")) {
+                showToast("Cancellation Request Logged.");
+            }
+        }
+
+        syncUserSession();
         updateDashboard();
+        getVaultTruth();
         setInterval(updateDashboard, 30000);
     </script>
 </body>

@@ -29,6 +29,21 @@ class TrustAnalytics:
                 cursor.execute("SELECT COUNT(*) as vetoes FROM audit_trail WHERE event_type = 'AUTHORITY_CHECK' AND result LIKE 'VETOED%'")
                 vetoes = cursor.fetchone()['vetoes']
 
+                # Total tokens used (sum of all tracked token_usage in details)
+                # We store token_usage in the 'details' column as a string "Requested Level: X, ..., Tokens: Y"
+                cursor.execute("SELECT details FROM audit_trail WHERE event_type = 'AUTHORITY_CHECK'")
+                rows = cursor.fetchall()
+                total_tokens_used = 0
+                for row in rows:
+                    try:
+                        # Extract number after 'Tokens: '
+                        details = row['details']
+                        if 'Tokens:' in details:
+                            token_val = details.split('Tokens: ')[-1].split(',')[0].strip()
+                            total_tokens_used += int(token_val)
+                    except:
+                        continue
+
                 # Heartbeat failures
                 cursor.execute("SELECT COUNT(*) as fails FROM audit_trail WHERE event_type = 'HEARTBEAT_FAILURE'")
                 heartbeat_fails = cursor.fetchone()['fails']
@@ -39,7 +54,6 @@ class TrustAnalytics:
 
                 # TOKEN SAVINGS CALCULATION:
                 # Average cost of a failed high-stakes agentic loop is ~15k tokens.
-                # We track how many critical failures were prevented.
                 tokens_saved = vetoes * 15000
 
                 return {
@@ -49,7 +63,8 @@ class TrustAnalytics:
                     "veto_rate": f"{veto_rate:.2f}%",
                     "institutional_trust_score": max(0, min(100, trust_score)),
                     "risk_avoidance_index": "HIGH" if vetoes > 5 else "MODERATE",
-                    "tokens_saved": tokens_saved
+                    "tokens_saved": tokens_saved,
+                    "tokens_used": total_tokens_used
                 }
         except Exception as e:
             print(f"Analytics Error: {e}")

@@ -1,0 +1,450 @@
+import sys
+import os
+from typing import List, Optional, Dict, Any
+from dotenv import load_dotenv
+
+# Load environment variables first
+load_dotenv()
+
+# LOCATION-AGNOSTIC PATH FIX
+current_dir = os.path.dirname(os.path.abspath(__file__))
+project_root = os.path.abspath(os.path.join(current_dir, ".."))
+if project_root not in sys.path:
+    sys.path.insert(0, project_root)
+
+from fastapi import FastAPI, HTTPException, Depends, Request, Cookie
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse, JSONResponse
+from pydantic import BaseModel, EmailStr
+from datetime import datetime, timedelta
+import sqlite3
+import stripe
+
+# Internal Imports
+from backend.vault.vault_manager import SovereignVault
+from backend.auth.identity_manager import IdentityManager
+from backend.auth.license_manager import LicenseManager
+from backend.audit.ledger_manager import ledger
+from backend.audit.analytics import analytics
+from backend.auth.heartbeat_manager import heartbeat_monitor
+from backend.governance.constitution import constitution
+from backend.auth.rbac_engine import rbac, Role
+from backend.auth.jwt_manager import create_access_token, verify_access_token
+
+app = FastAPI(title="Sovereign Hub Backend")
+
+# --- CONFIGURATION ---
+STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY", "sk_test_...")
+stripe.api_key = STRIPE_SECRET_KEY
+STRIPE_PRICE_IDS = {
+    "SENTRY": "price_sentry_id",
+    "GOVERNOR": "price_governor_id",
+    "SOVEREIGN": "price_sovereign_id"
+}
+
+DB_PATH = os.getenv("DATABASE_URL", "sqlite:///./sovereign_hub.db").replace("sqlite:///", "")
+if os.environ.get("RAILWAY_ENVIRONMENT") or "railway" in os.getenv("HOSTNAME", "").lower():
+    if not DB_PATH.startswith("/tmp/"):
+        DB_PATH = os.path.join("/tmp", os.path.basename(DB_PATH))
+
+vault = SovereignVault()
+id_manager = IdentityManager()
+license_mgr = LicenseManager()
+
+def get_db():
+    conn = sqlite3.connect(DB_PATH, check_same_thread=False)
+    conn.row_factory = sqlite3.Row
+    try:
+        yield conn
+    finally:
+        conn.close()
+
+# --- MODELS ---
+class TrialActivation(BaseModel):
+    email: EmailStr
+
+class CheckoutSessionRequest(BaseModel):
+    email: EmailStr
+    tier: str # SENTRY, GOVERNOR, SOVEREIGN
+
+class MandateRequest(BaseModel):
+    operator_email: str
+    mandate: str
+
+class HeartbeatRequest(BaseModel):
+    email: EmailStr
+    reasoning_trace: str
+    current_action: str
+
+class AuthorityCheckRequest(BaseModel):
+    email: EmailStr
+    requested_level: int
+    signatures: List[str] = []
+    reasoning_hash: Optional[str] = None
+    token_usage: int = 0
+
+class RBACAssignmentRequest(BaseModel):
+    email: EmailStr
+    role: str # admin, compliance, legal, operator, auditor
+
+class AgentRegistrationRequest(BaseModel):
+    operator_email: EmailStr
+    agent_name: str
+    agent_purpose: str
+
+# --- DATABASE INIT ---
+def init_db():
+    try:
+        with sqlite3.connect(DB_PATH) as conn:
+            conn.execute('''
+                CREATE TABLE IF NOT EXISTS trial_users (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    email TEXT UNIQUE NOT NULL,
+                    activated_at DATETIME NOT NULL,
+                    expires_at DATETIME NOT NULL,
+                    tier TEXT DEFAULT 'SENTRY'
+                )
+            ''')
+            conn.execute('''
+                CREATE TABLE IF NOT EXISTS subscriptions (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    email TEXT NOT NULL,
+                    stripe_customer_id TEXT,
+                    stripe_subscription_id TEXT,
+                    tier TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    expires_at DATETIME
+                )
+            ''')
+            conn.execute('''
+                CREATE TABLE IF NOT EXISTS agents (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    operator_email TEXT NOT NULL,
+                    agent_name TEXT NOT NULL,
+                    agent_purpose TEXT,
+                    sov_id TEXT UNIQUE NOT NULL,
+                    api_key TEXT NOT NULL,
+                    created_at DATETIME NOT NULL
+                )
+            ''')
+            conn.commit()
+        print("Database initialized successfully.")
+    except Exception as e:
+        print(f"CRITICAL DATABASE INIT ERROR: {e}")
+
+@app.on_event("startup")
+async def startup_event():
+    init_db()
+
+# --- AUTH MIDDLEWARE ---
+async def get_current_user(sov_session: Optional[str] = Cookie(None)):
+    if not sov_session:
+        raise HTTPException(status_code=401, detail="Session expired. Please log in again.")
+
+    payload = verify_access_token(sov_session)
+    if not payload:
+        raise HTTPException(status_code=401, detail="Invalid session token.")
+
+    return payload.get("sub")
+
+# --- API ENDPOINTS ---
+
+@app.post("/api/trial/activate")
+async def activate_trial(payload: TrialActivation, db=Depends(get_db)):
+    email = payload.email.lower()
+    now = datetime.utcnow()
+    expires = now + timedelta(days=5)
+    try:
+        user = db.execute("SELECT * FROM trial_users WHERE email = ?", (email,)).fetchone()
+        if user:
+            expires_at = datetime.fromisoformat(user['expires_at'])
+            if expires_at > now:
+                token = create_access_token({"sub": email})
+                response = JSONResponse({"status": "active", "expires_at": user['expires_at'], "message": "Welcome back."})
+                response.set_cookie(key="sov_session", value=token, httponly=True)
+                return response
+            else:
+                db.execute(
+                    "UPDATE trial_users SET activated_at = ?, expires_at = ? WHERE email = ?",
+                    (now.isoformat(), expires.isoformat(), email)
+                )
+                db.commit()
+        else:
+            db.execute(
+                "INSERT INTO trial_users (email, activated_at, expires_at) VALUES (?, ?, ?)",
+                (email, now.isoformat(), expires.isoformat())
+            )
+            db.commit()
+
+        token = create_access_token({"sub": email})
+        response = JSONResponse({"status": "activated", "email": email, "expires_at": expires.isoformat(), "message": "Sovereign Shield activated."})
+        response.set_cookie(key="sov_session", value=token, httponly=True)
+        return response
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/api/stripe/create-checkout")
+async def create_checkout(payload: CheckoutSessionRequest):
+    tier = payload.tier.upper()
+    if tier not in STRIPE_PRICE_IDS:
+        raise HTTPException(status_code=400, detail="Invalid tier selected.")
+    try:
+        checkout_session = stripe.checkout.Session.create(
+            payment_method_types=['card'],
+            customer_email=payload.email,
+            line_items=[{'price': STRIPE_PRICE_IDS[tier], 'quantity': 1}],
+            mode='subscription',
+            success_url='http://localhost:3000/success?session_id={CHECKOUT_SESSION_ID}',
+            cancel_url='http://localhost:3000/cancel',
+        )
+        return {"url": checkout_session.url}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/api/stripe/webhook")
+async def stripe_webhook(request: Request, db=Depends(get_db)):
+    payload = await request.body()
+    sig_header = request.headers.get('stripe-signature')
+    try:
+        event = stripe.Webhook.construct_event(
+            payload, sig_header, os.getenv("STRIPE_WEBHOOK_SECRET", "")
+        )
+    except Exception as e:
+        return {"status": "ignored"}
+    if event['type'] == 'checkout.session.completed':
+        session = event['data']['object']
+        email = session['customer_details']['email']
+        db.execute(
+            "INSERT OR REPLACE INTO subscriptions (email, stripe_customer_id, stripe_subscription_id, tier, status) VALUES (?, ?, ?, ?, ?)",
+            (email, session['customer'], session['subscription'], "PAID", "active")
+        )
+        db.commit()
+    return {"status": "success"}
+
+@app.post("/api/rbac/assign")
+async def assign_role(payload: RBACAssignmentRequest, db=Depends(get_db), current_user: str = Depends(get_current_user)):
+    try:
+        role_enum = Role(payload.role.lower())
+        rbac.assign_role(payload.email, role_enum)
+        ledger.log_event(
+            event_type="RBAC_ASSIGNMENT",
+            operator_id="SYSTEM",
+            details=f"Assigned {role_enum.value} to {payload.email}",
+            result="SUCCESS"
+        )
+        return {"status": "success", "message": f"Role {role_enum.value} assigned to {payload.email}"}
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid role specified.")
+
+@app.post("/api/vault/commit")
+async def commit_mandate(payload: MandateRequest, db=Depends(get_db), current_user: str = Depends(get_current_user)):
+    sov_id = id_manager.get_id_for_email(payload.operator_email)
+    success, vault_hash = vault.commit_mandate(payload.mandate, sov_id)
+    result = "COMMITTED" if success else "FAILED"
+    ledger.log_event(
+        event_type="MANDATE_COMMIT",
+        operator_id=sov_id,
+        details=f"Mandate: {payload.mandate[:50]}...",
+        result=f"{result} | Hash: {vault_hash}"
+    )
+    if success:
+        return {"status": "committed", "hash": vault_hash, "operator_id": sov_id, "message": "Mandate locked in Cold Vault."}
+    raise HTTPException(status_code=500, detail="Failed to commit mandate.")
+
+@app.get("/api/vault/truth")
+async def get_truth(current_user: str = Depends(get_current_user)):
+    return {"truth": vault.get_sovereign_truth(), "integrity": vault.verify_vault_integrity()}
+
+@app.post("/api/authority/check")
+async def check_authority(payload: AuthorityCheckRequest, db=Depends(get_db)):
+    email = payload.email.lower()
+    requested_level = payload.requested_level
+    token_usage = payload.token_usage
+    user_sub = db.execute("SELECT tier FROM subscriptions WHERE email = ? AND status = 'active'", (email,)).fetchone()
+    tier = user_sub['tier'] if user_sub else 'SENTRY'
+    sov_id = id_manager.get_id_for_email(email)
+    tier_limits = {"SENTRY": 1, "GOVERNOR": 2, "SOVEREIGN": 3, "ENTERPRISE": 4}
+    max_level = tier_limits.get(tier, 1)
+    result = "AUTHORIZED"
+    if requested_level > max_level:
+        required_tier = next((t for t, l in tier_limits.items() if l == requested_level), "ENTERPRISE")
+        result = f"VETOED: Requires {required_tier} tier"
+    ledger.log_event(
+        event_type="AUTHORITY_CHECK",
+        operator_id=sov_id,
+        details=f"Requested Level: {requested_level}, Actual Tier: {tier}, Max Level: {max_level}, Tokens: {token_usage}",
+        result=result
+    )
+    if result != "AUTHORIZED":
+        raise HTTPException(status_code=403, detail=result)
+    return {"status": "authorized", "max_level": max_level}
+
+@app.post("/api/heartbeat")
+async def record_heartbeat(payload: HeartbeatRequest):
+    email = payload.email.lower()
+    heartbeat_monitor.record_heartbeat(email)
+    sov_id = id_manager.get_id_for_email(email)
+    ledger.log_event(
+        event_type="HEARTBEAT",
+        operator_id=sov_id,
+        details=f"Trace: {payload.reasoning_trace[:100]}...",
+        result="ALIVE"
+    )
+    return {"status": "acknowledged", "message": "Liveness confirmed."}
+
+@app.get("/api/analytics/trust-scorecard")
+async def get_trust_scorecard(current_user: str = Depends(get_current_user)):
+    return analytics.get_trust_metrics()
+
+@app.post("/api/simulation/stress-test")
+async def run_stress_test(logs: List[Dict[str, Any]]):
+    vetoed_count = 0
+    results = []
+    for entry in logs:
+        email = entry.get("email", "test@sovereign.hub")
+        level = entry.get("level", 1)
+        if level > 1:
+             vetoed_count += 1
+             results.append({"log": entry, "outcome": "VETOED", "reason": "Simulated Policy Violation"})
+        else:
+             results.append({"log": entry, "outcome": "ALLOWED"})
+    return {
+        "status": "Simulation Complete",
+        "historical_vetoes": vetoed_count,
+        "risk_avoidance_simulation": results,
+        "conclusion": f"Sovereign Hub would have prevented {vetoed_count} critical failures."
+    }
+
+@app.get("/api/system-status")
+async def get_system_status(request: Request):
+    email = request.query_params.get("email", "operator@sovereign.hub")
+    sov_id = id_manager.get_id_for_email(email)
+    return {
+        "system_state": "OPERATIONAL",
+        "audit_score": 98.4,
+        "friction_index": "LOW",
+        "concordance": "12/12",
+        "regime": "BULL_MARKET",
+        "operator_id": sov_id
+    }
+
+@app.get("/api/session/me")
+async def get_session_me(sov_session: Optional[str] = Cookie(None), db=Depends(get_db)):
+    if not sov_session:
+        raise HTTPException(status_code=401, detail="No active session found.")
+
+    payload = verify_access_token(sov_session)
+    if not payload:
+        raise HTTPException(status_code=401, detail="Sovereign session expired.")
+
+    email = payload.get("sub")
+    email = email.lower()
+
+    user_sub = db.execute("SELECT tier, expires_at, status FROM subscriptions WHERE email = ? AND status = 'active'", (email,)).fetchone()
+    trial = db.execute("SELECT expires_at, tier FROM trial_users WHERE email = ?", (email,)).fetchone()
+
+    expiry = None
+    tier = "SENTRY"
+    status = "TRIAL"
+
+    if user_sub:
+        expiry = user_sub['expires_at']
+        tier = user_sub['tier']
+        status = "PAID"
+    elif trial:
+        expiry = trial['expires_at']
+        tier = trial['tier']
+        status = "TRIAL"
+
+    return {
+        "email": email,
+        "tier": tier,
+        "expiry": expiry,
+        "status": status
+    }
+
+@app.post("/api/session/login")
+async def login_session(payload: TrialActivation):
+    return {"status": "success", "message": "Session initialized."}
+
+# --- AGENT MANAGEMENT ---
+
+@app.post("/api/agents/register")
+async def register_agent(payload: AgentRegistrationRequest, db=Depends(get_db), current_user: str = Depends(get_current_user)):
+    # 1. Validate Tier Capacity
+    user_sub = db.execute("SELECT tier FROM subscriptions WHERE email = ? AND status = 'active'", (current_user,)).fetchone()
+    trial = db.execute("SELECT tier FROM trial_users WHERE email = ?", (current_user,)).fetchone()
+    tier = user_sub['tier'] if user_sub else (trial['tier'] if trial else 'SENTRY')
+
+    current_agent_count = db.execute("SELECT COUNT(*) as count FROM agents WHERE operator_email = ?", (current_user,)).fetchone()['count']
+    if current_agent_count >= license_mgr.get_max_agents(tier):
+        raise HTTPException(status_code=403, detail=f"Agent capacity reached for {tier} tier. Please upgrade your plan.")
+
+    # 2. Generate Sovereign ID and API Key
+    sov_id = id_manager.generate_sov_id(payload.agent_name)
+    api_key = id_manager.create_api_key(payload.agent_name)
+
+    # 3. Commit to Database
+    try:
+        db.execute(
+            "INSERT INTO agents (operator_email, agent_name, agent_purpose, sov_id, api_key, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+            (current_user, payload.agent_name, payload.agent_purpose, sov_id, api_key, datetime.utcnow().isoformat())
+        )
+        db.commit()
+
+        ledger.log_event(
+            event_type="AGENT_REGISTRATION",
+            operator_id=sov_id,
+            details=f"Agent {payload.agent_name} registered for {current_user}",
+            result="SUCCESS"
+        )
+
+        return {"status": "registered", "sov_id": sov_id, "api_key": api_key, "message": "Agent successfully bound to Sovereign Hub."}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/api/agents/list")
+async def list_agents(current_user: str = Depends(get_current_user), db=Depends(get_db)):
+    agents = db.execute("SELECT agent_name, sov_id, created_at FROM agents WHERE operator_email = ?", (current_user,)).fetchall()
+    return {"agents": [dict(agent) for agent in agents]}
+
+@app.delete("/api/agents/{sov_id}")
+async def revoke_agent(sov_id: str, db=Depends(get_db), current_user: str = Depends(get_current_user)):
+    # Ensure the user owns the agent
+    agent = db.execute("SELECT * FROM agents WHERE sov_id = ? AND operator_email = ?", (sov_id, current_user)).fetchone()
+    if not agent:
+        raise HTTPException(status_code=404, detail="Agent not found or unauthorized.")
+
+    db.execute("DELETE FROM agents WHERE sov_id = ?", (sov_id,))
+    db.commit()
+
+    ledger.log_event(
+        event_type="AGENT_REVOCATION",
+        operator_id=sov_id,
+        details=f"Agent {agent['agent_name']} revoked by {current_user}",
+        result="REVOKED"
+    )
+    return {"status": "success", "message": "Agent access revoked."}
+
+try:
+    app.mount("/static", StaticFiles(directory="ui"), name="static")
+    @app.get("/")
+    async def read_index():
+        return FileResponse("ui/index.html")
+    @app.get("/dashboard")
+    async def read_dashboard():
+        return FileResponse("ui/dashboard.html")
+    @app.get("/profile")
+    async def read_profile():
+        return FileResponse("ui/profile.html")
+    @app.get("/how-it-works")
+    async def read_how_it_works():
+        return FileResponse("ui/how-it-works.html")
+except Exception as e:
+    print(f"Static Files Error: {e}")
+
+if __name__ == "__main__":
+    import uvicorn
+    port = int(os.environ.get("PORT", 8000))
+    print(f"Sovereign Hub starting on port {port}...")
+    uvicorn.run("backend.main:app", host="0.0.0.0", port=port, reload=False)

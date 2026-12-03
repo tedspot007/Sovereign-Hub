@@ -1,0 +1,69 @@
+{
+  "name": "sovereign-hub",
+  "version": "1.0.0",
+  "description": "This module is part of the Sovereign Trust Suite, a professional-grade autonomous trading framework.",
+  "main": "index.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder",
+    "dist": "electron-builder --win",
+    "obfuscate": "python scripts/obfuscate.py run.py run.prod.py",
+    "prod-ready": "npm run obfuscate && npm run dist"
+  },
+  "build": {
+    "appId": "com.sovereignhub.institutional",
+    "productName": "Sovereign Hub",
+    "copyright": "© 2026 Sovereign Hub",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Sovereign Hub"
+    },
+    "files": [
+      "**/*",
+      "!dist/**/*",
+      "!node_modules/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "backend/",
+        "to": "backend/",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tedspot007/Sovereign-Hub.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/tedspot007/Sovereign-Hub/issues"
+  },
+  "homepage": "https://github.com/tedspot007/Sovereign-Hub#readme",
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  }
+}
