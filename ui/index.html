@@ -27,7 +27,6 @@
             overflow-x: hidden;
         }
 
-        /* --- ANIMATIONS --- */
         @keyframes fadeInUp {
             from { opacity: 0; transform: translateY(30px); }
             to { opacity: 1; transform: translateY(0); }
@@ -37,7 +36,6 @@
             animation: fadeInUp 0.8s ease forwards;
         }
 
-        /* --- NAVIGATION --- */
         .navbar {
             display: flex;
             justify-content: space-between;
@@ -89,6 +87,8 @@
             font-size: 13px;
             transition: 0.3s;
             box-shadow: 0 4px 15px var(--accent-glow);
+            cursor: pointer;
+            border: none;
         }
 
         .btn-trial:hover {
@@ -97,7 +97,6 @@
             box-shadow: 0 6px 20px var(--gold);
         }
 
-        /* --- HERO SECTION --- */
         .hero {
             text-align: center;
             padding: 160px 5% 120px;
@@ -118,11 +117,10 @@
         .hero p {
             font-size: clamp(18px, 2vw, 24px);
             color: var(--text-dim);
-            max-width: 800px;
+            max-width: 700px;
             margin: 0 auto 48px;
         }
 
-        /* --- FEATURES SECTION --- */
         .section {
             padding: 100px 6%;
             max-width: 1300px;
@@ -165,7 +163,6 @@
             display: block;
         }
 
-        /* --- PRICING SECTION --- */
         .pricing-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -246,7 +243,6 @@
             font-weight: bold;
         }
 
-        /* --- TRUST BANNER --- */
         .trust-banner {
             background: linear-gradient(90deg, #111 0%, #1a1a1a 50%, #111 100%);
             border: 1px solid var(--border);
@@ -254,6 +250,13 @@
             text-align: center;
             border-radius: 24px;
             margin: 80px 0;
+        }
+
+        .cta-section {
+            text-align: center;
+            padding: 120px 5%;
+            background-color: var(--surface);
+            border-top: 1px solid var(--border);
         }
 
         .footer {
@@ -277,7 +280,7 @@
         <div class="nav-links">
             <a href="how-it-works.html" class="nav-link">How it Works</a>
             <a href="#pricing" class="nav-link">Pricing</a>
-            <a href="#trial" class="btn-trial">Start 5-Day Trial</a>
+            <a href="javascript:void(0)" onclick="startTrial()" class="btn-trial">Start 5-Day Trial</a>
         </div>
     </nav>
 
@@ -319,7 +322,6 @@
             <p>Choose the level of governance your operation requires.</p>
         </div>
         <div class="pricing-grid">
-            <!-- Sentry -->
             <div class="price-card animate">
                 <div class="price-tier">Sentry</div>
                 <div class="price-value">$10<span>/mo</span></div>
@@ -329,9 +331,8 @@
                     <li>Standard Vault Integrity</li>
                     <li>Email Support</li>
                 </ul>
-                <a href="#trial" class="btn-trial" style="width: 80%; text-align: center;">Get Started</a>
+                <a href="javascript:void(0)" onclick="startTrial()" class="btn-trial" style="width: 80%; text-align: center;">Get Started</a>
             </div>
-            <!-- Governor -->
             <div class="price-card featured animate">
                 <div class="price-tier">Governor</div>
                 <div class="price-value">$25<span>/mo</span></div>
@@ -342,9 +343,8 @@
                     <li>Priority Support</li>
                     <li>Full API Access</li>
                 </ul>
-                <a href="#trial" class="btn-trial" style="width: 80%; text-align: center;">Get Started</a>
+                <a href="javascript:void(0)" onclick="startTrial()" class="btn-trial" style="width: 80%; text-align: center;">Get Started</a>
             </div>
-            <!-- Sovereign -->
             <div class="price-card animate">
                 <div class="price-tier">Sovereign</div>
                 <div class="price-value">$50<span>/mo</span></div>
@@ -355,7 +355,7 @@
                     <li>Dedicated Governance Architect</li>
                     <li>Enterprise API Limits</li>
                 </ul>
-                <a href="#trial" class="btn-trial" style="width: 80%; text-align: center;">Get Started</a>
+                <a href="javascript:void(0)" onclick="startTrial()" class="btn-trial" style="width: 80%; text-align: center;">Get Started</a>
             </div>
         </div>
     </section>
@@ -372,7 +372,7 @@
     <section id="trial" class="cta-section animate" style="text-align: center; padding: 100px 5%; background: var(--surface); border-top: 1px solid var(--border);">
         <h2>Ready to secure your autonomy?</h2>
         <p>Join the elite institutions using Sovereign Hub to eliminate unbounded loss.</p>
-        <a href="#" class="btn-//trial" style="font-size: 20px; padding: 20px 40px; background: var(--gold); color: #000; text-decoration: none; font-weight: bold; border-radius: 4px; display: inline-block;">Start Your 5-Day Trial <br><span style="font-size: 12px; font-weight: normal;">No Credit Card Required</span></a>
+        <a href="javascript:void(0)" onclick="startTrial()" class="btn-trial" style="font-size: 20px; padding: 20px 40px;">Start Your 5-Day Trial <br><span style="font-size: 12px; font-weight: normal;">No Credit Card Required</span></a>
     </section>
 
     <footer class="footer">
@@ -380,5 +380,31 @@
         Deterministic Governance for the Agentic Era.
     </footer>
 
+    <script>
+        const API_URL = "https://sovereign-backend-production-ff3c70c9.up.railway.app";
+
+        async function startTrial() {
+            const email = prompt("Please enter your institutional email to activate your 5-day trial:");
+            if (!email) return;
+
+            try {
+                const response = await fetch(`${API_URL}/api/trial/activate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: email })
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    alert(`Sovereign Shield Activated!\n\nWelcome, ${email}.\nYour trial expires on: ${data.expires_at}`);
+                    window.location.href = "command-center.html"; // Redirect to the app
+                } else {
+                    alert("Error: " + data.detail);
+                }
+            } catch (e) {
+                alert("Connectivity Error: Please check if the backend is online.");
+                console.error(e);
+            }
+        }
+    </script>
 </body>
 </html>

@@ -9,7 +9,10 @@ class SovereignVault:
     The 'Corporate Brain' - Implements immutable memory tiers with SHA-256 hash-chaining.
     Protects core mandates from 'Context Rot'.
     """
-    def __init__(self, storage_path: str = "sovereign_vault.json"):
+    def __init__(self, storage_path: Optional[str] = None):
+        if storage_path is None:
+            # Use /tmp for cloud deployments (Railway/Heroku) to avoid permission crashes
+            storage_path = "/tmp/sovereign_vault.json" if os.environ.get("RAILWAY_ENVIRONMENT") else "sovereign_vault.json"
         self.storage_path = storage_path
         self.vault = self._load_vault()
 
