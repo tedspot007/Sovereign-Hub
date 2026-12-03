@@ -374,4 +374,9 @@ async def get_system_status(request: Request):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    # Railway injects the PORT environment variable.
+    # We read it here so we don't have to pass it through the command line.
+    port = int(os.environ.get("PORT", 8000))
+    print(f"Sovereign Hub starting on port {port}...")
+    uvicorn.run("backend.main:app", host="0.0.0.0", port=port, reload=False)
+
