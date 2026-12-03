@@ -91,28 +91,34 @@ class RBACAssignmentRequest(BaseModel):
 
 # --- Database Initialization ---
 def init_db():
-    with sqlite3.connect(DB_PATH) as conn:
-        conn.execute('''
-            CREATE TABLE IF NOT EXISTS trial_users (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                email TEXT UNIQUE NOT NULL,
-                activated_at DATETIME NOT NULL,
-                expires_at DATETIME NOT NULL,
-                tier TEXT DEFAULT 'SENTRY'
-            )
-        ''')
-        conn.execute('''
-            CREATE TABLE IF NOT EXISTS subscriptions (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                email TEXT NOT NULL,
-                stripe_customer_id TEXT,
-                stripe_subscription_id TEXT,
-                tier TEXT NOT NULL,
-                status TEXT NOT NULL,
-                expires_at DATETIME
-            )
-        ''')
-        conn.commit()
+    try:
+        with sqlite3.connect(DB_PATH) as conn:
+            conn.execute('''
+                CREATE TABLE IF NOT EXISTS trial_users (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    email TEXT UNIQUE NOT NULL,
+                    activated_at DATETIME NOT NULL,
+                    expires_at DATETIME NOT NULL,
+                    tier TEXT DEFAULT 'SENTRY'
+                )
+            ''')
+            conn.execute('''
+                CREATE TABLE IF NOT EXISTS subscriptions (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    email TEXT NOT NULL,
+                    stripe_customer_id TEXT,
+                    stripe_subscription_id TEXT,
+                    tier TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    expires_at DATETIME
+                )
+            ''')
+            conn.commit()
+        print("Database initialized successfully.")
+    except Exception as e:
+        print(f"CRITICAL DATABASE INIT ERROR: {e}")
+        # We don't raise the exception here so the server can at least start
+        # and tell us it's broken via the API.
 
 @app.on_event("startup")
 async def startup_event():
