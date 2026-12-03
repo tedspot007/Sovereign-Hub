@@ -1,15 +1,10 @@
-# Use a stable, slim Python image for maximum reliability
+# Use an official lightweight Python image
 FROM python:3.11-slim
 
-# Set environment variables to prevent Python from buffering logs
-# This ensures we see every crash report instantly in the Railway console
-ENV PYTHONUNBUFFERED=1
-ENV PYTHONDONTWRITEBYTECODE=1
-
-# Set the working directory
+# Set the working directory in the container
 WORKDIR /app
 
-# Install system dependencies for psycopg2 (Postgres driver)
+# Install system dependencies needed for psycopg2 and other libraries
 RUN apt-get update && apt-get install -y \
     build-essential \
     libpq-dev \
@@ -17,17 +12,16 @@ RUN apt-get update && apt-get install -y \
 
 # Copy requirements first to leverage Docker cache
 COPY requirements.txt .
+
+# Install Python dependencies
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy the rest of the application
+# Copy the rest of the application code
 COPY . .
 
-# Create the /tmp folder explicitly (though it usually exists)
-RUN mkdir -p /tmp
-
-# Expose the port
+# Expose the port FastAPI will run on
 EXPOSE 8000
 
-# The absolute start command
-# We use the root-level run.py which we already hardened
-CMD ["python", "run.py"]
+# Start the application using uvicorn
+# We use the module path backend.main:app because the code is in the /backend folder
+CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
