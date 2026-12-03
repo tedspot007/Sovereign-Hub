@@ -22,6 +22,6 @@ COPY . .
 # Expose the port FastAPI will run on
 EXPOSE 8000
 
-# Start the application using uvicorn
-# We use the shell form to ensure that ${PORT} is expanded by the environment
-CMD uvicorn backend.main:app --host 0.0.0.0 --port ${PORT:-8000}
+# Start the application using python run.py
+# This utilizes the port logic we built into run.py and main.py
+CMD ["python", "run.py"]
