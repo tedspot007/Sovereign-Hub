@@ -3,7 +3,7 @@
     "builder": "dockerfile"
   },
   "deploy": {
-    "startCommand": "python run.py",
+    "startCommand": "uvicorn backend.main:app --host 0.0.0.0 --port ${PORT:-8000}",
     "healthcheckPath": "/api/system-status"
   }
 }

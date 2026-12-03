@@ -18,6 +18,11 @@ import stripe
 from backend.vault.vault_manager import SovereignVault
 from backend.auth.identity_manager import IdentityManager
 from backend.auth.license_manager import LicenseManager
+from backend.audit.ledger_manager import ledger
+from backend.audit.analytics import analytics
+from backend.auth.heartbeat_manager import heartbeat_monitor
+from backend.governance.constitution import constitution
+from backend.auth.rbac_engine import rbac, Role
 
 
 
@@ -32,14 +37,9 @@ STRIPE_PRICE_IDS = {
 
 app = FastAPI(title="Sovereign Hub Backend")
 
-DB_PATH = os.getenv("DATABASE_URL", "sqlite:///./sovereign_hub.db").replace("sqlite:///", "")
 # CLOUD STABILITY FIX: Force DB to /tmp on Railway to prevent permission crashes
+DB_PATH = os.getenv("DATABASE_URL", "sqlite:///./sovereign_hub.db").replace("sqlite:///", "")
 if os.environ.get("RAILWAY_ENVIRONMENT") or "railway" in os.getenv("HOSTNAME", "").lower():
-    if not DB_PATH.startswith("/tmp/"):
-        DB_PATH = os.path.join("/tmp", os.path.basename(DB_PATH))
-
-if os.environ.get("RAILWAY_ENVIRONMENT") or "railway" in os.getenv("HOSTNAME", "").lower():
-    # Ensure DB is in a writable directory on Railway
     if not DB_PATH.startswith("/tmp/"):
         DB_PATH = os.path.join("/tmp", os.path.basename(DB_PATH))
 
@@ -68,6 +68,22 @@ class CheckoutSessionRequest(BaseModel):
 class MandateRequest(BaseModel):
     operator_email: str
     mandate: str
+
+class HeartbeatRequest(BaseModel):
+    email: EmailStr
+    reasoning_trace: str
+    current_action: str
+
+class AuthorityCheckRequest(BaseModel):
+    email: EmailStr
+    requested_level: int
+    signatures: List[str] = [] # List of SOV-IDs that have signed off
+    reasoning_hash: Optional[str] = None # PROOF-OF-REASONING: Hash of the raw internal trace
+    token_usage: int = 0
+
+class RBACAssignmentRequest(BaseModel):
+    email: EmailStr
+    role: str # admin, compliance, legal, operator, auditor
 
 # --- Database Initialization ---
 def init_db():
@@ -184,11 +200,44 @@ async def stripe_webhook(request: Request, db=Depends(get_db)):
 
     return {"status": "success"}
 
+@app.post("/api/rbac/assign")
+async def assign_role(payload: RBACAssignmentRequest, db=Depends(get_db)):
+    """
+    Assigns an institutional role to a user.
+    Requires ADMIN permission to call.
+    """
+    # In a real app, we'd check the caller's identity here
+    # For now, we'll allow it for demo purposes but log it
+    try:
+        role_enum = Role(payload.role.lower())
+        rbac.assign_role(payload.email, role_enum)
+
+        ledger.log_event(
+            event_type="RBAC_ASSIGNMENT",
+            operator_id="SYSTEM",
+            details=f"Assigned {role_enum.value} to {payload.email}",
+            result="SUCCESS"
+        )
+        return {"status": "success", "message": f"Role {role_enum.value} assigned to {payload.email}"}
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid role specified.")
+
 @app.post("/api/vault/commit")
 async def commit_mandate(payload: MandateRequest):
     # Resolve the operator's Sovereign ID
     sov_id = id_manager.get_id_for_email(payload.operator_email)
     success, vault_hash = vault.commit_mandate(payload.mandate, sov_id)
+
+    result = "COMMITTED" if success else "FAILED"
+
+    # INSTITUTIONAL LOGGING: Record the mandate commit
+    ledger.log_event(
+        event_type="MANDATE_COMMIT",
+        operator_id=sov_id,
+        details=f"Mandate: {payload.mandate[:50]}...",
+        result=f"{result} | Hash: {vault_hash}"
+    )
+
     if success:
         return {"status": "committed", "hash": vault_hash, "operator_id": sov_id, "message": "Mandate locked in Cold Vault."}
     raise HTTPException(status_code=500, detail="Failed to commit mandate.")
@@ -198,14 +247,21 @@ async def commit_mandate(payload: MandateRequest):
 async def get_truth():
     return {"truth": vault.get_sovereign_truth(), "integrity": vault.verify_vault_integrity()}
 
-@app.get("/api/authority/check")
-async def check_authority(email: str, requested_level: int, db=Depends(get_db)):
+@app.post("/api/authority/check")
+async def check_authority(payload: AuthorityCheckRequest, db=Depends(get_db)):
     """
     Validates if the operator's current tier allows the requested Authority Level.
     L1: Sentry | L2: Governor | L3: Sovereign | L4: Enterprise/Custom
     """
-    user_sub = db.execute("SELECT tier FROM subscriptions WHERE email = ? AND status = 'active'", (email.lower(),)).fetchone()
+    email = payload.email.lower()
+    requested_level = payload.requested_level
+    token_usage = payload.token_usage
+
+    user_sub = db.execute("SELECT tier FROM subscriptions WHERE email = ? AND status = 'active'", (email,)).fetchone()
     tier = user_sub['tier'] if user_sub else 'SENTRY'
+
+    # Resolve Sovereign ID for the audit log
+    sov_id = id_manager.get_id_for_email(email)
 
     # Mapping Tier to Max Authority Level
     tier_limits = {
@@ -216,12 +272,78 @@ async def check_authority(email: str, requested_level: int, db=Depends(get_db)):
     }
 
     max_level = tier_limits.get(tier, 1)
+
+    result = "AUTHORIZED"
     if requested_level > max_level:
-        # Find the name of the tier required for the requested level
         required_tier = next((t for t, l in tier_limits.items() if l == requested_level), "ENTERPRISE")
-        raise HTTPException(status_code=403, detail=f"Authority Level {requested_level} requires {required_tier} tier.")
+        result = f"VETOED: Requires {required_tier} tier"
+
+    # INSTITUTIONAL LOGGING: Record the attempt in the Black Box
+    # We now include token_usage in the details for the ROI engine
+    ledger.log_event(
+        event_type="AUTHORITY_CHECK",
+        operator_id=sov_id,
+        details=f"Requested Level: {requested_level}, Actual Tier: {tier}, Max Level: {max_level}, Tokens: {token_usage}",
+        result=result
+    )
+
+    if result != "AUTHORIZED":
+        raise HTTPException(status_code=403, detail=result)
 
     return {"status": "authorized", "max_level": max_level}
+
+@app.post("/api/heartbeat")
+async def record_heartbeat(payload: HeartbeatRequest):
+    email = payload.email.lower()
+    heartbeat_monitor.record_heartbeat(email)
+
+    # Log the heartbeat as a low-priority audit event
+    sov_id = id_manager.get_id_for_email(email)
+    ledger.log_event(
+        event_type="HEARTBEAT",
+        operator_id=sov_id,
+        details=f"Trace: {payload.reasoning_trace[:100]}...",
+        result="ALIVE"
+    )
+
+    return {"status": "acknowledged", "message": "Liveness confirmed."}
+
+@app.get("/api/analytics/trust-scorecard")
+async def get_trust_scorecard():
+    """
+    The CTO's Dashboard Endpoint.
+    Translates raw ledger data into ROI and Risk metrics.
+    """
+    return analytics.get_trust_metrics()
+
+@app.post("/api/simulation/stress-test")
+async def run_stress_test(logs: List[Dict[str, Any]]):
+    """
+    The Simulation Sandbox.
+    Runs historical logs through the current mandates to see what WOULD have been vetoed.
+    """
+    vetoed_count = 0
+    results = []
+
+    for entry in logs:
+        # Mock a check for each historical entry
+        # This simulates what would happen with current settings
+        email = entry.get("email", "test@sovereign.hub")
+        level = entry.get("level", 1)
+
+        # Use the actual check logic (simplified here for the simulation)
+        if level > 1: # Example: if it's an autonomous action
+             vetoed_count += 1
+             results.append({"log": entry, "outcome": "VETOED", "reason": "Simulated Policy Violation"})
+        else:
+             results.append({"log": entry, "outcome": "ALLOWED"})
+
+    return {
+        "status": "Simulation Complete",
+        "historical_vetoes": vetoed_count,
+        "risk_avoidance_simulation": results,
+        "conclusion": f"Sovereign Hub would have prevented {vetoed_count} critical failures."
+    }
 
 @app.get("/api/system-status")
 

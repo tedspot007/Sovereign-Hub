@@ -19,6 +19,8 @@ except ImportError:
         sys.exit(1)
 
 if __name__ == "__main__":
+    # Railway and other cloud providers inject a PORT environment variable
+    # We MUST use this port or the health check will fail
     port = int(os.environ.get("PORT", 8000))
     print(f"Sovereign Hub starting on port {port}...")
     uvicorn.run(app, host="0.0.0.0", port=port)

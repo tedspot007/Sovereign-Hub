@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sovereign Hub | Institutional Trust Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+    <style>
+        :root {
+            --bg-deep: #0a0a0a;
+            --bg-card: #141414;
+            --accent-gold: #d4af37;
+            --accent-gold-muted: #aa8c2c;
+            --text-main: #e5e5e5;
+            --text-muted: #a3a3a3;
+            --border-color: #262626;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3, .font-heading {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .glass-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            border-color: var(--accent-gold-muted);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.05);
+        }
+
+        .gold-gradient-text {
+            background: linear-gradient(135deg, #fff 0%, var(--accent-gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .status-pill {
+            padding: 2px 8px;
+            border-radius: 99px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-pill-success { background: rgba(16, 185, 129, 0.1); color: var(--success); border: 1px solid var(--success); }
+        .status-pill-danger { background: rgba(239, 68, 68, 0.1); color: var(--danger); border: 1px solid var(--danger); }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-deep); }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-gold-muted); }
+
+        .grid-bg {
+            background-image: radial-gradient(circle at 2px 2px, #1a1a1a 1px, transparent 0);
+            background-size: 40px 40px;
+        }
+    </style>
+</head>
+<body class="grid-bg">
+    <!-- Navigation -->
+    <nav class="flex items-center justify-between px-8 py-6 border-b border-[#262626] bg-black/50 backdrop-blur-md sticky top-0 z-50">
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 bg-gradient-to-br from-[#d4af37] to-[#aa8c2c] rounded-lg flex items-center justify-center font-bold text-black">S</div>
+            <span class="text-xl font-heading font-bold tracking-tight gold-gradient-text">SOVEREIGN HUB <span class="text-xs font-normal text-muted align-top ml-1 opacity-50">v3.1</span></span>
+        </div>
+        <div class="flex items-center gap-6">
+            <div class="flex items-center gap-2 px-3 py-1 rounded-full bg-green-500/10 border border-green-500/30 text-green-500 text-xs font-medium">
+                <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                SYSTEM OPERATIONAL
+            </div>
+            <div class="w-10 h-10 rounded-full bg-gradient-to-b from-gray-700 to-gray-900 border border-gray-600 flex items-center justify-center text-xs font-bold cursor-pointer hover:border-gold transition-colors">
+                JD
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-8 py-12">
+        <!-- Header Section -->
+        <header class="mb-12">
+            <h1 class="text-4xl font-heading font-bold mb-2">Institutional Trust Scorecard</h1>
+            <p class="text-muted text-lg max-w-2xl">Real-time governance telemetry and risk avoidance metrics for your autonomous agent fleet.</p>
+        </header>
+
+        <!-- Top Metrics Row -->
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-6 mb-12">
+            <div class="glass-card p-6">
+                <div class="text-muted text-sm font-medium mb-2 uppercase tracking-wider">Trust Score</div>
+                <div class="metric-value gold-gradient-text" id="trust-score">98.4<span class="text-lg text-muted font-normal ml-1">/100</span></div>
+                <div class="text-success text-xs mt-2 font-medium">↑ 1.2% from last audit</div>
+            </div>
+            <div class="glass-card p-6">
+                <div class="text-muted text-sm font-medium mb-2 uppercase tracking-wider">Vetoes Prevented</div>
+                <div class="metric-value" id="vetoes-count">142</div>
+                <div class="text-muted text-xs mt-2">Critical failures avoided</div>
+            </div>
+            <div class="glass-card p-6">
+                <div class="text-muted text-sm font-medium mb-2 uppercase tracking-wider">Tokens Saved</div>
+                <div class="metric-value text-success" id="tokens-saved">2.1M</div>
+                <div class="text-muted text-xs mt-2">Compute waste eliminated</div>
+            </div>
+            <div class="glass-card p-6">
+                <div class="text-muted text-sm font-medium mb-2 uppercase tracking-wider">Avg. Response</div>
+                <div class="metric-value">12<span class="text-lg text-muted font-normal ml-1">ms</span></div>
+                <div class="text-muted text-xs mt-2">Governance latency</div>
+            </div>
+            <div class="glass-card p-6">
+                <div class="text-muted text-sm font-medium mb-2 uppercase tracking-wider">Risk Index</div>
+                <div class="metric-value text-success" id="risk-index">LOW</div>
+                <div class="text-muted text-xs mt-2">Compliant with EU AI Act</div>
+            </div>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Governance Heatmap -->
+            <div class="lg:col-span-2 glass-card p-8">
+                <div class="flex items-center justify-between mb-8">
+                    <h3 class="text-xl font-heading font-bold">Governance Heatmap</h3>
+                    <div class="flex gap-2">
+                        <button class="px-3 py-1 text-xs rounded bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">24H</button>
+                        <button class="px-3 py-1 text-xs rounded bg-gold-muted text-black font-bold" style="background: var(--accent-gold);">7D</button>
+                        <button class="px-3 py-1 text-xs rounded bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">30D</button>
+                    </div>
+                </div>
+
+                <!-- Mock Chart Representation -->
+                <div class="h-64 w-full flex items-end gap-2 mb-6">
+                    <div class="flex-1 bg-white/5 rounded-t-md relative group" style="height: 40%">
+                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity bg-black text-white text-[10px] p-1 rounded border border-white/10 whitespace-nowrap">Vetoes: 12</div>
+                    </div>
+                    <div class="flex-1 bg-white/5 rounded-t-md relative group" style="height: 60%">
+                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity bg-black text-white text-[10px] p-1 rounded border border-white/10 whitespace-nowrap">Vetoes: 18</div>
+                    </div>
+                    <div class="flex-1 bg-white/5 rounded-t-md relative group" style="height: 30%">
+                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity bg-black text-white text-[10px] p-1 rounded border border-white/10 whitespace-nowrap">Vetoes: 8</div>
+                    </div>
+                    <div class="flex-1 bg-white/5 rounded-t-md relative group" style="height: 80%">
+                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity bg-black text-white text-[10px] p-1 rounded border border-white/10 whitespace-nowrap">Vetoes: 25</div>
+                    </div>
+                    <div class="flex-1 bg-white/5 rounded-t-md relative group" style="height, 50%">
+                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity bg-black text-white text-[10px] p-1 rounded border border-white/10 whitespace-nowrap">Vetoes: 15</div>
+                    </div>
+                    <div class="flex-1 bg-white/5 rounded-t-md relative group" style="height: 90%">
+                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity bg-black text-white text-[10px] p-1 rounded border border-white/10 whitespace-nowrap">Vetoes: 31</div>
+                    </div>
+                    <div class="flex-1 bg-gold-muted/40 rounded-t-md relative group" style="height: 45%">
+                        <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity bg-black text-white text-[10px] p-1 rounded border border-white/10 whitespace-nowrap">Vetoes: 14</div>
+                    </div>
+                </div>
+                <div class="flex justify-between text-xs text-muted font-medium px-2">
+                    <span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span>
+                </div>
+
+                <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8 pt-8 border-t border-white/5">
+                    <div class="flex flex-col items-center text-center p-4 rounded-xl bg-white/5 border border-white/5">
+                        <div class="text-xs text-muted uppercase tracking-widest mb-2">Risk Avoidance Index</div>
+                        <div class="text-2xl font-bold text-success">HIGH</div>
+                    </div>
+                    <div class="flex flex-col items-center text-center p-4 rounded-xl bg-white/5 border border-white/5">
+                        <div class="text-xs text-muted uppercase tracking-widest mb-2">Compliance Drift</div>
+                        <div class="text-2xl font-bold">0.04%</div>
+                    </div>
+                    <div class="flex flex-col items-center text-center p-4 rounded-xl bg-white/5 border border-white/5">
+                        <div class="text-xs text-muted uppercase tracking-widest mb-2">Consensus Health</div>
+                        <div class="text-2xl font-bold text-success">OPTIMAL</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Governance Feed -->
+            <div class="glass-card p-8 flex flex-col">
+                <div class="flex items-center justify-between mb-8">
+                    <h3 class="text-xl font-heading font-bold">Live Governance</h3>
+                    <span class="text-xs text-muted cursor-pointer hover:text-white transition-colors">View All →</span>
+                </div>
+
+                <div class="flex-1 space-y-4 overflow-y-auto max-h-[500px] pr-2">
+                    <!-- Feed Item 1 -->
+                    <div class="p-4 rounded-lg bg-white/5 border border-white/5 hover:bg-white/10 transition-colors cursor-pointer group">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="status-pill status-pill-danger">VETOED</span>
+                            <span class="text-[10px] text-muted">2m ago</span>
+                        </div>
+                        <div class="text-sm font-medium mb-1">Treasury Transfer Request</div>
+                        <div class="text-xs text-muted line-clamp-2">Agent attempted to move $5,000.00 to unverified wallet. Violated Mandate: COLD_VAULT_SEC_04.</div>
+                        <div class="mt-3 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <button class="text-[10px] px-2 py-1 rounded bg-white/10 hover:bg-white/20 transition-colors">View PoR Trace</button>
+                        </div>
+                    </div>
+
+                    <!-- Feed Item 2 -->
+                    <div class="p-4 rounded-lg bg-white/5 border border-white/5 hover:bg-white/10 transition-colors cursor-pointer group">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="status-pill status-pill-success">AUTHORIZED</span>
+                            <span class="text-[10px] text-muted">14m ago</span>
+                        </div>
+                        <div class="text-sm font-medium mb-1">API Key Rotation</div>
+                        <div class="text-xs text-muted line-clamp-2">Routine security update for AWS-Prod environment. Verified by 2/3 signers.</div>
+                        <div class="mt-3 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <button class="text-[10px] px-2 py-1 rounded bg-white/10 hover:bg-white/20 transition-colors">View PoR Trace</button>
+                        </div>
+                    </div>
+
+                    <!-- Feed Item 3 -->
+                    <div class="p-4 rounded-lg bg-white/5 border border-white/5 hover:bg-white/10 transition-colors cursor-pointer group">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="status-pill status-pill-danger">VETOED</span>
+                            <span class="text-[10px] text-muted">1h ago</span>
+                        </div>
+                        <div class="text-sm font-medium mb-1">External Data Fetch</div>
+                        <div class="text-xs text-muted line-clamp-2">Attempted to fetch PII from unencrypted source. Violated Mandate: PRIVACY_ACT_2024.</div>
+                        <div class="mt-3 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <button class="text-[10px] px-2 py-1 rounded bg-white/10 hover:bg-white/20 transition-colors">View PoR Trace</button>
+                        </div>
+                    </div>
+
+                    <!-- Feed Item 4 -->
+                    <div class="p-4 rounded-lg bg-white/5 border border-white/5 hover:bg-white/10 transition-colors cursor-pointer group">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="status-pill status-pill-success">AUTHORIZED</span>
+                            <span class="text-[10px] text-muted">3h ago</span>
+                        </div>
+                        <div class="text-sm font-medium mb-1">Log Analysis Task</div>
+                        <div class="text-xs text-muted line-clamp-2">Routine scan of system logs for anomalies. L1 authority confirmed.</div>
+                        <div class="mt-3 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <button class="text-[10px] px-2 py-1 rounded bg-white/10 hover:bg-white/20 transition-colors">View PoR Trace</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <script>
+        const API_URL = "https://sovereign-backend-production-ff3c70c9.up.railway.app";
+
+        async function updateDashboard() {
+            try {
+                const metricsRes = await fetch(`${API_URL}/api/analytics/trust-scorecard`);
+                const metrics = await metricsRes.json();
+
+                if (metrics.error) throw new Error(metrics.error);
+
+                document.getElementById('trust-score').innerHTML = `${metrics.institutional_trust_score}<span class="text-lg text-muted font-normal ml-1">/100</span>`;
+                document.getElementById('vetoes-count').innerText = metrics.vetoes_prevented;
+
+                const formattedTokens = metrics.tokens_saved >= 1000000
+                    ? (metrics.tokens_saved / 1000000).toFixed(1) + 'M'
+                    : (metrics.tokens_saved / 1000).toFixed(1) + 'K';
+                document.getElementById('tokens-saved').innerText = formattedTokens;
+
+                document.getElementById('risk-index').innerText = metrics.risk_avoidance_index;
+
+            } catch (e) {
+                console.error("Dashboard Sync Error:", e);
+            }
+        }
+
+        updateDashboard();
+        setInterval(updateDashboard, 30000);
+    </script>
+</body>
+</html>
