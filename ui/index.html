@@ -384,7 +384,8 @@
     </footer>
 
     <script>
-        const API_URL = "https://sovereign-backend-production-ff3c70c9.up.railway.app";
+        // We use a relative path because the UI and Backend are now the same service
+        const API_URL = "";
 
         async function startTrial() {
             const email = prompt("Please enter your institutional email to activate your 5-day trial:");
@@ -399,7 +400,7 @@
                 const data = await response.json();
                 if (response.ok) {
                     alert(`Sovereign Shield Activated!\n\nWelcome, ${email}.\nYour trial expires on: ${data.expires_at}`);
-                    window.location.href = "command-center.html"; // Redirect to the app
+                    window.location.href = "/dashboard"; // Redirect to the internal dashboard route
                 } else {
                     alert("Error: " + data.detail);
                 }
