@@ -1,34 +1,21 @@
 import hashlib
 import json
 import os
+import psycopg2
+from psycopg2.extras import RealDictCursor
 from datetime import datetime
 from typing import List, Dict, Optional, Tuple
 
 class SovereignVault:
     """
-    The 'Corporate Brain' - Implements immutable memory tiers with SHA-256 hash-chaining.
-    Protects core mandates from 'Context Rot'.
+    The 'Corporate Brain' - Implements immutable memory tiers using PostgreSQL.
+    Protects core mandates from 'Context Rot' and ephemeral disk wipes.
     """
-    def __init__(self, storage_path: Optional[str] = None):
-        if storage_path is None:
-            # Use /tmp for cloud deployments (Railway/Heroku) to avoid permission crashes
-            storage_path = "/tmp/sovereign_vault.json" if os.environ.get("RAILWAY_ENVIRONMENT") else "sovereign_vault.json"
-        self.storage_path = storage_path
-        self.vault = self._load_vault()
+    def __init__(self):
+        self.conn_url = os.getenv("DATABASE_URL")
 
-    def _load_vault(self) -> Dict:
-        if os.path.exists(self.storage_path):
-            with open(self.storage_path, 'r') as f:
-                return json.load(f)
-        return {
-            "cold_layer": [], # Immutable Mandates
-            "warm_layer": {}, # Working Context
-            "ephemeral_layer": {} # Session Data
-        }
-
-    def _save_vault(self):
-        with open(self.storage_path, 'w') as f:
-            json.dump(self.vault, f, indent=4)
+    def _get_conn(self):
+        return psycopg2.connect(self.conn_url, cursor_factory=RealDictCursor)
 
     def _calculate_hash(self, data: str, prev_hash: str = "") -> str:
         payload = f"{prev_hash}{data}".encode('utf-8')
@@ -36,50 +23,64 @@ class SovereignVault:
 
     def commit_mandate(self, mandate: str, operator_id: str) -> Tuple[bool, str]:
         """
-        Commits a core mandate to the Cold Layer.
-        Immutable: Once written, it can only be appended to, never edited.
+        Commits a core mandate to the Cold Layer in PostgreSQL.
         """
-        prev_hash = self.vault["cold_layer"][-1]["hash"] if self.vault["cold_layer"] else "GENESIS"
-        new_hash = self._calculate_hash(mandate, prev_hash)
+        try:
+            with self._get_conn() as conn:
+                with conn.cursor() as cur:
+                    # Create table if not exists
+                    cur.execute('''
+                        CREATE TABLE IF NOT EXISTS cold_vault (
+                            id SERIAL PRIMARY KEY,
+                            timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                            operator TEXT,
+                            mandate TEXT,
+                            hash TEXT,
+                            prev_hash TEXT
+                        )
+                    ''')
 
-        entry = {
-            "timestamp": datetime.utcnow().isoformat(),
-            "operator": operator_id,
-            "mandate": mandate,
-            "hash": new_hash,
-            "prev_hash": prev_hash
-        }
+                    # Get last hash
+                    cur.execute("SELECT hash FROM cold_vault ORDER BY id DESC LIMIT 1")
+                    last_entry = cur.fetchone()
+                    prev_hash = last_entry['hash'] if last_entry else "GENESIS"
 
-        self.vault["cold_layer"].append(entry)
-        self._save_vault()
-        return True, new_hash
+                    new_hash = self._calculate_hash(mandate, prev_hash)
+
+                    cur.execute(
+                        "INSERT INTO cold_vault (operator, mandate, hash, prev_hash) VALUES (%s, %s, %s, %s)",
+                        (operator_id, mandate, new_hash, prev_hash)
+                    )
+                    conn.commit()
+                    return True, new_hash
+        except Exception as e:
+            print(f"Vault Error: {e}")
+            return False, ""
 
     def get_sovereign_truth(self) -> List[str]:
         """Returns all immutable mandates for agent context injection."""
-        return [entry["mandate"] for entry in self.vault["cold_layer"]]
-
-    def update_working_memory(self, key: str, value: str, tier: str = "warm"):
-        """Updates the fluid layers of the brain."""
-        if tier == "warm":
-            self.vault["warm_layer"][key] = value
-        else:
-            self.vault["ephemeral_layer"][key] = value
-        self._save_vault()
+        try:
+            with self._get_conn() as conn:
+                with conn.cursor() as cur:
+                    cur.execute("SELECT mandate FROM cold_vault ORDER BY id ASC")
+                    return [row['mandate'] for row in cur.fetchall()]
+        except Exception:
+            return []
 
     def verify_vault_integrity(self) -> bool:
-        """
-        Performs a full hash-chain audit.
-        If any mandate was tampered with, the chain breaks.
-        """
-        prev_hash = "GENESIS"
-        for entry in self.vault["cold_layer"]:
-            # Re-calculate the hash of the current mandate using the PREVIOUS entry's hash
-            actual_hash = self._calculate_hash(entry["mandate"], prev_hash)
+        """Performs a full hash-chain audit in the database."""
+        try:
+            with self._get_conn() as conn:
+                with conn.cursor() as cur:
+                    cur.execute("SELECT mandate, hash FROM cold_vault ORDER BY id ASC")
+                    rows = cur.fetchall()
 
-            if actual_hash != entry["hash"]:
-                return False # TAMPERED
-
-            prev_hash = entry["hash"]
-
-        return True
-        return True
+                    prev_hash = "GENESIS"
+                    for row in rows:
+                        actual_hash = self._calculate_hash(row['mandate'], prev_hash)
+                        if actual_hash != row['hash']:
+                            return False
+                        prev_hash = row['hash']
+                    return True
+        except Exception:
+            return False
