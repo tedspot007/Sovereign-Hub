@@ -17,6 +17,9 @@ from datetime import datetime, timedelta
 import sqlite3
 import stripe
 from typing import List, Optional, Dict, Any
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+import os
 
 
 # Now we can import from the 'backend' package safely
@@ -40,7 +43,36 @@ STRIPE_PRICE_IDS = {
     "SOVEREIGN": "price_sovereign_id"
 }
 
+# ... (keep existing imports)
+from fastapi import FastAPI, HTTPException, Depends, Request
+from pydantic import BaseModel, EmailStr
+from datetime import datetime, timedelta
+import sqlite3
+import stripe
+from typing import List, Optional, Dict, Any
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+import os
+
 app = FastAPI(title="Sovereign Hub Backend")
+
+# --- STATIC FILE SERVING ---
+# This makes the backend serve the website files directly
+# We map the /ui folder to the root path /
+try:
+    app.mount("/static", StaticFiles(directory="ui"), name="static")
+
+    @app.get("/")
+    async def read_index():
+        return FileResponse("ui/index.html")
+
+    @app.get("/dashboard")
+    async def read_dashboard():
+        return FileResponse("ui/dashboard.html")
+except Exception as e:
+    print(f"Static Files Error: {e}")
+
+# ... (rest of the app)
 
 # CLOUD STABILITY FIX: Force DB to /tmp on Railway to prevent permission crashes
 DB_PATH = os.getenv("DATABASE_URL", "sqlite:///./sovereign_hub.db").replace("sqlite:///", "")
