@@ -23,5 +23,5 @@ COPY . .
 EXPOSE 8000
 
 # Start the application using uvicorn
-# We use the module path backend.main:app because the code is in the /backend folder
-CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# We use the shell form to ensure that ${PORT} is expanded by the environment
+CMD uvicorn backend.main:app --host 0.0.0.0 --port ${PORT:-8000}
