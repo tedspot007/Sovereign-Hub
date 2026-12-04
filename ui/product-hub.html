@@ -206,15 +206,43 @@
             box-shadow: 0 0 20px var(--accent-glow);
         }
 
-        .footer {
+        .token-box {
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.1), rgba(0,0,0,0));
+            border: 1px solid var(--gold);
+            padding: 40px;
+            border-radius: 24px;
             text-align: center;
-            padding: 60px 20px;
+            max-width: 900px;
+            margin: 0 auto 120px;
+            position: relative;
+            overflow: hidden;
+        }
+        .token-box::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.05) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .token-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 12px;
+        }
+        .token-desc {
             color: var(--text-dim);
-            font-size: 11px;
-            border-top: 1px solid var(--border);
-            font-family: 'JetBrains Mono', monospace;
-            text-transform: uppercase;
-            letter-spacing: 1px;
+            font-size: 18px;
+            font-weight: 300;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .token-highlight {
+            color: var(--gold);
+            font-weight: 600;
         }
     </style>
 </head>
@@ -259,6 +287,11 @@
             <p class="feature-desc">We replace probabilistic AI "trust" with hard-coded authority gates. When a mandate is violated, the system blocks the action instantly—no reasoning, no excuses, just absolute governance.</p>
         </div>
     </section>
+
+    <div class="token-box">
+        <h3 class="token-title">Economic Efficiency</h3>
+        <p class="token-desc">Stop burning capital on redundant reasoning. Sovereign Hub reduces <span class="token-highlight">token overhead by 40%</span> by replacing expensive LLM-based "checks" with deterministic, hard-coded governance gates.</p>
+    </div>
 
     <section class="cta-section">
         <h2 class="text-3xl font-bold mb-4">Ready to implement the standard?</h2>
