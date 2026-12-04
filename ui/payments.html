@@ -247,6 +247,12 @@
         <!-- Payment Summary -->
         <div class="payment-summary">
             <span class="micro-label">Order Summary</span>
+            <div class="summary-row" style="flex-direction: column; align-items: flex-start; gap: 8px; margin-bottom: 24px;">
+                <span style="font-size: 13px; color: var(--gold);">Account Email</span>
+                <input type="email" id="customer-email" placeholder="operator@company.com"
+                    style="width: 100%; background: #000; border: 1px solid var(--border); color: white; padding: 12px; border-radius: 8px; font-size: 14px; outline: none; transition: border 0.3s;"
+                    onfocus="this.style.borderColor='var(--gold)'" onblur="this.style.borderColor='var(--border)'">
+            </div>
             <div class="summary-row">
                 <span>Plan:</span>
                 <span id="selected-plan" class="text-white">Sentry</span>
@@ -265,7 +271,7 @@
                 <span id="total-price">$10.00</span>
             </div>
 
-            <a href="#" id="stripe-link" class="btn-stripe">Pay with Stripe</a>
+            <a href="javascript:void(0)" id="stripe-link" class="btn-stripe" onclick="handlePayment()">Pay with Stripe</a>
 
             <div class="security-badge">
                 <span>🔒</span>
@@ -275,21 +281,55 @@
     </div>
 
     <script>
+        let currentTier = 'SENTRY';
+
         function selectTier(element, price, name) {
-            // Remove selected class from all cards
             document.querySelectorAll('.tier-card').forEach(card => {
                 card.classList.remove('selected');
             });
-
-            // Add to current
             element.classList.add('selected');
-
-            // Update summary
+            currentTier = name.toUpperCase();
             document.getElementById('selected-plan').innerText = name;
             document.getElementById('total-price').innerText = `$${price}.00`;
+        }
 
-            // In a real implementation, we would update the Stripe Checkout session URL here
-            console.log(`Updating payment session for ${name} tier...`);
+        async function handlePayment() {
+            const email = document.getElementById('customer-email').value;
+            const btn = document.getElementById('stripe-link');
+
+            if (!email || !email.includes('@')) {
+                alert('Please enter a valid institutional email address.');
+                return;
+            }
+
+            btn.innerText = 'Processing...';
+            btn.style.opacity = '0.5';
+            btn.style.pointerEvents = 'none';
+
+            try {
+                const response = await fetch('/api/stripe/create-checkout', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: email,
+                        tier: currentTier
+                    })
+                });
+
+                if (!response.ok) throw new Error('Payment session failed to initialize.');
+
+                const data = await response.json();
+                if (data.url) {
+                    window.location.href = data.url;
+                } else {
+                    throw new Error('No checkout URL received.');
+                }
+            } catch (e) {
+                alert('Error: ' + e.message);
+                btn.innerText = 'Pay with Stripe';
+                btn.style.opacity = '1';
+                btn.style.pointerEvents = 'auto';
+            }
         }
     </script>
 </body>
