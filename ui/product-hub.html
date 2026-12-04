@@ -1,3 +1,11 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sovereign Hub | The Governance Orchestrator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
     <style>
         :root {
             --bg: #000000;
@@ -293,148 +301,5 @@
         updateTicker();
         setInterval(updateTicker, 60000);
     </script>
-</body>
-</html>
-            font-size: clamp(36px, 6vw, 64px);
-            margin-bottom: 24px;
-            font-weight: 700;
-            line-height: 1.1;
-        }
-
-        .hero p {
-            font-size: clamp(16px, 2vw, 20px);
-            color: var(--text-dim);
-            max-width: 700px;
-            margin: 0 auto 48px;
-            font-weight: 300;
-        }
-
-        .feature-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 32px;
-            padding: 0 6% 120px;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        .feature-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            padding: 48px;
-            border-radius: 24px;
-            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
-            display: flex;
-            flex-direction: column;
-        }
-
-        .feature-card:hover {
-            border-color: var(--gold);
-            background: var(--surface-light);
-            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
-        }
-
-        .feature-icon {
-            font-size: 40px;
-            margin-bottom: 24px;
-            display: block;
-        }
-
-        .feature-title {
-            font-size: 24px;
-            font-weight: 700;
-            color: #fff;
-            margin-bottom: 16px;
-        }
-
-        .feature-desc {
-            color: var(--text-dim);
-            font-size: 16px;
-            font-weight: 300;
-        }
-
-        .cta-section {
-            text-align: center;
-            padding: 100px 6%;
-            background: #050505;
-            border-top: 1px solid var(--border);
-        }
-
-        .btn-gold {
-            background: var(--gold);
-            color: #000;
-            padding: 16px 32px;
-            border-radius: 8px;
-            font-weight: 700;
-            text-transform: uppercase;
-            font-size: 13px;
-            text-align: center;
-            transition: all 0.3s ease;
-            text-decoration: none;
-            letter-spacing: 1px;
-            display: inline-block;
-        }
-        .btn-gold:hover {
-            background: #fff;
-            box-shadow: 0 0 20px var(--accent-glow);
-        }
-
-        .footer {
-            text-align: center;
-            padding: 60px 20px;
-            color: var(--text-dim);
-            font-size: 11px;
-            border-top: 1px solid var(--border);
-            font-family: 'JetBrains Mono', monospace;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-    </style>
-</head>
-<body>
-    <nav class="navbar">
-        <a href="/" class="logo">GIVEME<span>2</span>STUDIOS</a>
-        <div class="nav-links">
-            <a href="/" class="nav-link">Catalog</a>
-            <a href="/the-standard" class="nav-link">The Standard</a>
-            <a href="/portal" class="nav-link" style="color: var(--gold); font-weight: bold;">Client Portal</a>
-        </div>
-    </nav>
-
-    <section class="hero">
-        <span class="micro-label">Sovereign Engine 01</span>
-        <h1>Sovereign Hub</h1>
-        <p>The Governance Orchestrator. A deterministic authority ladder (L1-L4) and immutable Truth Anchor for your AI fleet.</p>
-    </section>
-
-    <section class="feature-grid">
-        <div class="feature-card">
-            <span class="feature-icon">🛡️</span>
-            <h3 class="feature-title">Local-First Architecture</h3>
-            <p class="feature-desc">Your data stays on your hardware. We provide the governance tools, but you own the substrate. This eliminates cloud lock-in and ensures your operational state is a portable corporate asset.</p>
-        </div>
-
-        <div class="feature-card">
-            <span class="feature-icon">⚙️</span>
-            <h3 class="feature-title">Bytecode Hardening</h3>
-            <p class="feature-desc">Our engines are obfuscated at the bytecode level to protect proprietary logic. By treating the "Truth Anchor" as a secure binary, we prevent reverse-engineering and tampering.</p>
-        </div>
-
-        <div class="feature-card">
-            <span class="feature-icon">⚖️</span>
-            <h3 class="feature-title">Deterministic Vetoes</h3>
-            <p class="feature-desc">We replace probabilistic AI "trust" with hard-coded authority gates. When a mandate is violated, the system blocks the action instantly—no reasoning, no excuses, just absolute governance.</p>
-        </div>
-    </section>
-
-    <section class="cta-section">
-        <h2 class="text-3xl font-bold mb-4">Ready to implement the standard?</h2>
-        <p class="text-dim mb-8 max-w-xl mx-auto">Begin your transition to deterministic autonomous operations. Secure your institutional identity and deploy the Hub today.</p>
-        <a href="/portal" class="btn-gold">Access Client Portal</a>
-    </section>
-
-    <footer class="footer">
-        &copy; 2026 GiveMe2 Studios. Engineering Determinism for the Autonomous Age.
-    </footer>
 </body>
 </html>
