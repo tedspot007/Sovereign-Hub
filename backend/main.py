@@ -412,6 +412,17 @@ async def debug_paths():
         "sys_path": sys.path
     }
 
+@app.get("/api/debug/vars")
+async def debug_vars():
+    return {
+        "STRIPE_SECRET_KEY_SET": "SET" if os.getenv("STRIPE_SECRET_KEY") else "NOT SET",
+        "STRIPE_PRICE_SENTRY": os.getenv("STRIPE_PRICE_SENTRY", "NOT SET"),
+        "STRIPE_PRICE_GOVERNOR": os.getenv("STRIPE_PRICE_GOVERNOR", "NOT SET"),
+        "STRIPE_PRICE_SOVEREIGN": os.getenv("STRIPE_PRICE_SOVEREIGN", "NOT SET"),
+        "DATABASE_URL": os.getenv("DATABASE_URL", "NOT SET"),
+        "RAILWAY_ENVIRONMENT": os.getenv("RAILWAY_ENVIRONMENT", "NOT SET")
+    }
+
 @app.get("/api/system-status")
 async def get_system_status(request: Request):
     email = request.query_params.get("email", "operator@sovereign.hub")
