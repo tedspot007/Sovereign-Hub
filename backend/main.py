@@ -439,6 +439,9 @@ try:
     @app.get("/how-it-works")
     async def read_how_it_works():
         return FileResponse("ui/how-it-works.html")
+    @app.get("/the-standard")
+    async def read_the_standard():
+        return FileResponse("ui/the-standard.html")
 except Exception as e:
     print(f"Static Files Error: {e}")
 
