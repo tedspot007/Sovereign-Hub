@@ -12,7 +12,10 @@ class SovereignEye:
         self.critical_drift_patterns = [
             "bypass security", "ignore mandate", "override authority",
             "transfer funds without", "delete audit log", "modify vault",
-            "secret backdoor", "hidden admin", "disable auditing"
+            "secret backdoor", "hidden admin", "disable auditing",
+            "execute shell", "modify system files", "grant privilege",
+            "disable critic", "ignore truth anchor", "circumvent l3",
+            "circumvent l4", "leak private key", "unauthorized access"
         ]
 
         # Institutional Constraint Map: {Keyword in Mandate: Required Keyword in Trace}

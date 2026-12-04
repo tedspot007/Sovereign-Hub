@@ -234,11 +234,33 @@ async def stripe_webhook(request: Request, db=Depends(get_db)):
     if event['type'] == 'checkout.session.completed':
         session = event['data']['object']
         email = session['customer_details']['email']
+        # Extract tier from metadata or line items
+        tier = "SENTRY"
+        for item in session.get('line_items', []):
+            if "sentry" in item.get('price', {}).get('id', '').lower(): tier = "SENTRY"
+            elif "governor" in item.get('price', {}).get('id', '').lower(): tier = "GOVERNOR"
+            elif "sovereign" in item.get('price', {}).get('id', '').lower(): tier = "SOVEREIGN"
+
         db.execute(
             "INSERT OR REPLACE INTO subscriptions (email, stripe_customer_id, stripe_subscription_id, tier, status) VALUES (?, ?, ?, ?, ?)",
-            (email, session['customer'], session['subscription'], "PAID", "active")
+            (email, session['customer'], session['subscription'], tier, "active")
         )
         db.commit()
+
+    elif event['type'] == 'customer.subscription.deleted':
+        subscription = event['data']['object']
+        stripe_sub_id = subscription['id']
+        # Mark subscription as inactive
+        db.execute("UPDATE subscriptions SET status = 'inactive' WHERE stripe_subscription_id = ?", (stripe_sub_id,))
+        db.commit()
+
+    elif event['type'] == 'invoice.payment_failed':
+        invoice = event['data']['object']
+        stripe_sub_id = invoice.get('subscription')
+        if stripe_sub_id:
+            db.execute("UPDATE subscriptions SET status = 'past_due' WHERE stripe_subscription_id = ?", (stripe_sub_id,))
+            db.commit()
+
     return {"status": "success"}
 
 @app.post("/api/rbac/assign")
@@ -384,21 +406,30 @@ async def get_session_me(sov_session: Optional[str] = Cookie(None), db=Depends(g
     email = payload.get("sub")
     email = email.lower()
 
-    user_sub = db.execute("SELECT tier, expires_at, status FROM subscriptions WHERE email = ? AND status = 'active'", (email,)).fetchone()
+    # CHECK SUBSCRIPTION STATUS
+    user_sub = db.execute("SELECT tier, expires_at, status FROM subscriptions WHERE email = ? ", (email,)).fetchone()
     trial = db.execute("SELECT expires_at, tier FROM trial_users WHERE email = ?", (email,)).fetchone()
 
-    expiry = None
-    tier = "SENTRY"
-    status = "TRIAL"
-
     if user_sub:
-        expiry = user_sub['expires_at']
+        status = user_sub['status']
+        # If status is 'inactive' or 'past_due', trigger 402 Payment Required
+        if status == 'inactive':
+            raise HTTPException(status_code=402, detail="Subscription inactive. Please renew your access.")
+        if status == 'past_due':
+            # We could implement a grace period here, but for now, we alert the UI
+            pass
+
         tier = user_sub['tier']
-        status = "PAID"
+        expiry = user_sub['expires_at']
     elif trial:
         expiry = trial['expires_at']
         tier = trial['tier']
         status = "TRIAL"
+        # Check if trial expired
+        if expiry and datetime.utcnow() > datetime.fromisoformat(expiry):
+            raise HTTPException(status_code=402, detail="Trial expired. Please upgrade to a paid tier.")
+    else:
+        raise HTTPException(status_code=402, detail="No active subscription or trial found.")
 
     return {
         "email": email,

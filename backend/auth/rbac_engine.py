@@ -17,6 +17,16 @@ class RBACEngine:
         # Current role assignments: {email: Role}
         self.assignments: Dict[str, Role] = {}
 
+        # Role Hierarchy: Defines which roles inherit the permissions of others.
+        # e.g., ADMIN inherits everything, OPERATOR inherits nothing.
+        self.hierarchy = {
+            Role.ADMIN: {Role.ADMIN, Role.LEGAL, Role.COMPLIANCE, Role.AUDITOR, Role.OPERATOR},
+            Role.LEGAL: {Role.LEGAL, Role.OPERATOR},
+            Role.COMPLIANCE: {Role.COMPLIANCE, Role.OPERATOR},
+            Role.AUDITOR: {Role.AUDITOR, Role.OPERATOR},
+            Role.OPERATOR: {Role.OPERATOR},
+        }
+
         # Consensus requirements: {Level: Required_Role_Set}
         # L1: Any single Operator can approve
         # L2: Requires an Operator OR an Auditor
@@ -38,6 +48,7 @@ class RBACEngine:
     def verify_authority(self, requested_level: int, signatures: List[str]) -> Tuple[bool, str]:
         """
         Verifies if a request is authorized based on the Authority Ladder.
+        Includes role inheritance to ensure high-tier roles can perform low-tier actions.
         Returns (is_authorized, reason).
         """
         if requested_level < 1 or requested_level > 4:
@@ -50,12 +61,14 @@ class RBACEngine:
 
         unique_sigs = set(sig.lower() for sig in signatures)
 
-        # 2. Map signers to their roles
+        # 2. Map signers to their roles and expand based on hierarchy
         provided_roles = set()
         for sig in unique_sigs:
             role = self.get_role(sig)
             if role:
-                provided_roles.add(role)
+                # Add the role itself and all roles it inherits
+                inherited = self.hierarchy.get(role, {role})
+                provided_roles.update(inherited)
             else:
                 return False, f"VETOED: Unauthorized signer detected ({sig})"
 

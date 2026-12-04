@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Checkout | GIVEME2 STUDIOS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+    <style>
+        :root {
+            --bg: #000000;
+            --surface: #050505;
+            --surface-light: #0a0a0a;
+            --gold: #D4AF37;
+            --gold-muted: #aa8c2c;
+            --text: #fcfcfc;
+            --text-dim: #888888;
+            --border: #1a1a1a;
+            --accent-glow: rgba(212, 175, 55, 0.1);
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: center;
+            padding: 30px 6%;
+            background-color: rgba(0, 0, 0, 0.9);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 18px;
+            color: #fff;
+            text-decoration: none;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        .logo span { color: var(--gold); }
+
+        .checkout-container {
+            max-width: 1100px;
+            margin: 80px auto;
+            padding: 0 6%;
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 60px;
+            align-items: start;
+        }
+
+        @media (max-width: 900px) {
+            .checkout-container { grid-template-columns: 1fr; }
+        }
+
+        .tier-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 32px;
+            border-radius: 16px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .tier-card:hover {
+            border-color: var(--gold-muted);
+            background: var(--surface-light);
+        }
+
+        .tier-card.selected {
+            border-color: var(--gold);
+            background: var(--surface-light);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        .tier-card.selected::after {
+            content: "✓";
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: var(--gold);
+            font-weight: bold;
+            font-size: 20px;
+        }
+
+        .price-tag {
+            font-size: 24px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .price-tag span {
+            font-size: 14px;
+            color: var(--text-dim);
+            font-weight: 400;
+        }
+
+        .payment-summary {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 40px;
+            border-radius: 24px;
+            position: sticky;
+            top: 100px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            font-size: 15px;
+            color: var(--text-dim);
+        }
+
+        .summary-total {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+            font-size: 22px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .btn-stripe {
+            background: linear-gradient(135deg, var(--gold), var(--gold-muted));
+            color: #000;
+            width: 100%;
+            padding: 18px;
+            border-radius: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 14px;
+            text-align: center;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: block;
+            margin-top: 32px;
+            letter-spacing: 1px;
+        }
+
+        .btn-stripe:hover {
+            background: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(212, 175, 55, 0.2);
+        }
+
+        .security-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 20px;
+            font-size: 11px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .micro-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            text-transform: uppercase;
+            color: var(--gold);
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/" class="logo">GIVEME<span>2</span>STUDIOS</a>
+    </nav>
+
+    <div class="checkout-container">
+        <!-- Tier Selection -->
+        <div>
+            <span class="micro-label">Select Governance Tier</span>
+            <h1 class="text-4xl font-bold mb-8">Secure Your Access</h1>
+
+            <div class="tier-card selected" onclick="selectTier(this, 10, 'Sentry')">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <h3 class="text-xl font-bold">Sentry</h3>
+                        <p class="text-sm text-dim">L1 Authority & Basic Monitoring</p>
+                    </div>
+                    <div class="price-tag">$10<span>/mo</span></div>
+                </div>
+                <ul class="text-xs text-dim space-y-2">
+                    <li>• Access to Sovereign Hub (L1)</li>
+                    <li>• Standard Vault Integrity</li>
+                    <li>• Email Support</li>
+                </ul>
+            </div>
+
+            <div class="tier-card" onclick="selectTier(this, 25, 'Governor')">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <h3 class="text-xl font-bold">Governor</h3>
+                        <p class="text-sm text-dim">L2 Authority & Advanced Drift Detection</p>
+                    </div>
+                    <div class="price-tag">$25<span>/mo</span></div>
+                </div>
+                <ul class="text-xs text-dim space-y-2">
+                    <li>• Access to Sovereign Hub (L2)</li>
+                    <li>• Priority Vault Commitments</li>
+                    <li>• Full API Access</li>
+                </ul>
+            </div>
+
+            <div class="tier-card" onclick="selectTier(this, 50, 'Sovereign')">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <h3 class="text-xl font-bold">Sovereign</h3>
+                        <p class="text-sm text-dim">L3/L4 Authority & Dedicated Architect</p>
+                    </div>
+                    <div class="price-tag">$50<span>/mo</span></div>
+                </div>
+                <ul class="text-xs text-dim space-y-2">
+                    <li>• Full Authority Ladder Access (L4)</li>
+                    <li>• Immutable Cold Vault Master</li>
+                    <li>• Enterprise-Grade API Limits</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Payment Summary -->
+        <div class="payment-summary">
+            <span class="micro-label">Order Summary</span>
+            <div class="summary-row">
+                <span>Plan:</span>
+                <span id="selected-plan" class="text-white">Sentry</span>
+            </div>
+            <div class="summary-row">
+                <span>Billing Cycle:</span>
+                <span class="text-white">Monthly</span>
+            </div>
+            <div class="summary-row">
+                <span>Taxes:</span>
+                <span class="text-white">$0.00</span>
+            </div>
+
+            <div class="summary-total">
+                <span>Total</span>
+                <span id="total-price">$10.00</span>
+            </div>
+
+            <a href="#" id="stripe-link" class="btn-stripe">Pay with Stripe</a>
+
+            <div class="security-badge">
+                <span>🔒</span>
+                <span>Secure Encryption by Stripe & Sovereign Hub</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function selectTier(element, price, name) {
+            // Remove selected class from all cards
+            document.querySelectorAll('.tier-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+
+            // Add to current
+            element.classList.add('selected');
+
+            // Update summary
+            document.getElementById('selected-plan').innerText = name;
+            document.getElementById('total-price').innerText = `$${price}.00`;
+
+            // In a real implementation, we would update the Stripe Checkout session URL here
+            console.log(`Updating payment session for ${name} tier...`);
+        }
+    </script>
+</body>
+</html>

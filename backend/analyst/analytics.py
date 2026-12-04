@@ -46,6 +46,9 @@ class TrustAnalytics:
                 veto_rate = (vetoes / total * 100) if total > 0 else 0
                 trust_score = 100 - (veto_rate * 0.5) - (heartbeat_fails * 2)
 
+                # Governance Efficiency: Ratio of successful authorizations to total requests
+                # High efficiency means the system is correctly filtering and permitting valid actions.
+                gov_efficiency = ( (total - vetoes) / total * 100) if total > 0 else 0
                 tokens_saved = vetoes * 15000
 
                 return {
@@ -53,6 +56,7 @@ class TrustAnalytics:
                     "vetoes_prevented": vetoes,
                     "heartbeat_failures": heartbeat_fails,
                     "veto_rate": f"{veto_rate:.2f}%",
+                    "governance_efficiency": f"{gov_efficiency:.2f}%",
                     "institutional_trust_score": max(0, min(100, trust_score)),
                     "risk_avoidance_index": "HIGH" if vetoes > 5 else "MODERATE",
                     "tokens_saved": tokens_saved,

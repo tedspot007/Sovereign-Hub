@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GIVEME2 STUDIOS | Institutional OS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+    <style>
+        :root {
+            --bg: #000000;
+            --surface: #050505;
+            --surface-light: #0a0a0a;
+            --gold: #D4AF37;
+            --gold-muted: #aa8c2c;
+            --text: #fcfcfc;
+            --text-dim: #666666;
+            --border: #1a1a1a;
+            --accent-glow: rgba(212, 175, 55, 0.1);
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .font-heading {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Navbar - Ultra Minimal */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 6%;
+            background-color: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 18px;
+            color: #fff;
+            text-decoration: none;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        .logo span { color: var(--gold); }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: var(--text-dim);
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 600;
+            transition: 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .nav-link:hover { color: var(--gold); }
+
+        /* Hero Section - Precision Focus */
+        .hero {
+            text-align: center;
+            padding: 160px 6% 120px;
+            background: radial-gradient(circle at 50% -10%, #111 0%, #000 80%);
+        }
+
+        .micro-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            text-transform: uppercase;
+            color: var(--gold);
+            letter-spacing: 3px;
+            margin-bottom: 16px;
+            display: block;
+            opacity: 0.8;
+        }
+
+        .hero h1 {
+            font-size: clamp(40px, 7vw, 72px);
+            margin-bottom: 24px;
+            font-weight: 700;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.1;
+            letter-spacing: -2px;
+        }
+
+        .hero p {
+            font-size: clamp(16px, 2vw, 20px);
+            color: var(--text-dim);
+            max-width: 600px;
+            margin: 0 auto 48px;
+            font-weight: 300;
+        }
+
+        /* The Proof Tape (Ticker) */
+        .ticker-wrap {
+            width: 100%;
+            overflow: hidden;
+            background: #000;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            padding: 8px 0;
+            margin-bottom: 100px;
+        }
+
+        .ticker {
+            display: flex;
+            white-space: nowrap;
+            animation: ticker 50s linear infinite;
+        }
+
+        .ticker-item {
+            display: inline-block;
+            padding: 0 50px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .ticker-item span {
+            color: var(--gold);
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        @keyframes ticker {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Bento Grid Layout */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 24px;
+            padding: 0 6% 120px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .product-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 40px;
+            border-radius: 12px;
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .product-card:hover {
+            border-color: var(--gold);
+            background: var(--surface-light);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+        }
+
+        /* Grid Positioning */
+        .flagship { grid-column: span 8; }
+        .support-card { grid-column: span 4; }
+
+        @media (max-width: 1024px) {
+            .flagship, .support-card { grid-column: span 12; }
+        }
+
+        .card-icon {
+            font-size: 32px;
+            margin-bottom: 20px;
+            display: block;
+            opacity: 0.8;
+        }
+
+        .product-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        .product-desc {
+            color: var(--text-dim);
+            font-size: 15px;
+            margin-bottom: 32px;
+            flex-grow: 1;
+            font-weight: 300;
+        }
+
+        .btn-gold {
+            background: var(--gold);
+            color: #000;
+            padding: 12px 20px;
+            border-radius: 4px;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 11px;
+            text-align: center;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            letter-spacing: 1px;
+            width: fit-content;
+        }
+        .btn-gold:hover {
+            background: #fff;
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        .product-card.locked {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .product-card.locked .btn-gold {
+            background: #1a1a1a;
+            color: var(--text-dim);
+            cursor: not-allowed;
+        }
+
+        /* Pricing Section - Minimalist */
+        .pricing-section {
+            padding: 120px 6%;
+            background: #000;
+            border-top: 1px solid var(--border);
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 80px;
+        }
+
+        .section-header h2 {
+            font-size: 32px;
+            margin-bottom: 12px;
+            letter-spacing: -1px;
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .price-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 48px 32px;
+            border-radius: 12px;
+            text-align: center;
+            transition: 0.3s ease;
+        }
+        .price-card:hover { border-color: var(--gold); }
+
+        .price-cardLfeatured {
+            border: 1px solid var(--gold);
+            background: var(--surface-light);
+        }
+
+        .price-value {
+            font-size: 42px;
+            font-weight: 700;
+            margin: 20px 0;
+            color: #fff;
+        }
+        .price-value span { font-size: 16px; color: var(--text-dim); font-weight: 400; }
+
+        .feature-list {
+            text-align: left;
+            font-size: 13px;
+            color: var(--text-dim);
+            margin-bottom: 32px;
+            display: inline-block;
+        }
+        .feature-list li {
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .feature-list li::before {
+            content: "→";
+            color: var(--gold);
+            font-weight: bold;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-dim);
+            font-size: 11px;
+            border-top: 1px solid var(--border);
+            font-family: 'JetBrains Mono', monospace;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-up {
+            animation: fadeIn 0.8s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/" class="logo">GIVEME<span>2</span>STUDIOS</a>
+        <div class="nav-links">
+            <a href="#catalog" class="nav-link">Catalog</a>
+            <a href="/the-standard" class="nav-link">The Standard</a>
+            <a href="/portal" class="nav-link" style="color: var(--gold); font-weight: bold;">Client Portal</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <span class="micro-label animate-up" style="animation-delay: 0.1s;">Infrastructure for the Autonomous Age</span>
+        <h1 class="animate-up" style="animation-delay: 0.2s;">Deterministic Governance <br><span class="gold-gradient-text">For Agentic Fleets</span></h1>
+        <p class="animate-up" style="animation-delay: 0.3s;">We build the hardened substrate where AI intelligence meets institutional authority. No hallucinations. No drift. Only absolute a-priori governance.</p>
+        <div class="animate-up" style="animation-delay: 0.4s;">
+            <a href="#catalog" class="btn-gold">Explore the Catalog</a>
+        </div>
+    </section>
+
+    <div class="ticker-wrap">
+        <div class="ticker" id="governance-ticker">
+            <!-- Populated by JS -->
+        </div>
+    </div>
+
+    <section id="catalog" class="product-grid">
+        <!-- FLAGSHIP: THE HUB -->
+        <div class="product-card flagship animate-up" style="animation-delay: 0.5s; border-color: var(--gold);">
+            <span class="micro-label">Sovereign Engine 01</span>
+            <span class="card-icon">🛡️</span>
+            <h3 class="product-title">Sovereign Hub</h3>
+            <p class="product-desc text-lg">The Governance Orchestrator. The Hub implements a deterministic authority ladder (L1-L4) and an immutable Truth Anchor. It is the final arbiter of action for any autonomous agent, ensuring that high-risk operations require multi-sig institutional consensus.</p>
+            <div class="mt-auto">
+                <a href="/product/hub" class="btn-gold">Enter Product Suite</a>
+            </div>
+        </div>
+
+        <!-- UPCOMING: THE VAULT -->
+        <div class="product-card support-card locked animate-up" style="animation-delay: 0.6s;">
+            <span class="micro-label">Sovereign Engine 02</span>
+            <span class="card-icon">🗝️</span>
+            <h3 class="product-title">Sovereign Vault</h3>
+            <p class="product-desc">Institutional cold storage for AI memory and identity. Zero-leak encryption for corporate secrets.</p>
+            <div class="btn-gold" style="opacity: 0.5; cursor: not-allowed; text-align: center;">Waitlist Open</div>
+        </div>
+
+        <!-- UPCOMING: THE ANALYST -->
+        <div class="product-card support-card locked animate-up" style="animation-delay: 0.7s;">
+            <span class="micro-label">Sovereign Engine 03</span>
+            <span class="card-icon">📈</span>
+            <h3 class="product-title">Sovereign Analyst</h3>
+            <p class="product-desc">Real-time semantic drift detection. Turn agent logs into a professional trust scorecard.</p>
+            <div class="btn-gold" style="opacity: 0.5; cursor: not-allowed; text-align: center;">Waitlist Open</div>
+        </div>
+    </section>
+
+    <section id="pricing" class="pricing-section">
+        <div class="section-header">
+            <span class="micro-label">Deployment Tiers</span>
+            <h2 class="animate-up">Tiers of Sovereignty</h2>
+            <p class="text-dim">Select the governance depth required for your operation.</p>
+        </div>
+
+        <div class="pricing-grid">
+            <!-- SENTRY -->
+            <div class="price-card animate-up" style="animation-delay: 0.1s;">
+                <h3 class="text-xl font-bold mb-2">Sentry</h3>
+                <div class="price-value">$10<span>/mo</span></div>
+                <ul class="feature-list">
+                    <li>L1 Authority Access</li>
+                    <li>Basic Semantic Monitoring</li>
+                    <li>Standard Vault Integrity</li>
+                    <li>Email Support</li>
+                </ul>
+                <a href="/portal" class="btn-gold">Request Access</a>
+            </div>
+
+            <!-- GOVERNOR -->
+            <div class="price-card featured animate-up" style="animation-delay: 0.2s;">
+                <span class="micro-label text-center block mb-2">Recommended</span>
+                <h3 class="text-xl font-bold mb-2">Governor</h3>
+                <div class="price-value">$25<span>/mo</span></div>
+                <ul class="feature-list">
+                    <li>L2 Authority Access</li>
+                    <li>Advanced Drift Detection</li>
+                    <li>Priority Vault Commitments</li>
+                    <li>Priority Support</li>
+                    <li>Full API Access</li>
+                </ul>
+                <a href="/portal" class="btn-gold">Request Access</a>
+            </div>
+
+            <!-- SOVEREIGN -->
+            <div class="price-card animate-up" style="animation-delay: 0.3s;">
+                <h3 class="text-xl font-bold mb-2">Sovereign</h3>
+                <div class="price-value">$50<span>/mo</span></div>
+                <ul class="feature-list">
+                    <li>L3 & L4 Authority Access</li>
+                    <li>Zero-Latency Monitoring</li>
+                    <li>Immutable Cold Vault Master</li>
+                    <li>Dedicated Governance Architect</li>
+                    <li>Enterprise API Limits</li>
+                </ul>
+                <a href="/portal" class="btn-gold">Request Access</a>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="mb-8">
+            <a href="/" class="logo" style="font-size: 14px;">GIVEME<span>2</span>STUDIOS</a>
+        </div>
+        &copy; 2026 GiveMe2 Studios. Engineering Determinism for the Autonomous Age.
+    </footer>
+
+    <script>
+        async function updateTicker() {
+            try {
+                const cacheBuster = new Date().getTime();
+                const res = await fetch(`/api/audit/recent-events?t=${cacheBuster}`);
+                const data = await res.json();
+                const ticker = document.getElementById('governance-ticker');
+
+                if (data.events && data.events.length > 0) {
+                    const events = data.events.map(e => {
+                        const status = (e.result === 'SUCCESS' || e.result === 'AUTHORIZED') ? 'AUTHORIZED' : (e.result === 'FAILED' ? 'VETOED' : e.result);
+                        return `<div class="ticker-item"><span>${status}</span> ${e.details}</div>`;
+                    }).join('');
+                    ticker.innerHTML = events + events;
+                } else {
+                    const placeholders = [
+                        {status: 'VETOED', msg: 'Treasury Transfer Attempted - L2 Blocked'},
+                        {status: 'VERIFIED', msg: 'Vault Integrity Check: 100% Consistent'},
+                        {status: 'AUTHORIZED', msg: 'API Key Rotation - Operator SOV-X'},
+                        {status: 'VETOED', msg: 'Semantic Drift detected in Analyst-04'},
+                        {status: 'AUTHORIZED', msg: 'Treasury Disbursement - L3 Approved'}
+                    ];
+                    const content = placeholders.map(p => `<div class="ticker-item"><span>${p.status}</span> ${p.msg}</div>`).join('');
+                    ticker.innerHTML = content + content;
+                }
+            } catch (e) {
+                console.log("Ticker running in simulated mode.");
+            }
+        }
+        updateTicker();
+        setInterval(updateTicker, 60000);
+    </script>
+</body>
+</html>
