@@ -282,6 +282,7 @@
     </div>
 
     <script>
+        const API_BASE_URL = ''; // Leave empty if hosted on Railway, or put 'https://your-hub.railway.app'
         let currentTier = 'SENTRY';
 
         function selectTier(element, price, name) {
@@ -308,7 +309,7 @@
             btn.style.pointerEvents = 'none';
 
             try {
-                const response = await fetch('/api/stripe/create-checkout', {
+                const response = await fetch(`${API_BASE_URL}/api/stripe/create-checkout`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
