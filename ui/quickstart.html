@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick Start | GIVEME2 STUDIOS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+    <style>
+        :root {
+            --bg: #000000;
+            --surface: #050505;
+            --surface-light: #0a0a0a;
+            --gold: #D4AF37;
+            --gold-muted: #aa8c2c;
+            --text: #fcfcfc;
+            --text-dim: #888888;
+            --border: #1a1a1a;
+            --accent-glow: rgba(212, 175, 55, 0.1);
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+        h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        .navbar {
+            display: flex;
+            justify-content: center;
+            padding: 20px 6%;
+            background-color: rgba(0, 0, 0, 0.9);
+            border-bottom: 1px solid var(--border);
+        }
+        .logo {
+            font-weight: 700;
+            font-size: 16px;
+            color: #fff;
+            text-decoration: none;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        .logo span { color: var(--gold); }
+        .container {
+            max-width: 800px;
+            margin: 60px auto;
+            padding: 0 6%;
+        }
+        .step-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 32px;
+            border-radius: 16px;
+            margin-bottom: 32px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        .step-card:hover {
+            border-color: var(--gold-muted);
+            background: var(--surface-light);
+        }
+        .step-number {
+            position: absolute;
+            top: -15px;
+            left: 20px;
+            background: var(--gold);
+            color: #000;
+            font-weight: 800;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+        }
+        .gold-text { color: var(--gold); }
+        .code-block {
+            background: #000;
+            border: 1px solid var(--border);
+            padding: 16px;
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            color: #ccc;
+            margin: 16px 0;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/" class="logo">GIVEME<span>2</span>STUDIOS</a>
+    </nav>
+
+    <div class="container">
+        <div class="mb-12 text-center">
+            <span class="text-xs uppercase tracking-widest text-dim font-semibold mb-2 block gold-text">Onboarding Sequence</span>
+            <h1 class="text-4xl font-bold mb-4">System Activation Guide</h1>
+            <p class="text-dim">Follow these deterministic steps to initialize your local Sovereign Hub environment.</p>
+        </div>
+
+        <!-- Step 1 -->
+        <div class="step-card">
+            <div class="step-number">01</div>
+            <h3 class="text-xl font-bold mb-3">Binary Acquisition</h3>
+            <p class="text-dim mb-4">Download the hardened binary for your OS. The executable contains the core logic and necessary runtimes for the Sovereign Intelligence Framework.</p>
+            <a href="/api/download/app" class="text-sm gold-text font-bold hover:underline">→ Download SovereignHub_Setup.exe</a>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="step-card">
+            <div class="step-number">02</div>
+            <h3 class="text-xl font-bold mb-3">Identity Binding</h3>
+            <p class="text-dim mb-4">Launch the application. Upon first start, the system will request your <strong>institutional email</strong>.</p>
+            <div class="code-block">
+                Input: operator@company.com <br>
+                Action: System verifies Governance Tier (Sentry/Governor/Sovereign) via Cloud Vault.
+            </div>
+            <p class="text-xs text-dim mt-2">Note: If you receive a 'Payment Required' error, ensure your subscription is active on the portal.</p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="step-card">
+            <div class="step-number">03</div>
+            <h3 class="text-xl font-bold mb-3">Initiate Signal Sweep</h3>
+            <p class="text-dim mb-4">Once authenticated, use the Command Interface to begin monitoring. Use the following command to trigger a full market audit:</p>
+            <div class="code-block">
+                /run the trading agent
+            </div>
+            <p class="text-sm mt-4">The system will sweep Politician, Insider, and Macro clusters and apply the hard guardrails.</p>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="step-card">
+            <div class="step-number">04</div>
+            <h3 class="text-xl font-bold mb-3">The Sober Audit</h3>
+            <p class="text-dim mb-4">The system will output results in three states. Do not ignore the Vetoes.</p>
+            <ul class="text-sm space-y-3 text-dim">
+                <li><span class="gold-text font-bold">AUTHORIZED:</span> Signal survives all guardrails. Ready for execution.</li>
+                <li><span class="text-red-500 font-bold">VETOED:</span> Signal failed a hard rule (e.g., Price > $25 or Market Cap < $500M).</li>
+                <li><span class="text-blue-400 font-bold">PENDING:</span> Awaiting "Sober Second Thought" confirmation.</li>
+            </ul>
+        </div>
+
+        <div class="text-center mt-12 pb-20">
+            <p class="text-sm text-dim mb-4">Encountering a system anomaly?</p>
+            <a href="mailto:support@giveme2.studio" class="text-sm gold-text font-bold hover:underline">Contact the Architect</a>
+        </div>
+    </div>
+</body>
+</html>
