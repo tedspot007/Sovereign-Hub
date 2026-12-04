@@ -214,8 +214,8 @@ async def create_checkout(payload: CheckoutSessionRequest):
             customer_email=payload.email,
             line_items=[{'price': STRIPE_PRICE_IDS[tier], 'quantity': 1}],
             mode='subscription',
-            success_url='http://localhost:3000/success?session_id={CHECKOUT_SESSION_ID}',
-            cancel_url='http://localhost:3000/cancel',
+            success_url=os.getenv("HUB_SUCCESS_URL", "http://localhost:3000/success?session_id={CHECKOUT_SESSION_ID}"),
+            cancel_url=os.getenv("HUB_CANCEL_URL", "http://localhost:3000/cancel"),
         )
         return {"url": checkout_session.url}
     except Exception as e:
