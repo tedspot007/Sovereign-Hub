@@ -282,7 +282,11 @@
     </div>
 
     <script>
-        const API_BASE_URL = ''; // Leave empty if hosted on Railway, or put 'https://your-hub.railway.app'
+        // Set this to your Railway URL when deploying (e.g., 'https://sovereign-hub.railway.app')
+        const API_BASE_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:'
+            ? 'http://localhost:8000'
+            : '';
+
         let currentTier = 'SENTRY';
 
         function selectTier(element, price, name) {
