@@ -358,8 +358,24 @@ async def run_stress_test(logs: List[Dict[str, Any]]):
     }
 
 @app.get("/api/download/app")
-async def download_app():
-    # Resolve the path to the frozen binary
+async def download_app(current_user: str = Depends(get_current_user), db=Depends(get_db)):
+    # 1. Check for active subscription or trial
+    email = current_user.lower()
+    user_sub = db.execute("SELECT status FROM subscriptions WHERE email = ? AND status = 'active'", (email,)).fetchone()
+    trial = db.execute("SELECT expires_at FROM trial_users WHERE email = ?", (email,)).fetchone()
+
+    is_active = False
+    if user_sub:
+        is_active = True
+    elif trial:
+        expiry = trial['expires_at']
+        if expiry and datetime.utcnow() < datetime.fromisoformat(expiry):
+            is_active = True
+
+    if not is_active:
+        raise HTTPException(status_code=402, detail="Payment Required: No active subscription or trial found.")
+
+    # 2. Resolve the path to the frozen binary
     exe_path = os.path.join(base_path, "backend", "sovereign_backend.exe")
     if not os.path.exists(exe_path):
         raise HTTPException(status_code=404, detail="Production binary not found on server.")
@@ -561,6 +577,9 @@ try:
     @app.get("/portal")
     async def read_portal():
         return FileResponse(os.path.join(ui_dir, "portal.html"))
+    @app.get("/payments")
+    async def read_payments():
+        return FileResponse(os.path.join(ui_dir, "payments.html"))
 except Exception as e:
     print(f"Static Files Error: {e}")
 
