@@ -313,6 +313,7 @@
             btn.style.pointerEvents = 'none';
 
             try {
+                console.log(`Attempting to connect to: ${API_BASE_URL}/api/stripe/create-checkout`);
                 const response = await fetch(`${API_BASE_URL}/api/stripe/create-checkout`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -322,16 +323,20 @@
                     })
                 });
 
-                if (!response.ok) throw new Error('Payment session failed to initialize.');
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({ detail: 'Unknown server error' }));
+                    throw new Error(errorData.detail || `Server responded with ${response.status}`);
+                }
 
                 const data = await response.json();
                 if (data.url) {
                     window.location.href = data.url;
                 } else {
-                    throw new Error('No checkout URL received.');
+                    throw new Error('No checkout URL received from server.');
                 }
             } catch (e) {
-                alert('Error: ' + e.message);
+                console.error('Payment Error:', e);
+                alert('Payment Error: ' + e.message + '\\n\\nCheck if the backend server is running at ' + API_BASE_URL);
                 btn.innerText = 'Pay with Stripe';
                 btn.style.opacity = '1';
                 btn.style.pointerEvents = 'auto';
