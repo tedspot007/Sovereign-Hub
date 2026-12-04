@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operations Manual | GIVEME2 STUDIOS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+    <style>
+        :root {
+            --bg: #000000;
+            --surface: #050505;
+            --surface-light: #0a0a0a;
+            --gold: #D4AF37;
+            --gold-muted: #aa8c2c;
+            --text: #fcfcfc;
+            --text-dim: #888888;
+            --border: #1a1a1a;
+            --accent-glow: rgba(212, 175, 55, 0.1);
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+        h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        .navbar {
+            display: flex;
+            justify-content: center;
+            padding: 20px 6%;
+            background-color: rgba(0, 0, 0, 0.9);
+            border-bottom: 1px solid var(--border);
+        }
+        .logo {
+            font-weight: 700;
+            font-size: 16px;
+            color: #fff;
+            text-decoration: none;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        .logo span { color: var(--gold); }
+        .manual-container {
+            max-width: 900px;
+            margin: 60px auto;
+            padding: 0 6%;
+        }
+        .protocol-phase {
+            border-left: 2px solid var(--border);
+            padding-left: 30px;
+            position: relative;
+            margin-bottom: 60px;
+        }
+        .protocol-phase::before {
+            content: '';
+            position: absolute;
+            left: -9px;
+            top: 0;
+            width: 16px;
+            height: 16px;
+            background: var(--gold);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--gold);
+        }
+        .phase-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .phase-id {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--gold);
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 14px;
+        }
+        .phase-title {
+            font-size: 28px;
+            font-weight: 700;
+        }
+        .action-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        .action-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--gold);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            display: block;
+        }
+        .objective-box {
+            font-size: 16px;
+            color: var(--text-dim);
+            border-left: 3px solid var(--gold-muted);
+            padding-left: 20px;
+            margin-top: 20px;
+        }
+        .gold-text { color: var(--gold); }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/" class="logo">GIVEME<span>2</span>STUDIOS</a>
+    </nav>
+
+    <div class="manual-container">
+        <div class="mb-16 text-center">
+            <span class="text-xs uppercase tracking-widest text-dim font-semibold mb-2 block gold-text">Institutional Standard</span>
+            <h1 class="text-5xl font-bold mb-6">The Operations Manual</h1>
+            <p class="text-lg text-dim max-w-2xl mx-auto">
+                A structured protocol for deploying the Sovereign Hub and enforcing deterministic governance across your AI fleet.
+            </p>
+        </div>
+
+        <!-- Phase I -->
+        <div class="protocol-phase">
+            <div class="phase-header">
+                <span class="phase-id">Phase I</span>
+                <h2 class="phase-title">Identity Binding</h2>
+            </div>
+            <div class="action-box">
+                <span class="action-label">Operational Action</span>
+                <p>Launch the Sovereign Hub binary and bind the software to your institutional identity using your <strong class="text-white">SOV-ID Activation Key</strong>.</p>
+            </div>
+            <div class="objective-box">
+                <strong class="text-white">Objective:</strong> Establish a secure, encrypted link between the local environment and the Cloud Vault.
+            </div>
+        </div>
+
+        <!-- Phase II -->
+        <div class="protocol-phase">
+            <div class="phase-header">
+                <span class="phase-id">Phase II</span>
+                <h2 class="phase-title">Governance Architecture</h2>
+            </div>
+            <div class="action-box">
+                <span class="action-label">Operational Action</span>
+                <p>Configure the Authority Hierarchy. Assign <strong class="text-white">Admin, Compliance, and Legal</strong> roles to the fleet operators.</p>
+            </div>
+            <div class="objective-box">
+                <strong class="text-white">Objective:</strong> Establish a multi-sig consensus protocol to ensure no single point of failure for high-level system overrides.
+            </div>
+        </div>
+
+        <!-- Phase III -->
+        <div class="protocol-phase">
+            <div class="phase-header">
+                <span class="phase-id">Phase III</span>
+                <h2 class="phase-title">Mandate Crystallization</h2>
+            </div>
+            <div class="action-box">
+                <span class="action-label">Operational Action</span>
+                <p>Commit immutable mandates to the <strong class="text-white">Cold Vault</strong>. Lock hard-coded rules into the Sovereign Vault.</p>
+            </div>
+            <div class="objective-box">
+                <strong class="text-white">Objective:</strong> Eradicate AI hallucinations and prevent policy drift. Once committed, these mandates are immutable and non-negotiable.
+            </div>
+        </div>
+
+        <!-- Phase IV -->
+        <div class="protocol-phase">
+            <div class="phase-header">
+                <span class="phase-id">Phase IV</span>
+                <h2 class="phase-title">Fleet Synchronization</h2>
+            </div>
+            <div class="action-box">
+                <span class="action-label">Operational Action</span>
+                <p>Deploy agents and activate <strong class="text-white">Liveness Heartbeats</strong> and real-time drift detection.</p>
+            </div>
+            <div class="objective-box">
+                <strong class="text-white">Objective:</strong> Ensure every agent in the fleet is adhering to the crystallized mandates with mathematical precision.
+            </div>
+        </div>
+
+        <div class="text-center mt-20 pb-20">
+            <p class="text-sm text-dim mb-4">System anomalies or architectural inquiries?</p>
+            <a href="mailto:support@giveme2.studio" class="text-sm gold-text font-bold hover:underline">Contact the Architect</a>
+        </div>
+    </div>
+</body>
+</html>
