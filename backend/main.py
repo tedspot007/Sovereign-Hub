@@ -33,6 +33,7 @@ if base_path not in sys.path:
 from fastapi import FastAPI, HTTPException, Depends, Request, Cookie
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, JSONResponse
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, EmailStr
 from datetime import datetime, timedelta
 import sqlite3
@@ -52,6 +53,15 @@ from backend.analyst.analytics import analytics
 from backend.analyst.eye import eye
 
 app = FastAPI(title="Sovereign Hub Backend")
+
+# --- CORS CONFIGURATION ---
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"], # In production, replace with your actual domain
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # --- CONFIGURATION ---
 STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY", "sk_test_...")
@@ -209,6 +219,9 @@ async def create_checkout(payload: CheckoutSessionRequest):
     if tier not in STRIPE_PRICE_IDS:
         raise HTTPException(status_code=400, detail="Invalid tier selected.")
     try:
+        if STRIPE_SECRET_KEY == "sk_test_...":
+            print("⚠️ WARNING: Using default Stripe test key. Payments will fail in production.")
+
         checkout_session = stripe.checkout.Session.create(
             payment_method_types=['card'],
             customer_email=payload.email,
@@ -219,7 +232,8 @@ async def create_checkout(payload: CheckoutSessionRequest):
         )
         return {"url": checkout_session.url}
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        print(f"STRIPE ERROR: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Stripe Error: {str(e)}")
 
 @app.post("/api/stripe/webhook")
 async def stripe_webhook(request: Request, db=Depends(get_db)):

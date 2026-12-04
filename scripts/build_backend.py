@@ -4,7 +4,7 @@ import sys
 import shutil
 
 def build():
-    print("🚀 Freezing Sovereign Backend into production binary...")
+    print("Freezing Sovereign Backend into production binary...")
 
     # Ensure build and dist folders are clean for a deterministic build
     for folder in ['build', 'dist']:
@@ -14,12 +14,11 @@ def build():
     # We use the .spec file for a hardened build.
     # This ensures that all 'datas' (UI and Backend) are bundled correctly.
     PyInstaller.__main__.run([
-        'Sovereign-Hub/sovereign_backend.spec',
-        '--clean',
-        '--noconsole'
+        'sovereign_backend.spec',
+        '--clean'
     ])
 
-    print("✅ Backend frozen successfully: dist/sovereign_backend.exe")
+    print("Backend frozen successfully: dist/sovereign_backend.exe")
 
 if __name__ == "__main__":
     build()
