@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sovereign Hub | The Truth Anchor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;500;700&display=swap">
+    <style>
+        :root {
+            --bg: #030303;
+            --surface: #080808;
+            --surface-light: #111111;
+            --gold: #D4AF37;
+            --gold-muted: #aa8c2c;
+            --text: #fcfcfc;
+            --text-dim: #888888;
+            --border: #1a1a1a;
+            --accent-glow: rgba(212, 175, 55, 0.15);
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            line-height: 1.6;
+        }
+        h1, h2, h3, .font-heading {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        .gold-gradient-text {
+            background: linear-gradient(135deg, #fff 0%, var(--gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .glass-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .glass-card:hover {
+            border-color: var(--gold);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.8), 0 0 20px var(--accent-glow);
+        }
+        .btn-gold {
+            background: linear-gradient(135deg, var(--gold), var(--gold-muted));
+            color: #000;
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 12px;
+            text-align: center;
+            display: inline-block;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+        .btn-gold:hover {
+            background: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px var(--gold);
+        }
+        .feature-dot {
+            height: 8px;
+            width: 8px;
+            background-color: var(--gold);
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 10px;
+        }
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 6%;
+            background-color: rgba(3, 3, 3, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .logo {
+            font-weight: 700;
+            font-size: 22px;
+            color: #fff;
+            text-decoration: none;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        .logo span { color: var(--gold); }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/" class="logo">GIVEME<span>2</span></a>
+        <div class="flex gap-6">
+            <a href="/" class="text-dim hover:text-gold text-xs uppercase tracking-widest transition-colors">Back to Catalog</a>
+            <a href="/portal" class="text-gold font-bold text-xs uppercase tracking-widest">Client Portal</a>
+        </div>
+    </nav>
+
+    <section class="py-24 px-6 text-center max-w-5xl mx-auto">
+        <h1 class="text-5xl md:text-7xl font-bold mb-6 gold-gradient-text">Sovereign Hub</h1>
+        <p class="text-xl text-dim max-w-3xl mx-auto mb-16 font-light">
+            The world's first deterministic governance orchestrator. We replace probabilistic AI "trust" with an immutable Authority Ladder, ensuring your autonomous agents never exceed their mandate.
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-24">
+            <div class="glass-card p-8">
+                <div class="text-3xl mb-4">🛡️</div>
+                <h3 class="text-xl font-bold mb-3">Truth Anchor</h3>
+                <p class="text-dim text-sm">A hash-chained ledger of mandates. Once a rule is committed, it is mathematically impossible to ignore or override.</p>
+            </div>
+            <div class="glass-card p-8">
+                <div class="text-3xl mb-4">⚖️</div>
+                <h3 class="text-xl font-bold mb-3">L1-L4 Authority</h3>
+                <p class="text-dim text-sm">Staged consensus requirements. High-risk actions require multi-sig approval from Legal and Compliance roles.</p>
+            </div>
+            <div class="glass-card p-8">
+                <div class="text-3xl mb-4">👁️</div>
+                <h3 class="text-xl font-bold mb-3">Critic Loop</h3>
+                <p class="text-dim text-sm">Continuous semantic monitoring that detects drift and hallucinations before they become financial liabilities.</p>
+            </div>
+        </div>
+
+        <h2 class="text-3xl font-bold mb-12 uppercase tracking-widest">Sovereignty Tiers</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-24">
+            <!-- SENTRY -->
+            <div class="glass-card p-10 flex flex-col">
+                <h3 class="text-2xl font-bold mb-2">Sentry</h3>
+                <div class="text-4xl font-bold mb-6">$10<span class="text-sm text-dim font-normal">/mo</span></div>
+                <ul class="text-left text-sm text-dim space-y-4 mb-10 flex-grow">
+                    <li><span class="feature-dot"></span>L1 Authority Access</li>
+                    <li><span class="feature-dot"></span>Basic Semantic Monitoring</li>
+                    <li><span class="feature-dot"></span>Standard Vault Integrity</li>
+                    <li><span class="feature-dot"></span>Email Support</li>
+                </ul>
+                <a href="/portal" class="btn-gold">Get Started</a>
+            </div>
+
+            <!-- GOVERNOR -->
+            <div class="glass-card p-10 flex flex-col border-gold" style="border-width: 2px; transform: scale(1.05); background: var(--surface-light);">
+                <div class="text-gold text-[10px] font-bold uppercase mb-2 tracking-tighter">Most Popular</div>
+                <h3 class="text-2xl font-bold mb-2">Governor</h3>
+                <div class="text-4xl font-bold mb-6">$25<span class="text-sm text-dim font-normal">/mo</span></div>
+                <ul class="text-left text-sm text-dim space-y-4 mb-10 flex-grow">
+                    <li><span class="feature-dot"></span>L2 Authority Access</li>
+                    <li><span class="feature-dot"></span>Advanced Drift Detection</li>
+                    <li><span class="feature-dot"></span>Priority Vault Commitments</li>
+                    <li><span class="feature-dot"></span>Priority Support</li>
+                    <li><span class="feature-dot"></span>Full API Access</li>
+                </ul>
+                <a href="/portal" class="btn-gold">Get Started</a>
+            </div>
+
+            <!-- SOVEREIGN -->
+            <div class="glass-card p-10 flex flex-col">
+                <h3 class="text-2xl font-bold mb-2">Sovereign</h3>
+                <div class="text-4xl font-bold mb-6">$50<span class="text-sm text-dim font-normal">/mo</span></div>
+                <ul class="text-left text-sm text-dim space-y-4 mb-10 flex-grow">
+                    <li><span class="feature-dot"></span>L3 & L4 Authority Access</li>
+                    <li><span class="feature-dot"></span>Zero-Latency Monitoring</li>
+                    <li><span class="feature-dot"></span>Immutable Cold Vault Master</li>
+                    <li><span class="feature-dot"></span>Dedicated Governance Architect</li>
+                    <li><span class="feature-dot"></span>Enterprise API Limits</li>
+                </ul>
+                <a href="/portal" class="btn-gold">Get Started</a>
+            </div>
+        </div>
+    </section>
+
+    <footer class="py-12 text-center border-t border-white/10 text-dim text-xs">
+        &copy; 2026 GiveMe2. Engineering Determinism for the Autonomous Age.
+    </footer>
+</body>
+</html>

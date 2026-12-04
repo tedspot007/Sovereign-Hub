@@ -335,6 +335,19 @@ async def run_stress_test(logs: List[Dict[str, Any]]):
         "conclusion": f"Sovereign Hub would have prevented {vetoed_count} critical failures."
     }
 
+@app.get("/api/download/app")
+async def download_app():
+    # Resolve the path to the frozen binary
+    exe_path = os.path.join(base_path, "backend", "sovereign_backend.exe")
+    if not os.path.exists(exe_path):
+        raise HTTPException(status_code=404, detail="Production binary not found on server.")
+
+    return FileResponse(
+        path=exe_path,
+        filename="SovereignHub_Setup.exe",
+        media_type="application/octet-stream"
+    )
+
 @app.get("/api/debug/paths")
 async def debug_paths():
     return {

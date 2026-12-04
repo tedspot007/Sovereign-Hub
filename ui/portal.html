@@ -26,7 +26,10 @@
         .key-box { background: #000; border: 1px solid var(--border); padding: 15px; border-radius: 10px; font-family: monospace; color: var(--gold); display: flex; justify-content: space-between; align-items: center; margin: 20px 0; }
     </style>
 </head>
-<body>
+<body class="flex flex-col">
+    <nav class="navbar" style="display: flex; justify-content: space-between; align-items: center; padding: 24px 6%; background-color: rgba(3, 3, 3, 0.8); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 1000;">
+        <a href="/" class="logo" style="font-weight: 700; font-size: 22px; color: #fff; text-decoration: none; letter-spacing: 2px; text-transform: uppercase; font-family: 'Space Grotesk', sans-serif;">GIVEME<span style="color: var(--gold)">2</span>STUDIOS</a>
+    </nav>
     <div class="portal-container">
         <div class="text-center mb-12">
             <h1 class="text-4xl font-bold mb-4">Welcome to the <span style="color: var(--gold)">Sovereign</span> Circle</h1>
@@ -36,7 +39,7 @@
         <div class="glass-card">
             <h2 class="text-xl font-bold mb-6">Step 1: Download the OS</h2>
             <p class="text-dim mb-6">Download the GiveMe2 Desktop Application for Windows. This is the local-first environment where your governance engine resides.</p>
-            <a href="https://storage.giveme2.com/downloads/SovereignHub_Setup.exe" class="btn-gold">Download .exe Installer</a>
+            <a href="/api/download/app" class="btn-gold">Download .exe Installer</a>
 
             <div class="mt-12 pt-12 border-t border-white/10">
                 <h2 class="text-xl font-bold mb-6">Step 2: Your Activation Key</h2>
