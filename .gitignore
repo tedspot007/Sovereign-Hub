@@ -1,14 +1,23 @@
+# Git Ignore for Sovereign Hub
+# Secrets and Environment
 .env
+*.env
+.secrets
+
+# Build and Distribution
+dist/
+build/
+*.exe
+*.spec
+
+# Python
 __pycache__/
 *.py[cod]
-*.class
-.venv
+*$py.class
+.venv/
 venv/
-ENV/
-.vscode/
-.idea/
-*.db
-*.log
-.claude/
-**.db
-__pycache__/
+env/
+
+# System
+.DS_Store
+Thumbs.db

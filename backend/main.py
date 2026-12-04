@@ -38,6 +38,12 @@ from pydantic import BaseModel, EmailStr
 from datetime import datetime, timedelta
 import sqlite3
 import stripe
+import os
+import logging
+
+# Configure logging for the Sovereign Hub
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger("sovereign_hub")
 
 # Internal Imports
 from backend.vault.vault_manager import SovereignVault
