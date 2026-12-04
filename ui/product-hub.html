@@ -84,18 +84,25 @@
         }
 
         .hero h1 {
-            font-size: clamp(36px, 6vw, 64px);
-            margin-bottom: 24px;
-            font-weight: 700;
-            line-height: 1.1;
+            font-size: clamp(42px, 8vw, 72px);
+            margin-bottom: 20px;
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -2px;
+            background: linear-gradient(to bottom, #fff 40%, var(--gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-wrap: balance;
         }
 
         .hero p {
-            font-size: clamp(16px, 2vw, 20px);
+            font-size: clamp(18px, 2.2vw, 22px);
             color: var(--text-dim);
-            max-width: 700px;
+            max-width: 650px;
             margin: 0 auto 48px;
             font-weight: 300;
+            line-height: 1.5;
+            text-wrap: balance;
         }
 
         .ticker-wrap {
