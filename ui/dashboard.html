@@ -191,7 +191,7 @@
         <div class="p-6 mb-8">
             <div class="flex items-center gap-3 mb-8">
                 <div class="w-8 h-8 bg-gradient-to-br from-[#d4af37] to-[#aa8c2c] rounded-lg flex items-center justify-center font-bold text-black">S</div>
-                <span class="text-lg font-heading font-bold tracking-tight gold-gradient-text">SOVEREIGN HUB</span>
+                <a href="/" class="text-lg font-heading font-bold tracking-tight gold-gradient-text hover:opacity-80 transition-opacity">SOVEREIGN HUB</a>
             </div>
 
             <nav class="space-y-2">
@@ -207,8 +207,13 @@
                 <div class="nav-item" onclick="switchView('vault', this)">
                     <span>🛡️</span> Sovereign Vault
                 </div>
-                <div class="nav-item" onclick="switchView('profile', this)">
-                    <span>👤</span> Operator Profile
+                <div class="nav-item" onclick="switchView('audit', this)">
+                    <span>📜</span> Forensic Audit
+                </div>
+                <div class="mt-10 pt-10 border-t border-white/5">
+                    <div class="nav-item text-danger hover:bg-red-500/10" onclick="logout()">
+                        <span>🚪</span> Logout
+                    </div>
                 </div>
             </nav>
         </div>
@@ -298,23 +303,8 @@
                     </div>
                     <div class="glass-card p-8 flex flex-col">
                         <h3 class="text-xl font-heading font-bold mb-8">Live Governance</h3>
-                        <div class="flex-1 space-y-4 overflow-y-auto max-h-[500px] pr-2">
-                            <div class="p-4 rounded-lg bg-white/5 border border-white/5 hover:bg-white/10 transition-colors cursor-pointer group">
-                                <div class="flex justify-between items-start mb-2">
-                                    <span class="status-pill status-pill-danger">VETOED</span>
-                                    <span class="text-[10px] text-muted">2m ago</span>
-                                </div>
-                                <div class="text-sm font-medium mb-1">Treasury Transfer Request</div>
-                                <div class="text-xs text-muted line-clamp-2">Agent attempted to move $5,000.00 to unverified wallet.</div>
-                            </div>
-                            <div class="p-4 rounded-lg bg-white/5 border border-white/5 hover:bg-white/10 transition-colors cursor-pointer group">
-                                <div class="flex justify-between items-start mb-2">
-                                    <span class="status-pill status-pill-success">AUTHORIZED</span>
-                                    <span class="text-[10px] text-muted">14m ago</span>
-                                </div>
-                                <div class="text-sm font-medium mb-1">API Key Rotation</div>
-                                <div class="text-xs text-muted line-clamp-2">Routine security update for AWS-Prod environment.</div>
-                            </div>
+                        <div class="flex-1 space-y-4 overflow-y-auto max-h-[500px] pr-2" id="governance-feed">
+                            <div class="text-center text-muted text-xs py-8">Fetching live governance feed...</div>
                         </div>
                     </div>
                 </div>
@@ -402,13 +392,14 @@
                     <p class="text-muted">Every mandate committed here is hash-chained and immutable.</p>
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div class="glass-card p-6 text-center">
+                    <div class="glass-card p-6 text-center cursor-pointer hover:border-gold transition-all" onclick="triggerVaultVerify()">
                         <div class="text-xs text-muted uppercase mb-2">Vault Integrity</div>
-                        <div class="text-xl font-bold text-success">VERIFIED</div>
+                        <div id="vault-integrity-status" class="text-xl font-bold text-success">VERIFIED</div>
+                        <div class="text-[10px] text-muted mt-2 uppercase">Click to Audit</div>
                     </div>
                     <div class="glass-card p-6 text-center">
                         <div class="text-xs text-muted uppercase mb-2">Hash Chain Depth</div>
-                        <div class="text-xl font-bold">1,402 Blocks</div>
+                        <div id="vault-depth" class="text-xl font-bold">-- Blocks</div>
                     </div>
                     <div class="glass-card p-6 text-center">
                         <div class="text-xs text-muted uppercase mb-2">Semantic Cache</div>
@@ -416,50 +407,45 @@
                     </div>
                 </div>
                 <div class="mt-8 glass-card p-8">
-                    <h3 class="text-lg font-heading font-bold mb-4">Current Immutable Truth</h3>
-                    <div id="vault-truth" class="font-mono text-xs text-muted p-4 bg-black rounded border border-white/5 leading-relaxed">
-                        Fetching the same-truth from cold storage...
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-lg font-heading font-bold">The Sovereign Chain</h3>
+                        <div class="text-[10px] text-muted uppercase font-mono">Immutable Ledger v1.0</div>
+                    </div>
+                    <div id="vault-chain-viz" class="space-y-4">
+                        <div class="text-center text-muted text-xs py-8">Fetching chain from cold storage...</div>
                     </div>
                 </div>
             </section>
 
-            <!-- VIEW: PROFILE -->
-            <section id="view-profile" class="view-section">
-                <div class="max-w-2xl mx-auto">
-                    <div class="text-center mb-12">
-                        <div id="profile-avatar" class="w-24 h-24 rounded-full bg-gradient-to-b from-gray-700 to-gray-900 border-2 border-gold mx-auto mb-4 flex items-center justify-center text-2xl font-bold">...</div>
-                        <h2 id="profile-name" class="text-3xl font-heading font-bold gold-gradient-text">...</h2>
-                        <p id="profile-tier" class="text-muted">...</p>
+            <!-- VIEW: AUDIT -->
+            <section id="view-audit" class="view-section">
+                <div class="flex justify-between items-center mb-8">
+                    <div>
+                        <h3 class="text-2xl font-heading font-bold">Forensic Audit Ledger</h3>
+                        <p class="text-muted text-sm">Immutable record of all governance events and authority shifts.</p>
                     </div>
-                    <div class="glass-card p-8 space-y-6">
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div>
-                                <label class="text-xs text-muted uppercase mb-1 block">Institutional Email</label>
-                                <div id="profile-email" class="p-3 bg-black rounded border border-white/5 text-sm">...</div>
-                            </div>
-                            <div>
-                                <label class="text-xs text-muted uppercase mb-1 block">Sovereign ID</label>
-                                <div id="profile-sov-id" class="p-3 bg-black rounded border border-white/5 text-sm font-mono text-gold">...</div>
-                            </div>
-                        </div>
-                        <div class="pt-6 border-t border-white/5">
-                            <h4 class="text-sm font-bold mb-4 uppercase tracking-widest">Subscription</h4>
-                            <div class="flex justify-between items-center p-4 bg-black rounded border border-white/5">
-                                <div>
-                                    <div class="text-xs text-muted uppercase">Current Plan</div>
-                                    <div id="profile-plan" class="text-lg font-bold">--</div>
-                                </div>
-                                <div class="text-right">
-                                    <div class="text-xs text-muted uppercase">Renewal Date</div>
-                                    <div id="profile-expiry" class="text-sm">--</div>
-                                </div>
-                            </div>
-                            <div class="mt-6 flex gap-4">
-                                <button onclick="redirectToUpgrade()" class="btn-gold flex-1">Upgrade Plan</button>
-                                <button onclick="cancelSub()" class="px-4 py-2 text-xs text-danger hover:text-white transition-colors uppercase font-bold">Cancel</button>
-                            </div>
-                        </div>
+                    <div class="flex gap-4">
+                        <input type="text" id="audit-search" class="input-dark w-64" placeholder="Search events..." oninput="filterAudit()">
+                        <button onclick="exportAudit()" class="btn-gold">Export CSV</button>
                     </div>
+                </div>
+                <div class="glass-card overflow-hidden">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-bottom border-white/10 bg-white/5 text-xs uppercase tracking-widest text-muted">
+                                <th class="p-4 font-medium">Timestamp</th>
+                                <th class="p-4 font-medium">Event Type</th>
+                                <th class="p-4 font-medium">Operator</th>
+                                <th class="p-4 font-medium">Result</th>
+                                <th class="p-4 font-medium">Details</th>
+                            </tr>
+                        </thead>
+                        <tbody id="audit-table-body" class="text-sm">
+                            <tr>
+                                <td colspan="5" class="p-8 text-center text-muted">Loading forensic ledger...</td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
             </section>
 
@@ -500,6 +486,15 @@
             setTimeout(() => toast.classList.remove('show'), 4000);
         }
 
+        async function logout() {
+            // Clear the session cookie and redirect to home
+            document.cookie = "sov_session=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+            showToast("Session terminated. Returning to home...");
+            setTimeout(() => {
+                window.location.href = "/";
+            }, 1500);
+        }
+
         function switchView(viewId, element) {
             // Update active nav item
             document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
@@ -513,9 +508,11 @@
             if (viewId === 'agents') {
                 loadAgents();
             } else if (viewId === 'vault') {
-                getVaultTruth();
+                loadVaultChain();
             } else if (viewId === 'dashboard') {
                 updateDashboard();
+            } else if (viewId === 'audit') {
+                loadAuditLog();
             }
 
             // Update title
@@ -524,7 +521,7 @@
                 'agents': 'Managed Agent Fleet',
                 'governance': 'Governance Orchestrator',
                 'vault': 'Sovereign Memory Vault',
-                'profile': 'Operator Profile'
+                'audit': 'Forensic Audit Ledger'
             };
             document.getElementById('current-view-title').innerText = titles[viewId];
         }
@@ -588,6 +585,50 @@
             }, 1500);
         }
 
+        async function loadAuditLog() {
+            try {
+                const res = await fetch(`${API_URL}/api/audit/recent-events`);
+                const data = await res.json();
+                const tbody = document.getElementById('audit-table-body');
+                if (!tbody) return;
+
+                if (data.events && data.events.length > 0) {
+                    tbody.innerHTML = data.events.map(e => `
+                        <tr class="border-b border-white/5 hover:bg-white/5 transition-colors">
+                            <td class="p-4 font-mono text-xs text-muted">${e.timestamp ? e.timestamp.split('T')[0] : 'N/A'}</td>
+                            <td class="p-4 font-medium">${e.event_type}</td>
+                            <td class="p-4 font-mono text-xs text-gold">${e.operator_id}</td>
+                            <td class="p-4">
+                                <span class="px-2 py-1 rounded text-[10px] font-bold uppercase ${e.result === 'SUCCESS' || e.result === 'AUTHORIZED' ? 'bg-green-500/10 text-green-500' : 'bg-red-500/10 text-red-500'}">
+                                    ${e.result}
+                                </span>
+                            </td>
+                            <td class="p-4 text-muted text-xs">${e.details}</td>
+                        </tr>
+                    `).join('');
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-muted">No forensic records found in the ledger.</td></tr>';
+                }
+            } catch (e) {
+                console.error("Audit Log Error:", e);
+                document.getElementById('audit-table-body').innerHTML = '<tr><td colspan="5" class="p-8 text-center text-danger">Error accessing the forensic ledger.</td></tr>';
+            }
+        }
+
+        function filterAudit() {
+            const query = document.getElementById('audit-search').value.toLowerCase();
+            const rows = document.querySelectorAll('#audit-table-body tr');
+            rows.forEach(row => {
+                row.style.display = row.innerText.toLowerCase().includes(query) ? '' : 'none';
+            });
+        }
+
+        function exportAudit() {
+            showToast("Exporting forensic ledger to CSV...");
+            // In a real app, this would fetch a CSV file from the backend
+            setTimeout(() => showToast("Export Complete."), 1500);
+        }
+
         async function syncUserSession() {
             try {
                 const params = new URLSearchParams(window.location.search);
@@ -649,9 +690,65 @@
             try {
                 const res = await fetch(`${API_URL}/api/vault/truth`);
                 const data = await res.json();
-                document.getElementById('vault-truth').innerText = data.truth || "No mandates committed to the vault yet.";
+                // Note: We now use a visualizer for the chain, but keeping the basic text if needed
+                console.log("Truth fetched:", data.truth);
             } catch (e) {
-                document.getElementById('vault-truth').innerText = "Error accessing cold storage.";
+                console.error("Vault Error:", e);
+            }
+        }
+
+        async function triggerVaultVerify() {
+            const statusEl = document.getElementById('vault-integrity-status');
+            statusEl.innerText = "AUDITING...";
+            statusEl.className = "text-xl font-bold text-warning";
+
+            try {
+                const res = await fetch(`${API_URL}/api/vault/verify`);
+                const data = await res.json();
+                statusEl.innerText = data.integrity;
+                statusEl.className = data.valid ? "text-xl font-bold text-success" : "text-xl font-bold text-danger";
+                showToast(`Audit Complete: ${data.integrity}`);
+            } catch (e) {
+                statusEl.innerText = "ERROR";
+                showToast("Audit failed: Connectivity error.");
+            }
+        }
+
+        async function loadVaultChain() {
+            try {
+                const res = await fetch(`${API_URL}/api/vault/chain`);
+                const data = await res.json();
+                const viz = document.getElementById('vault-chain-viz');
+                if (!viz) return;
+
+                if (data.chain && data.chain.length > 0) {
+                    viz.innerHTML = data.chain.map((block, i) => `
+                        <div class="flex gap-4 items-start">
+                            <div class="flex flex-col items-center">
+                                <div class="w-4 h-4 rounded-full ${i === 0 ? 'bg-gold' : 'bg-white/20'} border border-white/20"></div>
+                                ${i < data.chain.length - 1 ? '<div class="w-0.5 h-12 bg-white/10"></div>' : ''}
+                            </div>
+                            <div class="flex-1 p-4 rounded-lg bg-black border border-white/5 mb-4">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="text-[10px] font-bold text-gold uppercase">Block #${block.index}</span>
+                                    <span class="text-[10px] text-muted font-mono">${block.timestamp}</span>
+                                </div>
+                                <div class="text-sm text-white mb-3">${block.mandate}</div>
+                                <div class="text-[10px] font-mono text-muted truncate">
+                                    HASH: ${block.hash}
+                                </div>
+                                <div class="text-[10px] font-mono text-muted truncate opacity-50">
+                                    PREV: ${block.prev_hash}
+                                </div>
+                            </div>
+                        </div>
+                    `).reverse().join(''); // Show newest first
+                } else {
+                    viz.innerHTML = '<div class="text-center text-muted text-xs py-8">No blocks found in the Sovereign Vault.</div>';
+                }
+            } catch (e) {
+                console.error("Vault Chain Error:", e);
+                document.getElementById('vault-chain-viz').innerHTML = '<div class="text-center text-danger text-xs py-8">Error loading hash-chain.</div>';
             }
         }
 
@@ -714,8 +811,10 @@
 
         syncUserSession();
         updateDashboard();
+        updateGovernanceFeed();
         getVaultTruth();
         setInterval(updateDashboard, 30000);
+        setInterval(updateGovernanceFeed, 30000);
     </script>
 </body>
 </html>

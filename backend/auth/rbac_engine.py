@@ -1,49 +1,73 @@
-from typing import List, Set, Dict, Optional
 from enum import Enum
+from typing import Dict, Set, List, Tuple, Optional
 
 class Role(Enum):
-    ADMIN = "admin"           # Can manage users and tiers
-    COMPLIANCE = "compliance" # Can audit ledger but not write mandates
-    LEGAL = "legal"           # Can write mandates
-    OPERATOR = "operator"     # Can execute actions (AI)
-    AUDITOR = "auditor"       # External 3rd party read-only access
+    ADMIN = "admin"
+    COMPLIANCE = "compliance"
+    LEGAL = "legal"
+    OPERATOR = "operator"
+    AUDITOR = "auditor"
 
 class RBACEngine:
     """
-    Enterprise Grade Role-Based Access Control.
-    Manages 'Need-to-Know' access across the Sovereign Hub.
+    The 'Hand' - Multi-Sig Authority Engine.
+    Implements the L1-L4 Authority Ladder with consensus requirements.
     """
     def __init__(self):
-        # Role -> Permissions mapping
-        self.permissions = {
-            Role.ADMIN: {"manage_users", "update_tiers", "view_audit", "write_mandates"},
-            Role.COMPLIANCE: {"view_audit", "read_mandates"},
-            Role.LEGAL: {"write_mandates", "read_mandates"},
-            Role.OPERATOR: {"execute_actions", "read_filtered_mandates"},
-            Role.AUDITOR: {"view_audit"}
+        # Current role assignments: {email: Role}
+        self.assignments: Dict[str, Role] = {}
+
+        # Consensus requirements: {Level: Required_Role_Set}
+        # L1: Any single Operator can approve
+        # L2: Requires an Operator OR an Auditor
+        # L3: Requires BOTH Legal AND Compliance approval
+        # L4: Requires Legal, Compliance, AND Admin approval
+        self.consensus_requirements = {
+            1: {"type": "OR", "roles": [Role.OPERATOR]},
+            2: {"type": "OR", "roles": [Role.OPERATOR, Role.AUDITOR]},
+            3: {"type": "AND", "roles": [Role.LEGAL, Role.COMPLIANCE]},
+            4: {"type": "AND", "roles": [Role.LEGAL, Role.COMPLIANCE, Role.ADMIN]}
         }
 
-        # In production, this would be in Postgres. For now, we'll use a mock map.
-        self.user_roles: Dict[str, Set[Role]] = {}
-
     def assign_role(self, email: str, role: Role):
-        if email not in self.user_roles:
-            self.user_roles[email] = set()
-        self.user_roles[email].add(role)
+        self.assignments[email.lower()] = role
 
-    def has_permission(self, email: str, permission: str) -> bool:
-        roles = self.user_roles.get(email.lower(), set())
-        for role in roles:
-            if permission in self.permissions.get(role, set()):
-                return True
-        return False
+    def get_role(self, email: str) -> Optional[Role]:
+        return self.assignments.get(email.lower())
 
-    def get_allowed_mandate_categories(self, email: str) -> List[str]:
-        """Implements 'Need-to-Know' filtering."""
-        if self.has_permission(email, "read_mandates"):
-            return ["*"] # Can see all
-        if self.has_permission(email, "execute_actions"):
-            return ["general", "operational"] # Only filtered subset
-        return []
+    def verify_authority(self, requested_level: int, signatures: List[str]) -> Tuple[bool, str]:
+        """
+        Verifies if a request is authorized based on the Authority Ladder.
+        Returns (is_authorized, reason).
+        """
+        if requested_level < 1 or requested_level > 4:
+            return False, "Invalid authority level requested."
+
+        # 1. Identify the requirements for this level
+        requirement = self.consensus_requirements.get(requested_level, {"type": "OR", "roles": [Role.OPERATOR]})
+        req_type = requirement["type"]
+        required_roles = requirement["roles"]
+
+        unique_sigs = set(sig.lower() for sig in signatures)
+
+        # 2. Map signers to their roles
+        provided_roles = set()
+        for sig in unique_sigs:
+            role = self.get_role(sig)
+            if role:
+                provided_roles.add(role)
+            else:
+                return False, f"VETOED: Unauthorized signer detected ({sig})"
+
+        # 3. Check if provided roles satisfy the required role set
+        if req_type == "OR":
+            if not any(role in provided_roles for role in required_roles):
+                return False, f"VETOED: Consensus failure. Requires one of: {[r.value for r in required_roles]}"
+        elif req_type == "AND":
+            missing_roles = [r.value for r in required_roles if r not in provided_roles]
+            if missing_roles:
+                return False, f"VETOED: Institutional Consensus failure. Missing required signatures from: {', '.join(missing_roles)}"
+
+        return True, "AUTHORIZED"
 
 rbac = RBACEngine()

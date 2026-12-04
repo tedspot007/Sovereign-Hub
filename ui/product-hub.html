@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sovereign Hub | GiveMe2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;500;700&display=swap">
+    <style>
+        :root {
+            --bg: #030303;
+            --surface: #080808;
+            --gold: #D4AF37;
+            --gold-muted: #aa8c2c;
+            --text: #fcfcfc;
+            --text-dim: #888888;
+            --border: #1a1a1a;
+        }
+        body { background-color: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; margin: 0; }
+        h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
+        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 24px 6%; background: rgba(3,3,3,0.8); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 1000; }
+        .logo { font-weight: 700; font-size: 20px; color: #fff; text-decoration: none; text-transform: uppercase; font-family: 'Space Grotesk', sans-serif; }
+        .logo span { color: var(--gold); }
+        .hero { text-align: center; padding: 100px 6% 60px; background: radial-gradient(circle at 50% -20%, #111 0%, #030303 70%); }
+        .hero h1 { font-size: 56px; margin-bottom: 20px; font-weight: 700; line-height: 1.1; }
+        .hero p { font-size: 20px; color: var(--text-dim); max-width: 700px; margin: 0 auto 40px; }
+        .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; padding: 0 6% 80px; max-width: 1200px; margin: 0 auto; }
+        .price-card { background: var(--surface); border: 1px solid var(--border); padding: 48px; border-radius: 24px; text-align: center; transition: 0.4s; }
+        .price-card:hover { border-color: var(--gold); transform: translateY(-10px); box-shadow: 0 20px 40px rgba(0,0,0,0.6); }
+        .price-tier { font-size: 24px; font-weight: bold; color: var(--gold); margin-bottom: 10px; text-transform: uppercase; }
+        .price-value { font-size: 56px; font-weight: 800; margin-bottom: 10px; }
+        .price-value span { font-size: 20px; color: var(--text-dim); }
+        .price-features { list-style: none; padding: 0; margin: 40px 0; text-align: left; }
+        .price-features li { margin-bottom: 15px; color: var(--text-dim); font-size: 15px; display: flex; align-items: center; gap: 10px; }
+        .price-features li::before { content: "✓"; color: var(--gold); font-weight: bold; }
+        .btn-gold { background: linear-gradient(135deg, var(--gold), var(--gold-muted)); color: #000; padding: 14px 24px; border-radius: 12px; text-decoration: none; font-weight: 700; text-transform: uppercase; font-size: 12px; display: block; transition: 0.3s; text-align: center; }
+        .btn-gold:hover { background: #fff; transform: scale(1.02); }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/" class="logo">GIVEME<span>2</span></a>
+        <div class="nav-links">
+            <a href="/" class="nav-link" style="color: var(--text-dim); text-decoration: none; font-size: 13px; text-transform: uppercase;">Home</a>
+        </div>
+    </nav>
+    <section class="hero">
+        <h1>Sovereign Hub</h1>
+        <p>The Governance Orchestrator. A deterministic authority ladder (L1-L4) and immutable Truth Anchor for your AI fleet.</p>
+    </section>
+    <section class="pricing-grid">
+        <div class="price-card">
+            <div class="price-tier">Sentry</div>
+            <div class="price-value">$10<span>/mo</span></div>
+            <ul class="price-features">
+                <li>L1 Authority Access</li>
+                <li>Basic Semantic Monitoring</li>
+                <li>Standard Vault Integrity</li>
+                <li>Email Support</li>
+            </ul>
+            <a href="/dashboard" class="btn-gold">Get Started</a>
+        </div>
+        <div class="price-card" style="border-color: var(--gold);">
+            <div class="price-tier">Governor</div>
+            <div class="price-value">$25<span>/mo</span></div>
+            <ul class="price-features">
+                <li>L2 Authority Access</li>
+                <li>Advanced Drift Detection</li>
+                <li>Priority Vault Commitments</li>
+                <li>Priority Support</li>
+                <li>Full API Access</li>
+            </ul>
+            <a href="/dashboard" class="btn-gold">Get Started</a>
+        </div>
+        <div class="price-card">
+            <div class="price-tier">Sovereign</div>
+            <div class="price-value">$50<span>/mo</span></div>
+            <ul class="price-features">
+                <li>L3 & L4 Authority Access</li>
+                <li>Zero-Latency Monitoring</li>
+                <li>Immutable Cold Vault Master</li>
+                <li>Dedicated Governance Architect</li>
+                <li>Enterprise API Limits</li>
+            </ul>
+            <a href="/dashboard" class="btn-gold">Get Started</a>
+        </div>
+    </section>
+</body>
+</html>

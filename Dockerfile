@@ -16,12 +16,15 @@ COPY requirements.txt .
 # Install Python dependencies
 RUN pip install --no-cache-dir -r requirements.txt
 
+# EXPLICITLY copy the UI assets to the root /app/ui directory
+# This ensures the server finds them at /app/ui regardless of internal paths
+COPY ui/ /app/ui/
+
 # Copy the rest of the application code
 COPY . .
 
 # Expose the port FastAPI will run on
 EXPOSE 8000
 
-# Start the application using python run.py
-# This utilizes the port logic we built into run.py and main.py
+# Start the application
 CMD ["python", "run.py"]

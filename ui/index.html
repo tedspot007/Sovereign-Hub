@@ -332,8 +332,8 @@
         <a href="/" class="logo">GIVEME<span>2</span></a>
         <div class="nav-links">
             <a href="#catalog" class="nav-link">Catalog</a>
-            <a href="#standard" class="nav-link">The Standard</a>
-            <a href="/dashboard" class="nav-link" style="color: var(--gold); font-weight: bold;">Client Portal</a>
+            <a href="/the-standard" class="nav-link">The Standard</a>
+            <a href="/portal" class="nav-link" style="color: var(--gold); font-weight: bold;">Client Portal</a>
         </div>
     </nav>
 
@@ -348,13 +348,11 @@
     <!-- LIVE PROOF TICKER -->
     <div class="ticker-wrap">
         <div class="ticker" id="governance-ticker">
-            <!-- Items will be populated by JS -->
             <div class="ticker-item"><span>VETOED</span> Treasury Transfer Attempted - L2 Blocked</div>
             <div class="ticker-item"><span>VERIFIED</span> Vault Integrity Check: 100% Consistent</div>
             <div class="ticker-item"><span>AUTHORIZED</span> API Key Rotation - Operator SOV-X</div>
             <div class="ticker-item"><span>VETOED</span> Semantic Drift detected in Analyst-04</div>
             <div class="ticker-item"><span>AUTHORIZED</span> Treasury Disbursement - L3 Approved</div>
-            <!-- Duplicate for seamless loop -->
             <div class="ticker-item"><span>VETOED</span> Treasury Transfer Attempted - L2 Blocked</div>
             <div class="ticker-item"><span>VERIFIED</span> Vault Integrity Check: 100% Consistent</div>
             <div class="ticker-item"><span>AUTHORIZED</span> API Key Rotation - Operator SOV-X</div>
@@ -369,7 +367,7 @@
             <span class="card-icon">🛡️</span>
             <h3 class="product-title">Sovereign Hub</h3>
             <p class="product-desc">The Governance Orchestrator. A deterministic authority ladder (L1-L4) and immutable Truth Anchor for your AI fleet.</p>
-            <a href="/dashboard" class="btn-gold">Deploy Now</a>
+            <a href="/product/hub" class="btn-gold">Access the Hub</a>
         </div>
 
         <!-- PRODUCT 2: THE VAULT -->
@@ -377,7 +375,7 @@
             <span class="card-icon">🗝️</span>
             <h3 class="product-title">Sovereign Vault</h3>
             <p class="product-desc">Institutional cold storage for AI memory and identity. Zero-leak encryption for corporate secrets.</p>
-            <div class="btn-gold" style="opacity: 0.5; cursor: not-allowed; text-align: center;">Waitlist</div>
+            <div class="btn-gold" style="opacity: 0.5; cursor: not-allowed; text-align: center;">Coming Soon</div>
         </div>
 
         <!-- PRODUCT 3: THE ANALYST -->
@@ -385,7 +383,7 @@
             <span class="card-icon">📈</span>
             <h3 class="product-title">Sovereign Analyst</h3>
             <p class="product-desc">Real-time semantic drift detection and financial auditing for autonomous agents.</p>
-            <div class="btn-gold" style="opacity: 0.5; cursor: not-allowed; text-align: center;">Waitlist</div>
+            <div class="btn-gold" style="opacity: 0.5; cursor: not-allowed; text-align: center;">Coming Soon</div>
         </div>
     </section>
 
@@ -450,23 +448,30 @@
         // Live Ticker Logic - Pulled from the real system
         async function updateTicker() {
             try {
-                const res = await fetch('/api/analytics/trust-scorecard');
+                // Adding a timestamp as a cache-buster to force the browser to fetch fresh data
+                const cacheBuster = new Date().getTime();
+                const res = await fetch(`/api/audit/recent-events?t=${cacheBuster}`);
                 const data = await res.json();
                 const ticker = document.getElementById('governance-ticker');
 
-                // If the backend provides real vetoes, we would inject them here.
-                // For now, we use high-fidelity placeholders that mirror the "Sovereign" voice.
-                const events = [
-                    {status: 'VETOED', msg: 'Treasury Transfer Attempted - L2 Blocked'},
-                    {status: 'VERIFIED', msg: 'Vault Integrity Check: 100% Consistent'},
-                    {status: 'AUTHORIZED', msg: 'API Key Rotation - Operator SOV-X'},
-                    {status: 'VETOED', msg: 'Semantic Drift detected in Analyst-04'},
-                    {status: 'AUTHORIZED', msg: 'Treasury Disbursement - L3 Approved'}
-                ];
-
-                // In a real production environment, we would iterate over data.recent_events
-                // let content = events.map(e => `<div class="ticker-item"><span>${e.status}</span> ${e.msg}</div>`).join('');
-                // ticker.innerHTML = content + content; // Duplicate for loop
+                if (data.events && data.events.length > 0) {
+                    const events = data.events.map(e => {
+                        const status = (e.result === 'SUCCESS' || e.result === 'AUTHORIZED') ? 'AUTHORIZED' : (e.result === 'FAILED' ? 'VETOED' : e.result);
+                        return `<div class="ticker-item"><span>${status}</span> ${e.details}</div>`;
+                    }).join('');
+                    ticker.innerHTML = events + events; // Duplicate for seamless loop
+                } else {
+                    console.log("No real events yet, using high-fidelity placeholders.");
+                    const placeholders = [
+                        {status: 'VETOED', msg: 'Treasury Transfer Attempted - L2 Blocked'},
+                        {status: 'VERIFIED', msg: 'Vault Integrity Check: 100% Consistent'},
+                        {status: 'AUTHORIZED', msg: 'API Key Rotation - Operator SOV-X'},
+                        {status: 'VETOED', msg: 'Semantic Drift detected in Analyst-04'},
+                        {status: 'AUTHORIZED', msg: 'Treasury Disbursement - L3 Approved'}
+                    ];
+                    const content = placeholders.map(p => `<div class="ticker-item"><span>${p.status}</span> ${p.msg}</div>`).join('');
+                    ticker.innerHTML = content + content;
+                }
             } catch (e) {
                 console.log("Ticker running in simulated mode.");
             }

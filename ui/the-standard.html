@@ -9,11 +9,12 @@
     <style>
         :root {
             --bg: #030303;
-            --surface: #080808;
+            --surface: #0a0a0a;
+            --surface-light: #111111;
             --gold: #D4AF37;
             --gold-muted: #aa8c2c;
             --text: #fcfcfc;
-            --text-dim: #888888;
+            --text-dim: #a0a0a0;
             --border: #1a1a1a;
         }
 
@@ -23,17 +24,19 @@
             font-family: 'Inter', sans-serif;
             margin: 0;
             padding: 0;
+            scroll-behavior: smooth;
         }
 
         h1, h2, h3 {
             font-family: 'Space Grotesk', sans-serif;
+            letter-spacing: -0.02em;
         }
 
         .navbar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 24px 6%;
+            padding: 20px 6%;
             background-color: rgba(3, 3, 3, 0.8);
             backdrop-filter: blur(20px);
             border-bottom: 1px solid var(--border);
@@ -53,75 +56,115 @@
         }
         .logo span { color: var(--gold); }
 
-        .content {
-            max-width: 1000px;
+        .nav-link {
+            color: var(--text-dim);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .nav-link:hover { color: var(--gold); }
+
+        .container {
+            max-width: 900px;
             margin: 0 auto;
-            padding: 100px 6%;
+            padding: 80px 6%;
         }
 
-        .hero-text {
+        .hero-section {
             text-align: center;
             margin-bottom: 100px;
         }
 
-        .hero-text h1 {
-            font-size: 56px;
-            margin-bottom: 24px;
+        .hero-section h1 {
+            font-size: clamp(40px, 6vw, 64px);
+            margin-bottom: 20px;
             font-weight: 700;
             line-height: 1.1;
         }
 
-        .hero-text p {
-            font-size: 20px;
+        .hero-section p {
+            font-size: 18px;
             color: var(--text-dim);
-            max-width: 700px;
+            max-width: 650px;
             margin: 0 auto;
+            line-height: 1.6;
         }
 
-        .standard-card {
+        .feature-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 32px;
+        }
+
+        .feature-card {
             background: var(--surface);
             border: 1px solid var(--border);
             padding: 40px;
             border-radius: 24px;
-            margin-bottom: 40px;
-            transition: 0.3s ease;
+            transition: all 0.3s ease;
+            display: flex;
+            gap: 32px;
+            align-items: start;
         }
 
-        .standard-card:hover {
+        .feature-card:hover {
             border-color: var(--gold);
-            box-shadow: 0 0 20px rgba(212, 175, 55, 0.1);
+            background: var(--surface-light);
+            transform: translateY(-4px);
         }
 
-        .standard-card h3 {
-            font-size: 24px;
-            margin-bottom: 16px;
-            color: #fff;
+        .feature-icon {
+            font-size: 32px;
+            background: rgba(212, 175, 55, 0.1);
+            width: 64px;
+            height: 64px;
             display: flex;
             align-items: center;
-            gap: 12px;
+            justify-content: center;
+            border-radius: 16px;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            flex-shrink: 0;
         }
 
-        .standard-card p {
+        .feature-content h3 {
+            font-size: 22px;
+            margin-bottom: 12px;
+            color: #fff;
+        }
+
+        .feature-content p {
             color: var(--text-dim);
             font-size: 16px;
             line-height: 1.6;
         }
 
-        .back-btn {
-            display: inline-block;
-            margin-bottom: 40px;
-            color: var(--gold);
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            transition: 0.3s;
+        .cta-section {
+            margin-top: 100px;
+            text-align: center;
+            padding: 60px;
+            background: linear-gradient(135deg, #0a0a0a, #030303);
+            border: 1px solid var(--border);
+            border-radius: 32px;
         }
 
-        .back-btn:hover {
-            opacity: 0.7;
-            transform: translateX(-5px);
+        .btn-gold {
+            background: linear-gradient(135deg, var(--gold), var(--gold-muted));
+            color: #000;
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 14px;
+            text-decoration: none;
+            display: inline-block;
+            transition: 0.3s;
+        }
+        .btn-gold:hover {
+            background: #fff;
+            transform: scale(1.05);
         }
     </style>
 </head>
@@ -130,31 +173,47 @@
     <nav class="navbar">
         <a href="/" class="logo">GIVEME<span>2</span></a>
         <div class="nav-links">
-            <a href="/" class="nav-link" style="color: var(--text-dim); text-decoration: none; font-size: 13px; text-transform: uppercase;">Back to Home</a>
+            <a href="/" class="nav-link">Home</a>
+            <a href="/portal" class="nav-link" style="color: var(--gold);">Client Portal</a>
         </div>
     </nav>
 
-    <div class="content">
-        <a href="/" class="back-btn">← Back to Catalog</a>
-
-        <div class="hero-text">
+    <div class="container">
+        <div class="hero-section">
             <h1>The GiveMe2 Standard</h1>
-            <p>Our engineering rigor is the product. We provide the deterministic foundation for autonomous systems.</p>
+            <p>We don't just build AI tools; we build the deterministic infrastructure that makes AI safe for the enterprise.</p>
         </div>
 
-        <div class="standard-card">
-            <h3><span>🛡️</span> Local-First Architecture</h3>
-            <p>Your data lives on your hardware. We provide the tools; you own the substrate. No cloud lock-in, no data extraction. Your governance state is a portable asset, not a rental.</p>
+        <div class="feature-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🛡️</div>
+                <div class="feature-content">
+                    <h3>Local-First Architecture</h3>
+                    <p>Your data stays on your hardware. We provide the governance tools, but you own the substrate. This eliminates cloud lock-in and ensures your operational state is a portable corporate asset.</p>
+                </div>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">⚙️</div>
+                <div class="feature-content">
+                    <h3>Bytecode Hardening</h3>
+                    <p>Our engines are obfuscated at the bytecode level to protect proprietary logic. By treating the "Truth Anchor" as a secure binary, we prevent reverse-engineering and tampering.</p>
+                </div>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">⚖️</div>
+                <div class="feature-content">
+                    <h3>Deterministic Vetoes</h3>
+                    <p>We replace probabilistic AI "trust" with hard-coded authority gates. When a mandate is violated, the system blocks the action instantly—no reasoning, no excuses, just absolute governance.</p>
+                </div>
+            </div>
         </div>
 
-        <div class="standard-card">
-            <h3><span>⚙️</span> Bytecode Hardening</h3>
-            <p>Our engines are obfuscated at the bytecode level to protect proprietary logic and prevent reverse-engineering. We treat the "Truth Anchor" as a corporate secret.</p>
-        </div>
-
-        <div class="standard-card">
-            <h3><span>⚖️</span> Deterministic Vetoes</h3>
-            <p>We replace AI "trust" with hard-coded authority gates. If a mandate is violated, the action is blocked—instantly. No reasoning, no apologies, just execution.</p>
+        <div class="cta-section">
+            <h2 class="text-2xl font-bold mb-4">Ready to implement the standard?</h2>
+            <p class="text-dim mb-8">Begin your transition to deterministic autonomous operations.</p>
+            <a href="/portal" class="btn-gold">Access Client Portal</a>
         </div>
     </div>
 

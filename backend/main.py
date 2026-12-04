@@ -6,11 +6,29 @@ from dotenv import load_dotenv
 # Load environment variables first
 load_dotenv()
 
-# LOCATION-AGNOSTIC PATH FIX
-current_dir = os.path.dirname(os.path.abspath(__file__))
-project_root = os.path.abspath(os.path.join(current_dir, ".."))
-if project_root not in sys.path:
-    sys.path.insert(0, project_root)
+# UNIVERSAL PATH RESOLVER
+if getattr(sys, '_MEIPASS', None):
+    base_path = sys._MEIPASS
+else:
+    # Try to find the UI folder starting from current directory, then move up
+    # This is crucial for Railway/VPS where the app might be run from /app or /backend
+    possible_paths = [
+        os.getcwd(),
+        os.path.abspath(os.path.join(os.getcwd(), "..")),
+        os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")),
+    ]
+
+    base_path = None
+    for p in possible_paths:
+        if os.path.exists(os.path.join(p, "ui")):
+            base_path = p
+            break
+
+    if not base_path:
+        base_path = os.getcwd() # Final fallback
+
+if base_path not in sys.path:
+    sys.path.insert(0, base_path)
 
 from fastapi import FastAPI, HTTPException, Depends, Request, Cookie
 from fastapi.staticfiles import StaticFiles
@@ -25,11 +43,13 @@ from backend.vault.vault_manager import SovereignVault
 from backend.auth.identity_manager import IdentityManager
 from backend.auth.license_manager import LicenseManager
 from backend.audit.ledger_manager import ledger
-from backend.audit.analytics import analytics
+from backend.audit.analytics import analytics as legacy_analytics
 from backend.auth.heartbeat_manager import heartbeat_monitor
 from backend.governance.constitution import constitution
 from backend.auth.rbac_engine import rbac, Role
 from backend.auth.jwt_manager import create_access_token, verify_access_token
+from backend.analyst.analytics import analytics
+from backend.analyst.eye import eye
 
 app = FastAPI(title="Sovereign Hub Backend")
 
@@ -315,6 +335,17 @@ async def run_stress_test(logs: List[Dict[str, Any]]):
         "conclusion": f"Sovereign Hub would have prevented {vetoed_count} critical failures."
     }
 
+@app.get("/api/debug/paths")
+async def debug_paths():
+    return {
+        "cwd": os.getcwd(),
+        "base_path": base_path,
+        "ui_dir": os.path.join(base_path, "ui"),
+        "ui_exists": os.path.exists(os.path.join(base_path, "ui")),
+        "ui_contents": os.listdir(os.path.join(base_path, "ui")) if os.path.exists(os.path.join(base_path, "ui")) else [],
+        "sys_path": sys.path
+    }
+
 @app.get("/api/system-status")
 async def get_system_status(request: Request):
     email = request.query_params.get("email", "operator@sovereign.hub")
@@ -360,7 +391,8 @@ async def get_session_me(sov_session: Optional[str] = Cookie(None), db=Depends(g
         "email": email,
         "tier": tier,
         "expiry": expiry,
-        "status": status
+        "status": status,
+        "sov_id": id_manager.get_id_for_email(email)
     }
 
 @app.post("/api/session/login")
@@ -425,23 +457,66 @@ async def revoke_agent(sov_id: str, db=Depends(get_db), current_user: str = Depe
     )
     return {"status": "success", "message": "Agent access revoked."}
 
+@app.get("/api/audit/recent-events")
+async def get_recent_events(current_user: str = Depends(get_current_user)):
+    # Fetch the last 20 events from the ledger
+    try:
+        events = ledger.get_recent_events(limit=20)
+        return {"events": events}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/api/vault/verify")
+async def verify_vault(current_user: str = Depends(get_current_user)):
+    is_valid = vault.verify_vault_integrity()
+    return {"integrity": "VERIFIED" if is_valid else "CORRUPTED", "valid": is_valid}
+
+@app.get("/api/vault/chain")
+async def get_vault_chain(current_user: str = Depends(get_current_user)):
+    # Return the full chain of blocks for visualization
+    chain = vault._read_vault()
+    return {"chain": chain}
+
+@app.get("/api/analyst/drift-report")
+async def get_drift_report(current_user: str = Depends(get_current_user)):
+    try:
+        report = analytics.get_fleet_drift_report()
+        return {"status": "success", "drift_report": report}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
 try:
-    app.mount("/static", StaticFiles(directory="ui"), name="static")
+    # Use base_path for bundled resources to ensure they are found in the .exe
+    ui_dir = os.path.join(base_path, "ui")
+    app.mount("/static", StaticFiles(directory=ui_dir), name="static")
+
     @app.get("/")
     async def read_index():
-        return FileResponse("ui/index.html")
+        return FileResponse(os.path.join(ui_dir, "index.html"))
     @app.get("/dashboard")
     async def read_dashboard():
-        return FileResponse("ui/dashboard.html")
+        return FileResponse(os.path.join(ui_dir, "dashboard.html"))
     @app.get("/profile")
     async def read_profile():
-        return FileResponse("ui/profile.html")
+        return FileResponse(os.path.join(ui_dir, "profile.html"))
     @app.get("/how-it-works")
     async def read_how_it_works():
-        return FileResponse("ui/how-it-works.html")
+        return FileResponse(os.path.join(ui_dir, "how-it-works.html"))
     @app.get("/the-standard")
     async def read_the_standard():
-        return FileResponse("ui/the-standard.html")
+        return FileResponse(os.path.join(ui_dir, "the-standard.html"))
+    @app.get("/product/hub")
+    async def read_hub_page():
+        return FileResponse(os.path.join(ui_dir, "product-hub.html"))
+    @app.get("/product/vault")
+    async def read_vault_page():
+        return FileResponse(os.path.join(ui_dir, "product-vault.html"))
+    @app.get("/product/analyst")
+    async def read_analyst_page():
+        return FileResponse(os.path.join(ui_dir, "product-analyst.html"))
+    @app.get("/portal")
+    async def read_portal():
+        return FileResponse(os.path.join(ui_dir, "portal.html"))
 except Exception as e:
     print(f"Static Files Error: {e}")
 

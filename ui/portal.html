@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client Portal | GiveMe2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;500;700&display=swap">
+    <style>
+        :root {
+            --bg: #030303;
+            --surface: #080808;
+            --gold: #D4AF37;
+            --gold-muted: #aa8c2c;
+            --text: #fcfcfc;
+            --text-dim: #888888;
+            --border: #1a1a1a;
+        }
+        body { background-color: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; margin: 0; }
+        h1, h2 { font-family: 'Space Grotesk', sans-serif; }
+        .portal-container { max-width: 800px; margin: 100px auto; padding: 0 6%; }
+        .glass-card { background: var(--surface); border: 1px solid var(--border); padding: 40px; border-radius: 24px; transition: 0.3s; }
+        .glass-card:hover { border-color: var(--gold); box-shadow: 0 0 30px rgba(212, 175, 55, 0.1); }
+        .btn-gold { background: linear-gradient(135deg, var(--gold), var(--gold-muted)); color: #000; padding: 14px 24px; border-radius: 12px; font-weight: 700; text-transform: uppercase; font-size: 12px; text-align: center; display: block; transition: 0.3s; text-decoration: none; }
+        .btn-gold:hover { background: #fff; transform: translateY(-2px); }
+        .key-box { background: #000; border: 1px solid var(--border); padding: 15px; border-radius: 10px; font-family: monospace; color: var(--gold); display: flex; justify-content: space-between; align-items: center; margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <div class="portal-container">
+        <div class="text-center mb-12">
+            <h1 class="text-4xl font-bold mb-4">Welcome to the <span style="color: var(--gold)">Sovereign</span> Circle</h1>
+            <p class="text-dim">Your institutional deployment is ready. Download your software and activate your identity.</p>
+        </div>
+
+        <div class="glass-card">
+            <h2 class="text-xl font-bold mb-6">Step 1: Download the OS</h2>
+            <p class="text-dim mb-6">Download the GiveMe2 Desktop Application for Windows. This is the local-first environment where your governance engine resides.</p>
+            <a href="https://storage.giveme2.com/downloads/SovereignHub_Setup.exe" class="btn-gold">Download .exe Installer</a>
+
+            <div class="mt-12 pt-12 border-t border-white/10">
+                <h2 class="text-xl font-bold mb-6">Step 2: Your Activation Key</h2>
+                <p class="text-dim mb-4">Enter this key upon first launch to bind the software to your institutional identity.</p>
+                <div class="key-box">
+                    <span id="api-key">LOADING...</span>
+                    <button onclick="copyKey()" class="text-xs text-white uppercase opacity-50 hover:opacity-100">Copy</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function loadPortal() {
+            try {
+                const res = await fetch('/api/session/me');
+                const data = await res.json();
+                if(res.ok) {
+                    // Prioritize the API key from the session data
+                    document.getElementById('api-key').innerText = data.api_key || data.sov_id || "SOV-PENDING-INIT";
+                }
+            } catch (e) { console.error("Portal error", e); }
+        }
+        function copyKey() {
+            const key = document.getElementById('api-key').innerText;
+            navigator.clipboard.writeText(key);
+            alert("Key copied to clipboard.");
+        }
+        loadPortal();
+    </script>
+</body>
+</html>

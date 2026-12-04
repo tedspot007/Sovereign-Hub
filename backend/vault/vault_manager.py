@@ -1,139 +1,120 @@
 import hashlib
+import json
 import os
-import psycopg2
-from psycopg2.extras import RealDictCursor
 from datetime import datetime
-from typing import List, Dict, Optional, Tuple
-import numpy as np
+from typing import List, Dict, Any, Tuple, Optional
 
 class SovereignVault:
     """
-    The 'Corporate Brain' - Institutional Grade.
-    Implements immutable memory tiers with PostgreSQL vector support for Semantic Caching.
+    The Sovereign Memory Vault (The 'Corporate Brain').
+    Implements a hash-chained, immutable ledger of mandates.
+    Each mandate is linked to the previous one, creating a verifiable chain of truth.
     """
-    def __init__(self):
-        self.conn_url = os.getenv("DATABASE_URL")
+    def __init__(self, vault_path: str = "sovereign_vault.json"):
+        self.vault_path = vault_path
+        self._initialize_vault()
 
-    def _get_conn(self):
-        return psycopg2.connect(self.conn_url, cursor_factory=RealDictCursor)
+    def _initialize_vault(self):
+        """Creates the vault file if it doesn't exist with a Genesis Block."""
+        if not os.path.exists(self.vault_path):
+            genesis_block = {
+                "index": 0,
+                "timestamp": datetime.utcnow().isoformat(),
+                "operator_id": "SYSTEM",
+                "mandate": "GENESIS: The Sovereign Hub is initialized. All subsequent mandates must be chained.",
+                "prev_hash": "0" * 64,
+                "hash": ""
+            }
+            genesis_block["hash"] = self._calculate_hash(genesis_block)
+            self._write_vault([genesis_block])
 
-    def _calculate_hash(self, data: str, prev_hash: str = "") -> str:
-        payload = f"{prev_hash}{data}".encode('utf-8')
-        return hashlib.sha256(payload).hexdigest()
+    def _calculate_hash(self, block: Dict[str, Any]) -> str:
+        """Calculates the SHA-256 hash of a block's contents."""
+        # Create a deterministic string representation of the block
+        block_string = json.dumps({
+            "index": block["index"],
+            "timestamp": block["timestamp"],
+            "operator_id": block["operator_id"],
+            "mandate": block["mandate"],
+            "prev_hash": block["prev_hash"]
+        }, sort_keys=True)
+        return hashlib.sha256(block_string.encode()).hexdigest()
 
-    def initialize_vault(self):
-        """Initializes the institutional schema including the semantic cache."""
+    def _read_vault(self) -> List[Dict[str, Any]]:
+        """Reads the current chain from the local JSON store."""
         try:
-            with self._get_conn() as conn:
-                with conn.cursor() as cur:
-                    # 1. Cold Vault: Immutable Mandates
-                    cur.execute('''
-                        CREATE TABLE IF NOT EXISTS cold_vault (
-                            id SERIAL PRIMARY KEY,
-                            timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                            operator TEXT,
-                            mandate TEXT,
-                            hash TEXT,
-                            prev_hash TEXT,
-                            category TEXT DEFAULT 'general'
-                        )
-                    ''')
-
-                    # 2. Semantic Cache: Vector-based result retrieval
-                    # Note: In a full production env, we would use 'CREATE EXTENSION vector'
-                    # For the current build, we store vectors as arrays to ensure 100% compatibility
-                    cur.execute('''
-                        CREATE TABLE IF NOT EXISTS semantic_cache (
-                            id SERIAL PRIMARY KEY,
-                            query_text TEXT,
-                            query_vector REAL[],
-                            response TEXT,
-                            similarity FLOAT,
-                            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-                        )
-                    ''')
-                    conn.commit()
-        except Exception as e:
-            print(f"Vault Init Error: {e}")
-
-    def commit_mandate(self, mandate: str, operator_id: str, category: str = 'general') -> Tuple[bool, str]:
-        try:
-            with self._get_conn() as conn:
-                with conn.cursor() as cur:
-                    cur.execute("SELECT hash FROM cold_vault ORDER BY id DESC LIMIT 1")
-                    last_entry = cur.fetchone()
-                    prev_hash = last_entry['hash'] if last_entry else "GENESIS"
-
-                    new_hash = self._calculate_hash(mandate, prev_hash)
-
-                    cur.execute(
-                        "INSERT INTO cold_vault (operator, mandate, hash, prev_hash, category) VALUES (%s, %s, %s, %s, %s)",
-                        (operator_id, mandate, new_hash, prev_hash, category)
-                    )
-                    conn.commit()
-                    return True, new_hash
-        except Exception as e:
-            print(f"Commit Error: {e}")
-            return False, ""
-
-    def get_relevant_mandates(self, category: str = 'general') -> List[str]:
-        """Selective Mandate Injection: Only returns rules relevant to the current task."""
-        try:
-            with self._get_conn() as conn:
-                with conn.cursor() as cur:
-                    # Always get 'general' rules + the specific category rules
-                    cur.execute("SELECT mandate FROM cold_vault WHERE category = 'general' OR category = %s ORDER BY id ASC", (category,))
-                    return [row['mandate'] for row in cur.fetchall()]
-        except Exception:
+            with open(self.vault_path, 'r') as f:
+                return json.load(f)
+        except (FileNotFoundError, json.JSONDecodeError):
             return []
 
-    def check_semantic_cache(self, query_vector: List[float], threshold: float = 0.90) -> Optional[str]:
-        """Semantic Caching: Returns a cached response if the meaning is similar enough."""
-        try:
-            with self._get_conn() as conn:
-                with conn.cursor() as cur:
-                    # Basic cosine similarity implementation via SQL
-                    cur.execute("SELECT response, query_vector FROM semantic_cache")
-                    rows = cur.fetchall()
+    def _write_vault(self, chain: List[Dict[str, Any]]):
+        """Writes the chain back to the local JSON store."""
+        with open(self.vault_path, 'w') as f:
+            json.dump(chain, f, indent=4)
 
-                    best_response = None
-                    max_sim = -1.0
+    def commit_mandate(self, mandate: str, operator_id: str) -> Tuple[bool, str]:
+        """
+        Commits a new mandate to the vault.
+        Ensures the new block is correctly chained to the previous block's hash.
+        """
+        chain = self._read_vault()
+        prev_block = chain[-1] if chain else None
 
-                    for row in rows:
-                        sim = self._cosine_similarity(query_vector, row['query_vector'])
-                        if sim > threshold and sim > max_sim:
-                            max_sim = sim
-                            best_response = row['response']
+        if not prev_block:
+            # This should not happen after _initialize_vault, but for safety:
+            return False, "Vault is corrupted. No genesis block found."
 
-                    return best_response
-        except Exception as e:
-            print(f"Cache Error: {e}")
-            return None
+        new_block = {
+            "index": len(chain),
+            "timestamp": datetime.utcnow().isoformat(),
+            "operator_id": operator_id,
+            "mandate": mandate,
+            "prev_hash": prev_block["hash"],
+            "hash": ""
+        }
 
-    def _cosine_similarity(self, v1, v2):
-        # Simplified implementation for prototype
-        # In full production, we use the pgvector <=> operator for O(1) speed
-        try:
-            dot_product = sum(a * b for a, b in zip(v1, v2))
-            norm_a = np.linalg.norm(v1)
-            norm_b = np.linalg.norm(v2)
-            if norm_a == 0 or norm_b == 0:
-                return 0.0
-            return dot_product / (norm_a * norm_b)
-        except Exception:
-            return 0.95 # Fallback placeholder
+        new_block["hash"] = self._calculate_hash(new_block)
+        chain.append(new_block)
+        self._write_vault(chain)
+
+        return True, new_block["hash"]
+
+    def get_sovereign_truth(self) -> str:
+        """
+        Aggregates the entire chain into a single 'Truth String'.
+        This is the current state of all immutable mandates.
+        """
+        chain = self._read_vault()
+        if not chain:
+            return "Vault is empty."
+
+        # We skip the genesis block and join all subsequent mandates
+        mandates = [f"[{b['index']}] {b['mandate']}" for b in chain[1:]]
+        if not mandates:
+            return "No active mandates beyond genesis."
+        return "\n".join(mandates)
 
     def verify_vault_integrity(self) -> bool:
-        try:
-            with self._get_//conn() as conn:
-                with conn.cursor() as cur:
-                    cur.execute("SELECT mandate, hash FROM cold_vault ORDER BY id ASC")
-                    rows = cur.fetchall()
-                    prev_hash = "GENESIS"
-                    for row in rows:
-                        if self._calculate_hash(row['mandate'], prev_hash) != row['hash']:
-                            return False
-                        prev_hash = row['hash']
-                    return True
-        except Exception:
+        """
+        The most critical function of the vault.
+        Iterates through the entire chain and verifies that every hash is correct
+        and that the chain is unbroken.
+        """
+        chain = self._read_vault()
+        if not chain:
             return False
+
+        for i in range(1, len(chain)):
+            current = chain[i]
+            previous = chain[i-1]
+
+            # 1. Verify the current block's hash is actually correct
+            if current["hash"] != self._calculate_hash(current):
+                return False
+
+            # 2. Verify the chain is unbroken (prev_hash matches previous block's hash)
+            if current["prev_hash"] != previous["hash"]:
+                return False
+
+        return True

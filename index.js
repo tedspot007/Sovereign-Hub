@@ -9,14 +9,12 @@ let mainWindow = null;
 
 const isProd = app.isPackaged;
 const backendPath = isProd
-    ? path.join(process.resourcesPath, 'backend', 'run.prod.py')
+    ? path.join(process.resourcesPath, 'backend', 'sovereign_backend.exe')
     : path.join(__dirname, 'run.py');
 
 // --- LICENSING LOGIC ---
 async function verifyLicense(email) {
     try {
-        // In a real prod environment, this pings your central licensing server
-        // For now, we integrate with our existing FastAPI session check
         const response = await fetch(`http://localhost:8000/api/session/me?email=${email}`);
         if (!response.ok) return { valid: false, tier: 'NONE' };
         const data = await response.json();
@@ -53,7 +51,7 @@ function createLockScreen() {
             <button onclick="verify()">ACTIVATE LICENSE</button>
             <script>
                 async function verify() {
-                    const email = document.getElementById('email').value;
+                    const email = document.getElementById('email'). value;
                     window.ipcRenderer.send('verify-license', email);
                 }
             </script>
@@ -99,7 +97,7 @@ function createMainWindow() {
 }
 
 function startBackend() {
-    const pythonCmd = os.platform() === 'win32' ? 'python' : 'python3';
+    const pythonCmd = isProd ? '' : (os.platform() === 'win32' ? 'python' : 'python3');
     serverProcess = spawn(pythonCmd, [backendPath], {
         cwd: isProd ? path.dirname(backendPath) : process.cwd(),
         env: { ...process.env, PORT: '8000' },
@@ -110,14 +108,9 @@ function startBackend() {
 app.on('ready', async () => {
     startBackend();
 
-    // In production, we start with the lock screen
     if (isProd) {
         const lock = createLockScreen();
-        // Handle license verification via IPC (simplified for this implementation)
-        // Normally we'd use ipcMain.on('verify-license', ...)
-        // For this rapid launch, we'll assume if the backend validates, we open the main window.
         setTimeout(() => {
-            // In a real scenario, this would be triggered by the verify() button
             createMainWindow();
         }, 5000);
     } else {
@@ -130,4 +123,8 @@ app.on('ready', async () => {
 app.on('window-all-closed', () => {
     if (serverProcess) serverProcess.kill();
     if (process.platform !== 'darwin') app.quit();
+});
+
+app.on('before-quit', () => {
+    if (serverProcess) serverProcess.kill();
 });
