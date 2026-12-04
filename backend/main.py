@@ -88,13 +88,43 @@ vault = SovereignVault()
 id_manager = IdentityManager()
 license_mgr = LicenseManager()
 
+import sqlite3
+import os
+import logging
+
+# Try to import psycopg2 for PostgreSQL support
+try:
+    import psycopg2
+    from psycopg2.extras import RealDictCursor
+    HAS_POSTGRES = True
+except ImportError:
+    HAS_POSTGRES = False
+
+# --- DATABASE LAYER ---
 def get_db():
-    conn = sqlite3.connect(DB_PATH, check_same_thread=False)
-    conn.row_factory = sqlite3.Row
-    try:
-        yield conn
-    finally:
-        conn.close()
+    db_url = os.getenv("DATABASE_URL", "sqlite:///./sovereign_hub.db")
+
+    if db_url.startswith("postgresql://"):
+        if not HAS_POSTGRES:
+            logger.error("PostgreSQL URL provided but psycopg2 not installed.")
+            raise HTTPException(status_code=500, detail="Database Driver Missing")
+
+        # In a production environment, we would use a connection pool (like SQLAlchemy or psycopg2.pool)
+        # For this transition, we'll establish a direct connection
+        conn = psycopg2.connect(db_url, cursor_factory=RealDictCursor)
+        try:
+            yield conn
+        finally:
+            conn.close()
+    else:
+        # Fallback to SQLite for local development
+        path = db_url.replace("sqlite:///", "")
+        conn = sqlite3.connect(path, check_same_thread=False)
+        conn.row_factory = sqlite3.Row
+        try:
+            yield conn
+        finally:
+            conn.close()
 
 # --- MODELS ---
 class TrialActivation(BaseModel):
