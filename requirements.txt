@@ -6,3 +6,5 @@ python-dotenv
 psycopg2-binary
 pydantic
 email-validator
+PyJWT
+python-multipart
