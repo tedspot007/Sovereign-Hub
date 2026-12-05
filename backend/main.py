@@ -36,10 +36,10 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, EmailStr
 from datetime import datetime, timedelta
-import sqlite3
 import stripe
 import os
 import logging
+import anthropic
 
 # Configure logging for the Sovereign Hub
 logging.basicConfig(level=logging.INFO)
