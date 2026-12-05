@@ -1,30 +1,27 @@
-# Use an official lightweight Python image
-FROM python:3.11-slim
+# Use a slim Python image for a small, secure footprint
+FROM python:3.12-slim
 
-# Set the working directory in the container
+# Set the working directory
 WORKDIR /app
 
-# Install system dependencies needed for psycopg2 and other libraries
-RUN apt-get update && apt-get install -y \
+# Install system dependencies for potential extensions
+RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
-    libpq-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy requirements first to leverage Docker cache
+# Copy requirements and install
+# (We will generate requirements.txt in the next step)
 COPY requirements.txt .
-
-# Install Python dependencies
 RUN pip install --no-cache-dir -r requirements.txt
 
-# EXPLICITLY copy the UI assets to the root /app/ui directory
-# This ensures the server finds them at /app/ui regardless of internal paths
-COPY ui/ /app/ui/
-
-# Copy the rest of the application code
+# Copy the rest of the application
 COPY . .
 
-# Expose the port FastAPI will run on
-EXPOSE 8000
+# Create the data directory
+RUN mkdir -p /app/var/sovereign
+
+# Expose the API port
+EXPOSE 8700
 
 # Start the application
-CMD ["python", "run.py"]
+CMD ["uvicorn", "backend.api.app:app", "--host", "0.0.0.0", "--port", "8700"]

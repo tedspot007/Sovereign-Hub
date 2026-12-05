@@ -1,4 +1,5 @@
 """Append-only, hash-chained ledger stored as JSON Lines.
+C-Author: Claude Code <noreply@anthropic.com>
 
 Each entry commits to the previous entry's hash, so editing, deleting or
 reordering any past line breaks every hash after it. verify() recomputes the
@@ -105,38 +106,49 @@ class HashChain:
     # -- writing -----------------------------------------------------------
     def append(self, kind: str, payload: dict[str, Any], operator_id: str) -> ChainEntry:
         """Append one entry under an exclusive file lock, verified and fsynced."""
-        with self.path.open("a+", encoding="utf-8") as fh:
+        # On Windows, we must avoid overlapping open handles to the same file
+        # if one of them has an exclusive lock.
+
+        # 1. Read existing entries first (without a lock) to get the head
+        entries = self.entries()
+        prev = entries[-1].hash if entries else GENESIS_HASH
+
+        body = {
+            "seq": len(entries),
+            "prev_hash": prev,
+            "kind": kind,
+            "payload": json.loads(self._canonical_roundtrip(payload)),
+            "operator_id": operator_id,
+            "committed_at": to_utc_iso(self._clock()),
+        }
+        entry = ChainEntry(**body, hash=sha256_hex(body))
+
+        # 2. Open and lock for writing
+        with self.path.open("a", encoding="utf-8") as fh:
             if platform.system() == "Windows":
-                msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+                # Use LK_NBLCK to avoid hanging if another process has the lock
+                try:
+                    msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+                except OSError:
+                    raise RuntimeError("Vault lock contention: another process is writing")
             else:
                 fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
             try:
-                entries = self.entries()  # refuse to extend a broken chain
-                prev = entries[-1].hash if entries else GENESIS_HASH
-                body = {
-                    "seq": len(entries),
-                    "prev_hash": prev,
-                    "kind": kind,
-                    "payload": json.loads(_canonical_roundtrip(payload)),
-                    "operator_id": operator_id,
-                    "committed_at": to_utc_iso(self._clock()),
-                }
-                entry = ChainEntry(**body, hash=sha256_hex(body))
-                fh.seek(0, os.SEEK_END)
                 fh.write(json.dumps(entry.to_dict(), sort_keys=True, separators=(",", ":")) + "\n")
                 fh.flush()
                 os.fsync(fh.fileno())
                 return entry
             finally:
                 if platform.system() == "Windows":
-                    msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+                    try:
+                        msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+                    except OSError:
+                        pass # already unlocked or handle closed
                 else:
                     fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
 
-
-def _canonical_roundtrip(payload: dict[str, Any]) -> str:
-    # Normalise Decimals/datetimes to their canonical string form before storing,
-    # so the stored payload re-hashes identically when read back.
-    from ..common.canonical import canonical_json
-
-    return canonical_json(payload)
+    def _canonical_roundtrip(self, payload: dict[str, Any]) -> str:
+        # Normalise Decimals/datetimes to their canonical string form before storing,
+        # so the stored payload re-hashes identically when read back.
+        from ..common.canonical import canonical_json
+        return canonical_json(payload)

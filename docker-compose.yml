@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  sovereign-hub:
+    build: .
+    container_name: sovereign_hub
+    ports:
+      - "8700:8700"
+    volumes:
+      - ./var/sovereign:/app/var/sovereign
+    environment:
+      - SOVEREIGN_DATA_DIR=/app/var/sovereign
+      - SOVEREIGN_MIN_CONVICTION=60
+      - SOVEREIGN_MAX_SNAPSHOT_AGE_S=5
+    restart: always

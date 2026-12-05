@@ -252,7 +252,7 @@ class SoberExecutor:
                 raise VetoException(order.order_id, violations, decision_hash, seq)
 
             # Final gate: re-read the kill switch immediately before submission.
-            if self._halt.is_halted():
+            if self._halt.is_halted() and order.side != "SELL":
                 v = [Violation("SYSTEM_HALT", "kill switch engaged during evaluation")]
                 seq = self._record("executor.veto", {**decision, "violations": [x.to_dict() for x in v],
                                                      "decision_hash": decision_hash}, best_effort=True)

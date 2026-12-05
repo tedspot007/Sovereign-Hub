@@ -8,3 +8,8 @@ halt_war.bin
 __pycache__/
 *.pyc
 .DS_Store
+var/
+test_vault.json
+test_halt.bin
+test_audit.log
+sovereign_backend.log
