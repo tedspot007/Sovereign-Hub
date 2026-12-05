@@ -459,6 +459,26 @@ async def debug_vars():
         "RAILWAY_ENVIRONMENT": os.getenv("RAILWAY_ENVIRONMENT", "NOT SET")
     }
 
+@app.get("/api/intelligence/test")
+async def test_intelligence():
+    api_key = os.getenv("CLAUDE_API_KEY")
+    if not api_key:
+        raise HTTPException(status_code=500, detail="CLAUDE_API_KEY not found in environment variables.")
+
+    try:
+        client = anthropic.Anthropic(api_key=api_key)
+        message = client.messages.create(
+            model="claude-3-5-sonnet-20240620",
+            max_tokens=100,
+            messages=[
+                {"role": "user", "content": "System Check: Are you connected to the Sovereign Hub? Respond with one word: OPERATIONAL"}
+            ]
+        )
+        return {"status": "connected", "response": message.content[0].text}
+    except Exception as e:
+        logger.error(f"Intelligence Connection Error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Intelligence Bridge Failure: {str(e)}")
+
 @app.get("/api/system-status")
 async def get_system_status(request: Request):
     email = request.query_params.get("email", "operator@sovereign.hub")
