@@ -1,0 +1,10 @@
+[
+    {
+        "index": 0,
+        "timestamp": "2026-12-04T17:42:18.299537",
+        "operator_id": "SYSTEM",
+        "mandate": "GENESIS: The Sovereign Hub is initialized. All subsequent mandates must be chained.",
+        "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "hash": "bc75731f27be34c7d8f2ed0ddf0b7828e39842c2b4b725c08c27ee9a5a6a8448"
+    }
+]

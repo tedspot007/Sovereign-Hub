@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sovereign Hub | Command Center</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@300;500;700&family=Cormorant+SC:wght@500&family=JetBrains+Mono:wght@400;500&display=swap">
+    <style>
+        :root {
+            --void: #07080A;
+            --surface-1: #0D0F12;
+            --surface-2: #101317;
+            --surface-3: #13161B;
+            --hairline: #232830;
+            --hairline-strong: #2E343E;
+            --text-1: #E6E8EB;
+            --text-2: #9AA3AE;
+            --text-3: #7A848F;
+            --gold: #C9A85C;
+            --gold-dim: #8A7340;
+            --veto: #E5584D;
+            --veto-deep: #D2463C;
+            --caution: #E08A2E;
+            --verified: #5FB38A;
+            --ease: cubic-bezier(0.2, 0, 0, 1);
+        }
+
+        body {
+            background-color: var(--void);
+            color: var(--text-1);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background-image:
+                linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px),
+                linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+            background-size: 8px 8px, 8px 8px, 64px 64px, 64px 64px;
+            -webkit-mask-image: radial-gradient(ellipse at 50% 40%, #000 55%, transparent 100%);
+        }
+
+        .top-bar {
+            height: 48px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 24px;
+            background: var(--void);
+            border-bottom: 1px solid var(--hairline);
+            position: relative;
+            z-index: 100;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--text-2);
+        }
+
+        .top-bar .wordmark {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: #fff;
+        }
+
+        .top-bar .wordmark span { color: var(--gold); }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 280px 1fr 320px;
+            gap: 16px;
+            padding: 24px;
+            height: calc(100vh - 48px);
+            box-sizing: border-box;
+        }
+
+        .panel {
+            background: var(--surface-1);
+            border: 1px solid var(--hairline-strong);
+            border-radius: 2px;
+            position: relative;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel::before, .panel::after {
+            content: ""; position: absolute; width: 8px; height: 8px; pointer-events: none;
+            border-color: var(--gold-dim); border-style: solid;
+        }
+        .panel::before { top: -1px; left: -1px; border-width: 1px 0 0 1px; }
+        .panel::after { bottom: -1px; right: -1px; border-width: 0 1px 1px 0; }
+
+        .label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            text-transform: uppercase;
+            color: var(--text-2);
+            letter-spacing: 0.14em;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 40px;
+            border-bottom: 1px solid var(--hairline);
+            font-size: 13px;
+        }
+        .status-val {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-1);
+        }
+        .status-marker {
+            width: 6px;
+            height: 6px;
+            background: var(--hairline);
+            margin-right: 8px;
+            display: inline-block;
+        }
+        .marker-active { background: var(--gold); box-shadow: 0 0 5px var(--gold); }
+
+        .feed-header {
+            display: grid;
+            grid-template-columns: 80px 120px 1fr 100px 100px;
+            padding: 8px 12px;
+            background: var(--surface-2);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--text-2);
+            border-bottom: 1px solid var(--hairline-strong);
+        }
+        .feed-row {
+            display: grid;
+            grid-template-columns: 80px 120px 1fr 100px 100px;
+            padding: 12px;
+            border-bottom: 1px solid var(--hairline);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            transition: background 120ms var(--ease);
+        }
+        .feed-row:hover { background: var(--surface-3); }
+        .state-armed { color: var(--gold); border-left: 2px solid var(--gold); }
+        .state-fired { background: rgba(201, 168, 92, 0.1); color: var(--gold); font-weight: bold; }
+        .state-veto { color: var(--veto); font-weight: bold; }
+
+        .tier-gauge {
+            position: relative;
+            height: 240px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+        }
+        .tier-segment {
+            width: 180px;
+            height: 40px;
+            border: 1px solid var(--hairline-strong);
+            margin: 4px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Cormorant SC', serif;
+            font-size: 14px;
+            color: var(--gold-dim);
+            transition: all 240ms var(--ease);
+        }
+        .tier-active {
+            background: var(--gold);
+            color: #000;
+            font-weight: bold;
+            box-shadow: 0 0 15px rgba(201, 168, 92, 0.3);
+        }
+
+        .ledger-row {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--hairline);
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-3);
+        }
+        .ledger-hash { color: var(--gold-dim); }
+    </style>
+</head>
+<body>
+    <nav class="top-bar">
+        <div class="wordmark">SOVEREIGN <span>HUB</span></div>
+        <div id="clock" class="mono">--:--:--.--- UTC</div>
+        <div class="mono">
+            <span class="label">Tier:</span> <span id="current-tier" class="gold-text">L1 SENTRY</span>
+            <span class="label" style="margin-left: 20px;">Operator:</span> <span id="operator-id">OPR-0000</span>
+        </div>
+    </nav>
+
+    <div class="main-grid">
+        <div class="panel">
+            <span class="label">Live System Status</span>
+            <div class="status-row">
+                <span><span class="status-marker marker-active"></span> Engine</span>
+                <span class="status-val" id="stat-engine">OPERATIONAL</span>
+            </div>
+            <div class="status-row">
+                <span><span class="status-marker marker-active"></span> Data Feeds</span>
+                <span class="status-val" id="stat-feeds">12/12</span>
+            </div>
+            <div class="status-row">
+                <span><span class="status-marker"></span> Clock Drift</span>
+                <span class="status-val" id="stat-drift">±0ms</span>
+            </div>
+            <div class="status-row">
+                <span><span class="status-marker marker-active"></span> Mandates Armed</span>
+                <span class="status-val" id="stat-mandates">0</span>
+            </div>
+            <div class="status-row">
+                <span><span class="status-marker"></span> Eval Latency</span>
+                <span class="status-val" id="stat-latency">--ms</span>
+            </div>
+            <div class="status-row">
+                <span><span class="status-marker marker-active">C</span> Kill Switch</span>
+                <span class="status-val" id="stat-kill">SAFE</span>
+            </div>
+        </div>
+
+        <div class="panel">
+            <span class="label">Mandate Feed</span>
+            <div class="feed-header">
+                <div>Time</div>
+                <div>ID</div>
+                <div>Rule Expression</div>
+                <div>Value</div>
+                <div>State</div>
+            </div>
+            <div id="mandate-feed" class="mono"></div>
+        </div>
+
+        <div class="panel">
+            <span class="label">Governance Tier</span>
+            <div class="tier-gauge">
+                <div id="tier-4" class="tier-segment">IV AUTONOMOUS</div>
+                <div id="tier-3" class="tier-segment">III EXECUTE</div>
+                <div id="tier-2" class="tier-segment">II ADVISE</div>
+                <div id="tier-1" class="tier-segment tier-active">I OBSERVE</div>
+            </div>
+
+            <span class="label" style="margin-top: 32px;">Audit Ledger</span>
+            <div id="audit-ledger" class="mono"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '';
+
+        setInterval(() => {
+            const now = new Date();
+            document.getElementById('clock').innerText = now.toISOString().replace('T', ' ').split('.')[0] + ' UTC';
+        }, 1000);
+
+        async function fetchSystemStatus() {
+            try {
+                const res = await fetch(`${API_BASE}/api/system-status`);
+                const data = await res.json();
+                document.getElementById('stat-engine').innerText = data.system_state;
+                document.getElementById('stat-feeds').innerText = data.concordance;
+                document.getElementById('operator-id').innerText = data.operator_id;
+            } catch (e) { console.error("Status Error", e); }
+        }
+
+        async function updateMandateFeed() {
+            try {
+                const res = await fetch(`${API_BASE}/api/audit/recent-events`);
+                const data = await res.json();
+                const events = data.events || [];
+                const feed = document.getElementById('mandate-feed');
+                feed.innerHTML = '';
+
+                events.forEach(e => {
+                    const row = document.createElement('div');
+                    let stateClass = 'state-armed';
+                    if (e.result === 'VETOED' || e.event_type === 'VETO_TRIGGER') stateClass = 'state-veto';
+                    if (e.result === 'SUCCESS' || e.event_type === 'EXEC_CONFIRM') stateClass = 'state-fired';
+                    row.className = `feed-row ${stateClass}`;
+                    if (stateClass === 'state-veto') triggerVetoAlert();
+                    row.innerHTML = `
+                        <div>${new Date(e.timestamp || Date.now()).toLocaleTimeString()}</div>
+                        <div>${e.event_type.substring(0,8)}</div>
+                        <div>${e.details}</div>
+                        <div>${e.result}</div>
+                        <div>${stateClass.replace('state-', '').toUpperCase()}</div>
+                    `;
+                    feed.appendChild(row);
+                });
+            } catch (e) { console.error("Feed Error", e); }
+        }
+
+        async function updateVaultTruth() {
+            try {
+                const res = await fetch(`${API_BASE}/api/vault/truth`);
+                const data = await res.json();
+                const statusVal = document.getElementById('stat-mandates');
+                if (statusVal) statusVal.innerText = data.truth.length || 0;
+            } catch (e) { console.error("Vault Error", e); }
+        }
+
+        function triggerVetoAlert() {
+            const body = document.body;
+            body.style.transition = 'background-color 0.1s ease';
+            body.style.backgroundColor = 'rgba(229, 88, 77, 0.1)';
+            setTimeout(() => { body.style.backgroundColor = 'var(--void)'; }, 200);
+        }
+
+        async function init() {
+            await fetchSystemStatus();
+            await updateMandateFeed();
+            await updateVaultTruth();
+            setInterval(async () => {
+                await fetchSystemStatus();
+                await updateMandateFeed();
+                await updateVaultTruth();
+            }, 3000);
+        }
+        init();
+    </script>
+</body>
+</html>

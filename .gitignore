@@ -1,23 +1,10 @@
-# Git Ignore for Sovereign Hub
-# Secrets and Environment
+vault.json
+vault_war.json
+audit.log
+audit_war.log
+halt.bin
+halt_war.bin
 .env
-*.env
-.secrets
-
-# Build and Distribution
-dist/
-build/
-*.exe
-*.spec
-
-# Python
 __pycache__/
-*.py[cod]
-*$py.class
-.venv/
-venv/
-env/
-
-# System
+*.pyc
 .DS_Store
-Thumbs.db

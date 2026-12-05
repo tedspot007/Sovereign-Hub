@@ -637,7 +637,7 @@ try:
         return FileResponse(os.path.join(ui_dir, "index.html"))
     @app.get("/dashboard")
     async def read_dashboard():
-        return FileResponse(os.path.join(ui_dir, "dashboard.html"))
+        return FileResponse(os.path.join(ui_dir, "command-center.html"))
     @app.get("/profile")
     async def read_profile():
         return FileResponse(os.path.join(ui_dir, "profile.html"))

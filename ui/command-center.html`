@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sovereign Hub | Tactical HUD</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@300;500;700&family=Cormorant+SC:wght@500&family=JetBrains+Mono:wght@400;500&display=swap">
+    <style>
+        :root {
+            --void: #07080A;
+            --surface-1: rgba(13, 15, 18, 0.7);
+            --surface-2: rgba(16, 19, 23, 0.5);
+            --hairline: rgba(35, 40, 48, 0.5);
+            --hairline-strong: rgba(46, 52, 62, 0.8);
+            --text-1: #E6E8EB;
+            --text-2: #9AA3AE;
+            --text-3: #7A848F;
+            --gold: #C9A85C;
+            --gold-dim: #8A7340;
+            --veto: #E5584D;
+            --veto-deep: #D2463C;
+            --ease: cubic-bezier(0.2, 0, 0, 1);
+        }
+
+        body {
+            background-color: var(--void);
+            color: var(--text-1);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            transition: filter 0.5s var(--ease), background-color 0.5s var(--ease);
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background-image:
+                radial-gradient(circle at 50% 50%, rgba(201, 168, 92, 0.05) 0%, transparent 70%),
+                linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
+            background-size: 100% 100%, 8px 8px, 8px 8px;
+        }
+
+        .panel {
+            background: var(--surface-1);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--hairline-strong);
+            border-radius: 2px;
+            position: relative;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.8);
+        }
+
+        .panel::before, .panel::after {
+            content: ""; position: absolute; width: 8px; height: 8px; pointer-events: none;
+            border-color: var(--gold-dim); border-style: solid;
+        }
+        .panel::before { top: -1px; left: -1px; border-width: 1px 0 0 1px; }
+        .panel::after { bottom: -1px; right: -1px; border-width: 0 1px 1px 0; }
+
+        .scan-line {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            opacity: 0.3;
+            z-index: 10;
+            pointer-events: none;
+            animation: scan 5s linear infinite;
+        }
+        @keyframes scan {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+
+        .top-bar {
+            height: 48px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 24px;
+            background: var(--void);
+            border-bottom: 1px solid var(--hairline);
+            position: relative;
+            z-index: 100;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--text-2);
+        }
+        .top-bar .wordmark {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: #fff;
+        }
+        .top-bar .wordmark span { color: var(--gold); }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 280px 1fr 320px;
+            gap: 16px;
+            padding: 24px;
+            height: calc(100vh - 48px);
+            box-sizing: border-box;
+        }
+
+        .label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            text-transform: uppercase;
+            color: var(--text-2);
+            letter-spacing: 0.14em;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 40px;
+            border-bottom: 1px solid var(--hairline);
+            font-size: 13px;
+        }
+        .status-val { font-family: 'JetBrains Mono', monospace; color: var(--text-1); }
+        .status-marker { width: 6px; height: 6px; background: var(--hairline); margin-right: 8px; display: inline-block; }
+        .marker-active { background: var(--gold); box-shadow: 0 0 5px var(--gold); }
+
+        .feed-header {
+            display: grid;
+            grid-template-columns: 80px 120px 1fr 100px 100px;
+            padding: 8px 12px;
+            background: var(--surface-2);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--text-2);
+            border-bottom: 1px solid var(--hairline-strong);
+        }
+        .feed-row {
+            display: grid;
+            grid-template-columns: 80px 120px 1fr 100px 100px;
+            padding: 12px;
+            border-bottom: 1px solid var(--hairline);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            transition: background 120ms var(--ease);
+        }
+        .feed-row:hover { background: var(--surface-3); }
+        .state-armed { color: var(--gold); border-left: 2px solid var(--gold); }
+        .state-fired { background: rgba(201, 168, 92, 0.1); color: var(--gold); font-weight: bold; }
+        .state-veto { color: var(--veto); font-weight: bold; }
+
+        .tier-gauge {
+            position: relative;
+            height: 240px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+        }
+        .tier-segment {
+            width: 180px;
+            height: 40px;
+            border: 1px solid var(--hairline-strong);
+            margin: 4px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Cormorant SC', serif;
+            font-size: 14px;
+            color: var(--gold-dim);
+            transition: all 240ms var(--ease);
+        }
+        .tier-active { background: var(--gold); color: #000; font-weight: bold; box-shadow: 0 0 15px rgba(201, 168, 92, 0.3); }
+
+        /* Veto Sequence Elements */
+        #veto-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            pointer-events: none;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle, transparent 20%, rgba(229, 88, 77, 0.2) 100%);
+        }
+        .veto-stamp {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 120px;
+            font-weight: 900;
+            color: var(--veto);
+            border: 12px double var(--veto);
+            padding: 20px 60px;
+            transform: rotate(-10deg) scale(5);
+            opacity: 0;
+            transition: all 0.1s var(--ease);
+            text-transform: uppercase;
+            letter-spacing: 10px;
+            text-shadow: 0 0 20px var(--veto);
+        }
+        .veto-stamp.slam {
+            transform: rotate(-10deg) scale(1);
+            opacity: 1;
+        }
+        .veto-subtext {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--veto);
+            font-size: 18px;
+            margin-top: 20px;
+            text-transform: uppercase;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .veto-subtext.show { opacity: 1; }
+
+        #audit-drawer {
+            position: fixed;
+            right: -400px;
+            top: 48px;
+            bottom: 0;
+            width: 400px;
+            background: var(--surface-1);
+            backdrop-filter: blur(20px);
+            border-left: 1px solid var(--gold);
+            z-index: 1500;
+            transition: right 0.4s var(--ease);
+            padding: 32px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        #audit-drawer.open { right: 0; }
+
+        .grayscale { filter: grayscale(1); }
+    </style>
+</head>
+<body id="main-body">
+    <div id="veto-overlay">
+        <div class="veto-stamp" id="veto-stamp">VETOED</div>
+        <div class="veto-subtext" id="veto-subtext">Guardrail breach · Execution sealed</div>
+    </div>
+
+    <div id="audit-drawer">
+        <span class="label" style="color: var(--veto)">Sober Audit Trace</span>
+        <div id="drawer-content" class="mt-4 text-sm text-text-2"></div>
+        <button onclick="closeDrawer()" class="mt-8 text-xs text-gold border border-gold px-4 py-2 hover:bg-gold hover:text-black transition-all">ACKNOWLEDGE</button>
+    </div>
+
+    <nav class="top-bar">
+        <div class="wordmark">SOVEREIGN <span>HUB</span></div>
+        <div id="clock" class="mono">--:--:--.--- UTC</div>
+        <div class="mono">
+            <span class="label">Tier:</span> <span id="current-tier" class="gold-text">L1 SENTRY</span>
+            <span class="label" style="margin-left: 20px;">Operator:</span> <span id="operator-id">OPR-0000</span>
+        </div>
+    </nav>
+
+    <div class="main-grid">
+        <div class="panel">
+            <span class="label">Live System Status</span>
+            <div class="status-row">
+                <span><span class="status-marker marker-active"></span> Engine</span>
+                <span class="status-val" id="stat-engine">OPERATIONAL</span>
+            </div>
+            <div class="status-row">
+                <span><span class="status-marker marker-active"></span> Data Feeds</span>
+                <span class="status-val" id="stat-feeds">12/12</span>
+            </div>
+            <div class="status-row">
+                <span><span class="status-marker"></span> Clock Drift</span>
+                <span class="status-val" id="stat-drift">±0ms</span>
+            </div>
+            <div class="status-row">
+                <span><span class="status-marker marker-active"></span> Mandates Armed</span>
+                <span class="status-val" id="stat-mandates">0</span>
+            </div>
+            <div class="status-row">
+                <span><span class="status-marker"></span> Eval Latency</span>
+                <span class="status-val" id="stat-latency">--ms</span>
+            </div>
+            <div class="status-row">
+                <span><span class="status-marker marker-active">C</span> Kill Switch</span>
+                <span class="status-val" id="stat-kill">SAFE</span>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="scan-line"></div>
+            <span class="label">Mandate Feed</span>
+            <div class="feed-header">
+                <div>Time</div>
+                <div>ID</div>
+                <div>Rule Expression</div>
+                <div>Value</div>
+                <div>State</div>
+            </div>
+            <div id="mandate-feed" class="mono"></div>
+        </div>
+
+        <div class="panel">
+            <span class="label">Governance Tier</span>
+            <div class="tier-gauge">
+                <div id="tier-4" class="tier-segment">IV AUTONOMOUS</div>
+                <div id="tier-3" class="tier-segment">III EXECUTE</div>
+                <div id="tier-2" class="tier-segment">II ADVISE</div>
+                <div id="tier-1" class="tier-segment tier-active">I OBSERVE</div>
+            </div>
+
+            <span class="label" style="margin-top: 32px;">Audit Ledger</span>
+            <div id="audit-ledger" class="mono"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '';
+
+        setInterval(() => {
+            const now = new Date();
+            document.getElementById('clock').innerText = now.toISOString().replace('T', ' ').split('.')[0] + ' UTC';
+        }, 1000);
+
+        async function fetchSystemStatus() {
+            try {
+                const res = await fetch(`${API_BASE}/api/system-status`);
+                const data = await res.json();
+                document.getElementById('stat-engine').innerText = data.system_state;
+                document.getElementById('stat-feeds').innerText = data.concordance;
+                document.getElementById('operator-id').innerText = data.operator_id;
+            } catch (e) { console.error("Status Error", e); }
+        }
+
+        async function updateMandateFeed() {
+            try {
+                const res = await fetch(`${API_BASE}/api/audit/recent-events`);
+                const data = await res.json();
+                const events = data.events || [];
+                const feed = document.getElementById('mandate-feed');
+
+                let newContent = '';
+                events.forEach((e, index) => {
+                    let stateClass = 'state-armed';
+                    if (e.result === 'VETOED' || e.event_type === 'VETO_TRIGGER') stateClass = 'state-veto';
+                    if (e.result === 'SUCCESS' || e.event_type === 'EXEC_CONFIRM') stateClass = 'state-fired';
+
+                    if (index === 0 && stateClass === 'state-veto') {
+                        triggerVetoSequence(e);
+                    }
+
+                    newContent += `
+                        <div class="feed-row ${stateClass}">
+                            <div>${new Date(e.timestamp || Date.now()).toLocaleTimeString()}</div>
+                            <div>${e.event_type.substring(0,8)}</div>
+                            <div>${e.details}</div>
+                            <div>${e.result}</div>
+                            <div>${stateClass.replace('state-', '').toUpperCase()}</div>
+                        </div>
+                    `;
+                });
+                feed.innerHTML = newContent;
+            } catch (e) { console.error("Feed Error", e); }
+        }
+
+        async function updateVaultTruth() {
+            try {
+                const res = await fetch(`${API_BASE}/api/vault/truth`);
+                const data = await res.json();
+                const statusVal = document.getElementById('stat-mandates');
+                if (statusVal) statusVal.innerText = data.truth.length || 0;
+            } catch (e) { console.error("Vault Error", e); }
+        }
+
+        function triggerVetoSequence(event) {
+            const body = document.getElementById('main-body');
+            const overlay = document.getElementById('veto-overlay');
+            const stamp = document.getElementById('veto-stamp');
+            const subtext = document.getElementById('veto-subtext');
+            const drawer = document.getElementById('audit-drawer');
+            const drawerContent = document.getElementById('drawer-content');
+
+            body.classList.add('grayscale');
+            overlay.style.display = 'flex';
+
+            setTimeout(() => { stamp.classList.add('slam'); }, 100);
+            setTimeout(() => { subtext.classList.add('show'); }, 300);
+
+            drawerContent.innerHTML = `
+                <div class="mb-4 text-veto font-bold">EVENT: ${event.event_type}</div>
+                <div class="mb-2">RULE: ${event.details}</div>
+                <div class="mb-2">RESULT: ${event.result}</div>
+                <div class="mt-4 p-2 bg-black text-xs border border-hairline">
+                    Sober Audit verification complete. <br>
+                    Probabilistic output rejected. <br>
+                    Deterministic state enforced.
+                </div>
+            `;
+            drawer.classList.add('open');
+        }
+
+        function closeDrawer() {
+            const body = document.getElementById('main-body');
+            const overlay = document.getElementById('veto-overlay');
+            const stamp = document.getElementById('veto-stamp');
+            const subtext = document.getElementById('veto-subtext');
+            const drawer = document.getElementById('audit-drawer');
+
+            body.classList.remove('grayscale');
+            overlay.style.display = 'none';
+            stamp.classList.remove('slam');
+            subtext.classList.remove('show');
+            drawer.classList.remove('open');
+        }
+
+        async function init() {
+            await fetchSystemStatus();
+            await updateMandateFeed();
+            await updateVaultTruth();
+            setInterval(async () => {
+                await fetchSystemStatus();
+                await updateMandateFeed();
+                await updateVaultTruth();
+            }, 3000);
+        }
+        init();
+    </script>
+</body>
+</html>

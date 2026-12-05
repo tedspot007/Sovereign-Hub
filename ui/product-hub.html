@@ -1,351 +1,838 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sovereign Hub | The Governance Orchestrator</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
-    <style>
-        :root {
-            --bg: #000000;
-            --surface: #050505;
-            --surface-light: #0a0a0a;
-            --gold: #D4AF37;
-            --gold-muted: #aa8c2c;
-            --text: #fcfcfc;
-            --text-dim: #888888;
-            --border: #1a1a1a;
-            --accent-glow: rgba(212, 175, 55, 0.1);
-        }
-
-        body {
-            background-color: var(--bg);
-            color: var(--text);
-            font-family: 'Inter', sans-serif;
-            margin: 0;
-            padding: 0;
-            line-height: 1.6;
-        }
-
-        h1, h2, h3 {
-            font-family: 'Space Grotesk', sans-serif;
-        }
-
-        .navbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 20px 6%;
-            background-color: rgba(0, 0, 0, 0.9);
-            backdrop-filter: blur(20px);
-            border-bottom: 1px solid var(--border);
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-        }
-
-        .logo {
-            font-weight: 700;
-            font-size: 18px;
-            color: #fff;
-            text-decoration: none;
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            font-family: 'Space Grotesk', sans-serif;
-        }
-        .logo span { color: var(--gold); }
-
-        .nav-link {
-            color: var(--text-dim);
-            text-decoration: none;
-            font-size: 11px;
-            font-weight: 600;
-            transition: 0.3s ease;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-        }
-        .nav-link:hover { color: var(--gold); }
-
-        .hero {
-            text-align: center;
-            padding: 120px 6% 80px;
-            background: radial-gradient(circle at 50% -10%, #111 0%, #000 80%);
-        }
-
-        .micro-label {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 10px;
-            text-transform: uppercase;
-            color: var(--gold);
-            letter-spacing: 3px;
-            margin-bottom: 16px;
-            display: block;
-        }
-
-        .hero h1 {
-            font-size: clamp(42px, 8vw, 72px);
-            margin-bottom: 20px;
-            font-weight: 800;
-            line-height: 1;
-            letter-spacing: -2px;
-            background: linear-gradient(to bottom, #fff 40%, var(--gold) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            text-wrap: balance;
-        }
-
-        .hero p {
-            font-size: clamp(18px, 2.2vw, 22px);
-            color: var(--text-dim);
-            max-width: 650px;
-            margin: 0 auto 48px;
-            font-weight: 300;
-            line-height: 1.5;
-            text-wrap: balance;
-        }
-
-        .ticker-wrap {
-            width: 100%;
-            overflow: hidden;
-            background: rgba(212, 175, 55, 0.05);
-            border-top: 1px solid var(--border);
-            border-bottom: 1px solid var(--border);
-            padding: 12px 0;
-            margin-bottom: 60px;
-        }
-
-        .ticker {
-            display: flex;
-            white-space: nowrap;
-            animation: ticker 60s linear infinite;
-        }
-
-        .ticker-item {
-            display: inline-block;
-            padding: 0 50px;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 11px;
-            color: var(--text-dim);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .ticker-item span {
-            color: var(--gold);
-            font-weight: bold;
-            margin-right: 10px;
-        }
-
-        @keyframes ticker {
-            0% { transform: translateX(0); }
-            100% { transform: translateX(-50%); }
-        }
-
-        .feature-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 32px;
-            padding: 0 6% 120px;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        .feature-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            padding: 48px;
-            border-radius: 24px;
-            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
-            display: flex;
-            flex-direction: column;
-            backdrop-filter: blur(10px);
-        }
-
-        .feature-card:hover {
-            border-color: var(--gold);
-            background: var(--surface-light);
-            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
-        }
-
-        .feature-icon {
-            font-size: 40px;
-            margin-bottom: 24px;
-            display: block;
-        }
-
-        .feature-title {
-            font-size: 24px;
-            font-weight: 700;
-            color: #fff;
-            margin-bottom: 16px;
-        }
-
-        .feature-desc {
-            color: var(--text-dim);
-            font-size: 16px;
-            font-weight: 300;
-        }
-
-        .cta-section {
-            text-align: center;
-            padding: 100px 6%;
-            background: #050505;
-            border-top: 1px solid var(--border);
-        }
-
-        .btn-gold {
-            background: var(--gold);
-            color: #000;
-            padding: 16px 32px;
-            border-radius: 8px;
-            font-weight: 700;
-            text-transform: uppercase;
-            font-size: 13px;
-            text-align: center;
-            transition: all 0.3s ease;
-            text-decoration: none;
-            letter-spacing: 1px;
-            display: inline-block;
-        }
-        .btn-gold:hover {
-            background: #fff;
-            box-shadow: 0 0 20px var(--accent-glow);
-        }
-
-        .token-box {
-            background: linear-gradient(135deg, rgba(212, 175, 55, 0.1), rgba(0,0,0,0));
-            border: 1px solid var(--gold);
-            padding: 40px;
-            border-radius: 24px;
-            text-align: center;
-            max-width: 900px;
-            margin: 0 auto 120px;
-            position: relative;
-            overflow: hidden;
-        }
-        .token-box::before {
-            content: "";
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: radial-gradient(circle, rgba(212, 175, 55, 0.05) 0%, transparent 70%);
-            pointer-events: none;
-        }
-        .token-title {
-            font-size: 28px;
-            font-weight: 700;
-            color: #fff;
-            margin-bottom: 12px;
-        }
-        .token-desc {
-            color: var(--text-dim);
-            font-size: 18px;
-            font-weight: 300;
-            max-width: 600px;
-            margin: 0 auto;
-        }
-        .token-highlight {
-            color: var(--gold);
-            font-weight: 600;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sovereign Hub · Deterministic Governance</title>
+<meta name="description" content="Sovereign Hub replaces trust with verification: every order passes a fixed checklist against rules sealed in a hash-chained vault.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/600.css">
+<style>
+/* VOICE: institutional terminal, quiet and exact; no marketing adjectives.
+   IDEA: a bank vault's inspection window. Every claim is shown working.
+   PICTURE: the live Audit Ledger in the hero; a hash chain you can break.
+   COLOUR and TYPE: void #07080A, gold hairlines #C9A85C, red #E5584D for veto; Inter + JetBrains Mono.
+   LAYOUT: ledger beside the claim, then six gates, the demo, the vault, the boundary, access. */
+:root { color-scheme: dark;
+  --void: #07080A; --panel: rgba(13,15,18,0.62); --line: #232830; --line2: #2E343E;
+  --ink: #E6E8EB; --muted: #9AA3AE; --dim: #7A848F; --faint: #5F6874;
+  --gold: #C9A85C; --gold-dim: #8A7340; --edge: rgba(201,168,92,0.18);
+  --pos: #5CBF8C; --neg: #E5584D;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+body { margin: 0; background: var(--void); color: var(--ink); font: 16px/1.55 var(--sans); overflow-x: clip; }
+a { color: var(--gold); }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 max(4vw, 16px); }
+.mono { font-family: var(--mono); }
+.panel { background: var(--panel); border: 1px solid var(--edge); border-radius: 2px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.kicker { font: 600 11px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--gold); margin: 0 0 14px; }
+h2 { font: 600 clamp(28px, 3.6vw, 40px)/1.08 var(--sans); letter-spacing: -.01em; margin: 0 0 14px; text-wrap: balance; }
+.lede { color: var(--muted); max-width: 64ch; margin: 0; }
+.band { padding: clamp(56px, 7vw, 104px) 0; border-top: 1px solid var(--line); }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--gold-dim); color: var(--gold);
+  font: 600 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; text-decoration: none; background: transparent; border-radius: 2px; cursor: pointer; }
+.btn:hover { background: rgba(201,168,92,0.08); }
+.btn.solid { background: var(--gold); color: var(--void); border-color: var(--gold); }
+.btn.solid:hover { background: #d6b76b; }
+.btn.ghost { border-color: var(--line2); color: var(--muted); }
+.btn.danger { border-color: rgba(229,88,77,.55); color: var(--neg); }
+.btn:focus-visible, input:focus-visible, summary:focus-visible, .seg button:focus-visible { outline: 1px solid var(--gold); outline-offset: 3px; }
+.note { font-size: 13px; color: var(--dim); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
+</style>
 </head>
 <body>
-    <nav class="navbar">
-        <a href="/" class="logo">GIVEME<span>2</span>STUDIOS</a>
-        <div class="nav-links">
-            <a href="/" class="nav-link">Catalog</a>
-            <a href="/the-standard" class="nav-link">The Standard</a>
-            <a href="/portal" class="nav-link" style="color: var(--gold); font-weight: bold;">Client Portal</a>
-        </div>
-    </nav>
 
-    <section class="hero">
-        <span class="micro-label">Sovereign Engine 01</span>
-        <h1>Sovereign Hub</h1>
-        <p>Sovereign Hub gives you absolute control over your AI. We replace 'hoping' the AI behaves with hard-coded rules and tiered permissions, ensuring your bots never exceed their authority or deviate from your core business mandates.</p>
-    </section>
+<!-- ============ NAV ============ -->
+<style>
+.nav { position: sticky; top: 0; z-index: 20; background: rgba(7,8,10,0.86); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+.nav .wrap { display: flex; align-items: center; gap: 28px; height: 60px; }
+.brand { font: 600 12px/1 var(--mono); letter-spacing: .22em; color: var(--gold); text-decoration: none; white-space: nowrap; }
+.brand span { color: var(--dim); }
+.nav-links { display: flex; gap: 22px; flex: 1; overflow-x: auto; scrollbar-width: none; }
+.nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; white-space: nowrap; }
+.nav-links a:hover { color: var(--ink); }
+.head-chip { font: 11px/1 var(--mono); color: var(--dim); white-space: nowrap; border: 1px solid var(--line2); padding: 7px 9px; border-radius: 2px; }
+.head-chip b { color: var(--gold); font-weight: 600; }
+.head-chip.bad { border-color: rgba(229,88,77,.5); } .head-chip.bad b { color: var(--neg); }
+@media (max-width: 900px) { .nav-links { display: none; } .nav .wrap { justify-content: space-between; } }
+@media (max-width: 600px) { .brand span { display: none; } .nav .wrap { gap: 12px; } }
+@media (max-width: 480px) { .head-chip .lbl { display: none; } }
+</style>
+<nav class="nav" aria-label="Primary">
+  <div class="wrap">
+    <a class="brand" href="#top">GIVEME2STUDIOS <span>· SOVEREIGN HUB</span></a>
+    <div class="nav-links">
+      <a href="#ledger">Ledger</a><a href="#gates">Checklist</a><a href="#audit">Run an audit</a>
+      <a href="#vault">Cold Vault</a><a href="#boundary">What it proves</a><a href="#access">Access</a>
+    </div>
+    <span class="head-chip" id="head-chip" title="Head of the Cold Vault shown on this page, recomputed in your browser"><span class="lbl">VAULT HEAD </span><b id="head-hash">verifying…</b></span>
+  </div>
+</nav>
 
-    <div class="ticker-wrap">
-        <div class="ticker" id="governance-ticker">
-            <!-- Populated by JS -->
-        </div>
+<!-- ============ HERO ============ -->
+<style>
+.hero { position: relative; padding: clamp(48px, 7vw, 96px) 0 clamp(56px, 7vw, 96px); overflow: hidden; }
+.hero::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+  background-size: 48px 48px; mask-image: radial-gradient(ellipse at 70% 40%, #000 30%, transparent 75%); -webkit-mask-image: radial-gradient(ellipse at 70% 40%, #000 30%, transparent 75%); }
+.hero::after { content: ""; position: absolute; left: 0; right: 0; height: 1px; top: 0; pointer-events: none; z-index: 0;
+  background: linear-gradient(90deg, transparent, rgba(201,168,92,0.32), transparent); animation: scan 9s linear infinite; }
+@keyframes scan { from { transform: translateY(0); } to { transform: translateY(900px); } }
+.hero .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 4vw, 56px); align-items: center; }
+h1 { font: 600 clamp(38px, 5vw, 60px)/1.03 var(--sans); letter-spacing: -.02em; margin: 0 0 20px; text-wrap: balance; }
+h1 em { font-style: normal; color: var(--gold); }
+.hero p { color: var(--muted); font-size: 17px; margin: 0 0 28px; max-width: 46ch; }
+.hero .ctas { display: flex; gap: 10px; flex-wrap: wrap; }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); margin-top: 36px; }
+.facts div { background: var(--void); padding: 14px; }
+.facts b { display: block; font: 600 20px/1 var(--mono); color: var(--ink); white-space: nowrap; }
+.facts span { display: block; font-size: 12px; line-height: 1.35; color: var(--dim); margin-top: 6px; }
+@media (max-width: 960px) { .hero .wrap { grid-template-columns: 1fr; } }
+
+/* ledger */
+.ledger { display: flex; flex-direction: column; height: 520px; }
+.ledger-head { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.ledger-head h3 { font: 600 11px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin: 0; flex: 1; }
+.live { display: inline-flex; align-items: center; gap: 7px; font: 600 10px/1 var(--mono); letter-spacing: .14em; color: var(--gold); }
+.live i { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); animation: blink 1.6s steps(2) infinite; }
+@keyframes blink { 50% { opacity: .2; } }
+.sim { font: 10px/1 var(--mono); letter-spacing: .1em; color: var(--dim); border: 1px solid var(--line2); padding: 5px 6px; border-radius: 2px; }
+.ledger-cols, .lrow { display: grid; grid-template-columns: 104px 64px minmax(0,1fr) 92px; gap: 12px; align-items: baseline; padding: 0 18px; }
+.ledger-cols { font: 10px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--faint); padding-top: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.rows { flex: 1; overflow: hidden; position: relative; }
+.rows::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: linear-gradient(transparent, rgba(10,11,14,0.95)); pointer-events: none; }
+.lrow { font: 12.5px/1.4 var(--mono); padding-top: 9px; padding-bottom: 9px; border-bottom: 1px solid rgba(35,40,48,0.6); animation: drop .45s cubic-bezier(.2,0,0,1); }
+@keyframes drop { from { opacity: 0; transform: translateY(-8px); background: rgba(201,168,92,0.08); } }
+.lrow .t { color: var(--faint); } .lrow .k { color: var(--ink); font-weight: 600; }
+.lrow .why { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lrow .v { text-align: right; font-weight: 600; letter-spacing: .08em; }
+.lrow .v.veto { color: var(--neg); } .lrow .v.ok { color: var(--gold); }
+.ledger-foot { padding: 12px 18px; border-top: 1px solid var(--line); display: flex; gap: 16px; flex-wrap: wrap; font: 11px/1.5 var(--mono); color: var(--dim); }
+.ledger-foot b { color: var(--ink); font-weight: 600; }
+@media (max-width: 600px) {
+  .ledger { height: 460px; }
+  .ledger-cols { display: none; }
+  .lrow { grid-template-columns: minmax(0,1fr) auto; row-gap: 2px; }
+  .lrow .t { grid-column: 1 / -1; font-size: 11px; } .lrow .why { grid-column: 1 / -1; grid-row: 3; white-space: normal; }
+}
+</style>
+<header class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <p class="kicker">Deterministic governance for automated trading</p>
+      <h1>We replace trust with <em>verification.</em></h1>
+      <p>Sovereign Hub never asks a model whether a trade is safe. Every order passes the same six checks, in the same order,
+        against rules sealed in a hash-chained vault, and every verdict comes with its arithmetic and its hashes.</p>
+      <div class="ctas">
+        <a class="btn solid" href="#audit">Run an audit</a>
+        <a class="btn" href="#vault">Inspect the vault</a>
+      </div>
+      <div class="facts" aria-label="System properties">
+        <div><b>6</b><span>gates, fixed order</span></div>
+        <div><b>0</b><span>model calls at execution</span></div>
+        <div><b>SHA-256</b><span>on every rule and score</span></div>
+      </div>
     </div>
 
-    <section class="feature-grid">
-        <div class="feature-card">
-            <span class="feature-icon">🛡️</span>
-            <h3 class="feature-title">Local-First Architecture</h3>
-            <p class="feature-desc">Your data stays on your hardware. We provide the governance tools, but you own the substrate. This eliminates cloud lock-in and ensures your operational state is a portable corporate asset.</p>
-        </div>
-
-        <div class="feature-card">
-            <span class="feature-icon">⚙️</span>
-            <h3 class="feature-title">Bytecode Hardening</h3>
-            <p class="feature-desc">Our engines are obfuscated at the bytecode level to protect proprietary logic. By treating the "Truth Anchor" as a secure binary, we prevent reverse-engineering and tampering.</p>
-        </div>
-
-        <div class="feature-card">
-            <span class="feature-icon">⚖️</span>
-            <h3 class="feature-title">Deterministic Vetoes</h3>
-            <p class="feature-desc">We replace probabilistic AI "trust" with hard-coded authority gates. When a mandate is violated, the system blocks the action instantly—no reasoning, no excuses, just absolute governance.</p>
-        </div>
-
-        <div class="feature-card">
-            <span class="feature-icon">📉</span>
-            <h3 class="feature-title">Economic Efficiency</h3>
-            <p class="feature-desc">Stop burning capital on redundant reasoning. Sovereign Hub drastically reduces token overhead by replacing expensive, probabilistic LLM-based 'checks' with deterministic, hard-coded governance gates.</p>
-        </div>
+    <section class="panel ledger" id="ledger" aria-labelledby="ledger-h">
+      <div class="ledger-head">
+        <h3 id="ledger-h">Audit Ledger</h3>
+        <span class="live" id="live"><i></i>STREAMING</span>
+        <span class="sim">SIMULATED ORDERS · REAL RULE SET</span>
+      </div>
+      <div class="ledger-cols" aria-hidden="true"><span>Time (UTC)</span><span>Ticker</span><span>Evidence</span><span style="text-align:right">Verdict</span></div>
+      <div class="rows" id="rows" role="log" aria-live="off" aria-label="Simulated audit events"></div>
+      <div class="ledger-foot">
+        <span>Evaluated <b id="n-total">0</b></span><span>Vetoed <b id="n-veto">0</b></span><span>Approved <b id="n-ok">0</b></span>
+        <button class="btn ghost" id="pause" type="button" style="min-height:30px;padding:0 10px;margin-left:auto">Pause</button>
+      </div>
     </section>
+  </div>
+  <div class="wrap"><p class="note" style="margin:16px 0 0">The ledger runs synthetic orders through the same checklist, scoring model and vault shown below,
+    live in your browser. Tickers are real symbols; their signals are generated, not market data.</p></div>
+</header>
 
-    </section>
+<!-- ============ GATES ============ -->
+<style>
+.gates { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); margin-top: 36px; counter-reset: g; }
+.gate { background: var(--void); padding: 22px 18px 24px; position: relative; }
+.gate::before { counter-increment: g; content: counter(g); font: 600 12px/1 var(--mono); color: var(--gold); display: block; margin-bottom: 18px; }
+.gate:not(:last-child)::after { content: "→"; position: absolute; right: -8px; top: 18px; color: var(--gold-dim); font: 14px/1 var(--mono); z-index: 1; background: var(--void); }
+.gate h3 { font: 600 15px/1.2 var(--sans); margin: 0 0 8px; }
+.gate p { font-size: 13.5px; color: var(--muted); margin: 0 0 12px; }
+.gate code { font: 10.5px/1.4 var(--mono); color: var(--neg); word-break: break-word; }
+@media (max-width: 1080px) { .gates { grid-template-columns: repeat(3, minmax(0,1fr)); } .gate:nth-child(3)::after { display: none; } }
+@media (max-width: 600px) { .gates { grid-template-columns: 1fr; } .gate::after { display: none; } }
+</style>
+<section class="band" id="gates" aria-labelledby="gates-h">
+  <div class="wrap">
+    <p class="kicker">The Sober Executor</p>
+    <h2 id="gates-h">Six gates. One order. Every breach reported.</h2>
+    <p class="lede">The executor is the only component that holds broker credentials. It runs the full checklist on every order and reports every breach,
+      not just the first. Missing or unreadable data is a veto, never a pass.</p>
+    <div class="gates">
+      <div class="gate"><h3>Halt</h3><p>Kill switch engaged: no new exposure. Exit orders stay open, so a halt never traps a position.</p><code>SYSTEM_HALT</code></div>
+      <div class="gate"><h3>Vault</h3><p>The mandate chain is re-hashed from genesis. One altered byte stops trading.</p><code>VAULT_INTEGRITY</code></div>
+      <div class="gate"><h3>Sanity</h3><p>Ticker, side, quantity and a positive limit price. Market orders are refused.</p><code>ORDER_INVALID</code></div>
+      <div class="gate"><h3>Snapshot</h3><p>Market data for this ticker, under five seconds old.</p><code>SNAPSHOT_STALE</code></div>
+      <div class="gate"><h3>Conviction</h3><p>Score recomputed from raw signals. Both hashes must match the scorecard the operator reviewed.</p><code>CONVICTION_DRIFT</code></div>
+      <div class="gate"><h3>Mandates</h3><p>Every active rule in the vault, evaluated in exact decimal arithmetic.</p><code>MANDATE_BREACH</code></div>
+    </div>
+  </div>
+</section>
 
-    <div class="section-divider"></div>
+<!-- ============ SOBER AUDIT DEMO ============ -->
+<style>
+.demo { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 24px; margin-top: 36px; }
+@media (max-width: 960px) { .demo { grid-template-columns: 1fr; } }
+.ctrl { padding: 22px; }
+.ctrl label { display: block; font: 600 10px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--dim); margin-bottom: 8px; }
+.tick-in { display: flex; gap: 8px; }
+.tick-in input { flex: 1; min-height: 48px; background: rgba(0,0,0,.5); border: 1px solid var(--line2); color: var(--ink); border-radius: 2px;
+  font: 600 20px/1 var(--mono); letter-spacing: .08em; padding: 0 12px; text-transform: uppercase; }
+.tick-in input:focus { border-color: var(--gold-dim); outline: none; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 20px; }
+.chips button { all: unset; cursor: pointer; font: 11px/1 var(--mono); color: var(--muted); border: 1px solid var(--line2); padding: 8px 9px; border-radius: 2px; }
+.chips button:hover { color: var(--gold); border-color: var(--gold-dim); }
+.ctrl label.toggle { font: 14px/1.45 var(--sans); letter-spacing: 0; text-transform: none; color: var(--muted); margin: 0; }
+.toggle { display: flex; align-items: flex-start; gap: 10px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); cursor: pointer; }
+.toggle input { accent-color: var(--gold); width: 18px; height: 18px; margin: 2px 0 0; flex: none; }
+.toggle b { color: var(--ink); font-weight: 600; display: block; }
+.sheet { padding: 22px 24px; position: relative; overflow: hidden; min-height: 560px; }
+.sheet-head { display: flex; align-items: center; min-height: 64px; gap: 14px; flex-wrap: wrap; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.sheet-head .tk { font: 600 24px/1 var(--mono); letter-spacing: .06em; }
+.sheet-head .meta { font: 11px/1.4 var(--mono); color: var(--dim); }
+.steps { list-style: none; margin: 16px 0 0; padding: 0; }
+.step { display: grid; grid-template-columns: 26px 120px minmax(0,1fr) 64px; gap: 12px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid rgba(35,40,48,.7); font: 12.5px/1.45 var(--mono); }
+.step .n { color: var(--faint); } .step .g { color: var(--ink); font-weight: 600; } .step .d { color: var(--muted); }
+.step .s { text-align: right; font-weight: 600; letter-spacing: .08em; }
+.step.pending .s { color: var(--faint); } .step.pass .s { color: var(--gold); } .step.fail .s { color: var(--neg); } .step.fail .d { color: #e98d84; }
+.step.run .s { color: var(--muted); animation: blink .8s steps(2) infinite; }
+.bars { margin-top: 18px; }
+.bar-row { display: grid; grid-template-columns: 136px minmax(0,1fr) 70px; gap: 14px; align-items: center; padding: 6px 0; font: 12px/1.3 var(--mono); }
+.bar-row .lab { color: var(--muted); } .bar-row .lab small { display: block; color: var(--faint); font-size: 10.5px; }
+.bar { position: relative; height: 14px; }
+.bar::before { content: ""; position: absolute; left: 50%; top: -4px; bottom: -4px; border-left: 1px solid var(--faint); }
+.bar .cap { position: absolute; top: 0; bottom: 0; border: 1px solid var(--line2); }
+.bar .fill { position: absolute; top: 2px; bottom: 2px; transition: width .5s cubic-bezier(.2,0,0,1); }
+.bar .fill.p { background: var(--pos); left: 50%; } .bar .fill.n { background: var(--neg); right: 50%; }
+.bar-row .c { text-align: right; font-weight: 600; } .c.p { color: var(--pos); } .c.n { color: var(--neg); } .c.z { color: var(--faint); }
+.sum { font: 12.5px/1.6 var(--mono); color: var(--muted); padding: 10px 0 0; border-top: 1px solid var(--line); margin-top: 8px; }
+.sum b { color: var(--ink); }
+.hashes { display: grid; grid-template-columns: 130px minmax(0,1fr); gap: 4px 12px; font: 11.5px/1.5 var(--mono); margin-top: 14px; }
+.hashes .k { color: var(--dim); } .hashes .v { color: var(--ink); word-break: break-all; } .hashes .ok { color: var(--gold); } .hashes .bad { color: var(--neg); }
+.stamp { margin-left: auto; padding: 8px 16px; font: 600 24px/1 var(--mono); letter-spacing: .18em; border: 3px double; transform: rotate(-4deg) scale(1);
+  background: rgba(7,8,10,.82); opacity: 0; pointer-events: none; }
+.stamp.on { opacity: 1; animation: slam .38s cubic-bezier(.2,0,0,1); }
+.stamp.veto { color: var(--neg); border-color: var(--neg); } .stamp.ok { color: var(--gold); border-color: var(--gold); }
+.stamp small { display: block; font-size: 10px; letter-spacing: .14em; margin-top: 6px; text-align: center; }
+@keyframes slam { from { opacity: 0; transform: rotate(-4deg) scale(1.9); } }
+.step.skip .s { color: #a86a63; } .step.skip .d { color: var(--dim); }
+.empty { color: var(--dim); font: 13px/1.6 var(--mono); margin-top: 18px; }
+@media (max-width: 600px) {
+  .sheet { padding: 18px 16px; min-height: 0; }
+  .step { grid-template-columns: 20px minmax(0,1fr) 56px; } .step .d { grid-column: 2 / -1; grid-row: 2; }
+  .bar-row { grid-template-columns: minmax(0,1fr) 62px; } .bar-row .bar { grid-column: 1 / -1; grid-row: 2; }
+  .stamp { font-size: 18px; padding: 6px 10px; }
+  .hashes { grid-template-columns: 1fr; }
+}
+</style>
+<section class="band" id="audit" aria-labelledby="audit-h">
+  <div class="wrap">
+    <p class="kicker">Sober Audit · live demo</p>
+    <h2 id="audit-h">Type a ticker. Watch the checklist decide.</h2>
+    <p class="lede">This is the production scoring model and rule engine, running in your browser. The same ticker always produces the same signals,
+      the same score and the same hashes. Run it twice and compare.</p>
+    <div class="demo">
+      <div class="panel ctrl">
+        <form id="audit-form" autocomplete="off">
+          <label for="tk">Ticker</label>
+          <div class="tick-in"><input id="tk" name="tk" maxlength="10" value="SOFI" aria-describedby="tk-note" spellcheck="false"><button class="btn solid" type="submit">Audit</button></div>
+        </form>
+        <div class="chips" aria-label="Examples"><button type="button" data-t="SOFI">SOFI</button><button type="button" data-t="PLTR">PLTR</button><button type="button" data-t="RKLB">RKLB</button><button type="button" data-t="F">F</button><button type="button" data-t="NVDA">NVDA</button></div>
+        <label class="toggle"><input type="checkbox" id="opt-halt"><span><b>Engage kill switch</b>New BUY exposure is refused at gate 1.</span></label>
+        <label class="toggle"><input type="checkbox" id="opt-drift"><span><b>Simulate drift</b>Change one signal after the operator reviewed the scorecard. The executor's recomputed hash will not match.</span></label>
+        <p class="note" id="tk-note" style="margin:14px 0 0">Signals are synthetic: derived from the ticker you type, not from market data. Nothing here is investment advice.</p>
+      </div>
+      <div class="panel sheet" aria-live="polite">
+        <div class="sheet-head"><span class="tk" id="s-tk">—</span><span class="meta" id="s-meta">conviction-v2.0.0 · floor 60</span><div class="stamp" id="stamp" aria-hidden="true"></div></div>
+        <ol class="steps" id="s-steps"></ol>
+        <div id="s-body"><p class="empty">Enter a ticker and press Audit.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
 
-    <section class="cta-section">
-        <h2 class="text-3xl font-bold mb-4">Ready to implement the standard?</h2>
-        <p class="text-dim mb-8 max-w-xl mx-auto">Begin your transition to deterministic autonomous operations. Secure your institutional identity and deploy the Hub today.</p>
-        <a href="/payments" class="btn-gold">Secure Your Access</a>
-    </section>
+<!-- ============ COLD VAULT ============ -->
+<style>
+.chain { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(280px, 1fr); gap: 0; margin-top: 36px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x mandatory; }
+.blk { scroll-snap-align: start; position: relative; padding: 18px; margin-right: 34px; border: 1px solid var(--edge); background: var(--panel); border-radius: 2px; font: 12px/1.5 var(--mono); }
+.blk:last-child { margin-right: 0; }
+.blk:not(:last-child)::after { content: ""; position: absolute; right: -35px; top: 50%; width: 34px; border-top: 1px solid var(--gold); }
+.blk.broken { border-color: rgba(229,88,77,.6); background: rgba(229,88,77,.05); }
+.blk.broken:not(:last-child)::after, .blk.linkbad::before { border-color: var(--neg); }
+.blk.linkbad::before { content: "✗"; position: absolute; left: -24px; top: calc(50% - 10px); color: var(--neg); font-size: 14px; background: var(--void); padding: 0 2px; }
+.blk h3 { display: flex; justify-content: space-between; font: 600 11px/1 var(--mono); letter-spacing: .16em; color: var(--dim); margin: 0 0 12px; text-transform: uppercase; }
+.blk .mid { font: 600 16px/1.2 var(--mono); color: var(--ink); margin-bottom: 4px; }
+.blk .desc { font: 13px/1.45 var(--sans); color: var(--muted); margin-bottom: 12px; min-height: 38px; }
+.blk .rule { color: var(--gold); margin-bottom: 12px; }
+.blk .rule.edited { color: var(--neg); }
+.blk dl { margin: 0; display: grid; grid-template-columns: 74px minmax(0,1fr); gap: 3px 8px; }
+.blk dt { color: var(--faint); } .blk dd { margin: 0; color: var(--muted); word-break: break-all; }
+.blk dd.ok { color: var(--ink); } .blk dd.bad { color: var(--neg); }
+.blk .verdict { margin-top: 12px; font: 600 10.5px/1 var(--mono); letter-spacing: .14em; }
+.verdict.ok { color: var(--gold); } .verdict.bad { color: var(--neg); }
+.vault-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 20px; }
+.vault-state { font: 600 12px/1.4 var(--mono); letter-spacing: .1em; padding: 10px 12px; border: 1px solid var(--edge); color: var(--gold); border-radius: 2px; }
+.vault-state.bad { color: var(--neg); border-color: rgba(229,88,77,.55); background: rgba(229,88,77,.06); }
+.genesis { color: var(--faint); }
+.tamper-note { font: 13px/1.5 var(--mono); color: #e98d84; margin: 12px 0 0; min-height: 1.5em; max-width: 80ch; }
+</style>
+<section class="band" id="vault" aria-labelledby="vault-h">
+  <div class="wrap">
+    <p class="kicker">The Cold Vault</p>
+    <h2 id="vault-h">Rules you can break, but never quietly.</h2>
+    <p class="lede">Each mandate is a block that seals the hash of the block before it. Below is the vault's exact entry format, re-hashed in your browser.
+      Try to widen one price band without being caught. While the vault fails verification, the ledger and the audit above refuse every order.</p>
+    <div class="chain" id="chain" role="list" aria-label="Mandate hash chain"></div>
+    <div class="vault-bar">
+      <span class="vault-state" id="vault-state" role="status">Verifying…</span>
+      <button class="btn danger" id="tamper" type="button">Tamper 1/3: widen MND-0001 to $3–$250</button>
+      <button class="btn ghost" id="restore" type="button" hidden>Restore original vault</button>
+    </div>
+    <p class="tamper-note" id="tamper-note" role="status"></p>
+    <p class="note" style="margin-top:14px">A hash chain makes edits evident, not impossible. That is why the head hash is also published to storage the operators
+      cannot write to: rewriting the whole chain consistently still fails against that anchor.</p>
+  </div>
+</section>
 
-    <footer class="footer">
-        &copy; 2026 GiveMe2 Studios. Engineering Determinism for the Autonomous Age.
-    </footer>
+<!-- ============ BOUNDARY / PHILOSOPHY ============ -->
+<style>
+.vs { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); margin-top: 36px; border: 1px solid var(--line); }
+.vs > div { padding: 0; }
+.vs h3 { font: 600 11px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; margin: 0; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.vs .trust h3 { color: var(--dim); } .vs .verify { border-left: 1px solid var(--edge); background: rgba(201,168,92,0.035); } .vs .verify h3 { color: var(--gold); }
+.vs ul { list-style: none; margin: 0; padding: 0; }
+.vs li { padding: 14px 20px; border-bottom: 1px solid var(--line); font-size: 15px; min-height: 58px; }
+.vs li:last-child { border-bottom: 0; }
+.vs .trust li { color: var(--dim); } .vs .verify li { color: var(--ink); }
+.proof { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 24px; margin-top: 24px; }
+.proof .panel { padding: 22px 24px; }
+.proof h3 { font: 600 17px/1.3 var(--sans); margin: 0 0 12px; }
+.proof ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 15px; } .proof li { margin-bottom: 8px; }
+@media (max-width: 760px) { .vs, .proof { grid-template-columns: 1fr; } .vs .verify { border-left: 0; border-top: 1px solid var(--edge); } }
+</style>
+<section class="band" id="boundary" aria-labelledby="boundary-h">
+  <div class="wrap">
+    <p class="kicker">The Architecture of Certainty</p>
+    <h2 id="boundary-h">Smart is a claim. Deterministic is a property you can check.</h2>
+    <p class="lede">Most systems ask you to trust the model. We give you the inputs, the arithmetic and the hashes, and let you check them.</p>
+    <div class="vs">
+      <div class="trust"><h3>A system you trust</h3><ul>
+        <li>Asks a model whether the trade looks safe</li>
+        <li>Explains its reasoning after the fill</li>
+        <li>Rules live in a config file anyone can edit</li>
+        <li>Missing data becomes a best guess</li>
+        <li>Confidence is a feeling, shown as a number</li>
+      </ul></div>
+      <div class="verify"><h3>A system you verify</h3><ul>
+        <li>Runs a fixed checklist; the model is never consulted at execution</li>
+        <li>Shows every signal, weight and contribution before approval</li>
+        <li>Rules live in a hash chain; one edit breaks every link after it</li>
+        <li>Missing data is a veto</li>
+        <li>Conviction is a sum you can recompute to the cent</li>
+      </ul></div>
+    </div>
+    <div class="proof">
+      <div class="panel"><h3>What the proof covers</h3><ul>
+        <li>Every approved order satisfied every active mandate at the moment of approval.</li>
+        <li>Every score was computed from exactly the inputs its hash names.</li>
+        <li>Every decision, approved or vetoed, was written to the audit chain before anything reached the broker.</li>
+      </ul></div>
+      <div class="panel"><h3>What it depends on</h3><ul>
+        <li>The executor is the only holder of broker credentials.</li>
+        <li>Market data is honest. A hash proves which number was used, not that the number was true.</li>
+        <li>Head hashes are anchored outside the operators' reach.</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
 
-    <script>
-        async function updateTicker() {
-            try {
-                const cacheBuster = new Date().getTime();
-                const res = await fetch(`/api/audit/recent-events?t=${cacheBuster}`);
-                const data = await res.json();
-                const ticker = document.getElementById('governance-ticker');
+<!-- ============ ACCESS ============ -->
+<style>
+.access { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; align-items: start; }
+.access form { padding: 24px; display: grid; gap: 14px; }
+.access label span { display: block; font: 600 10px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--dim); margin-bottom: 7px; }
+.access input { width: 100%; min-height: 46px; background: rgba(0,0,0,.5); border: 1px solid var(--line2); color: var(--ink); border-radius: 2px; padding: 0 12px; font: 16px var(--sans); }
+.access input:focus { outline: none; border-color: var(--gold-dim); }
+.form-msg { font: 12.5px/1.5 var(--mono); color: var(--muted); min-height: 1.5em; margin: 0; }
+footer { border-top: 1px solid var(--line); padding: 28px 0 40px; font: 11.5px/1.6 var(--mono); color: var(--faint); }
+footer .wrap { display: flex; gap: 20px; flex-wrap: wrap; justify-content: space-between; }
+@media (max-width: 860px) { .access { grid-template-columns: 1fr; } }
+</style>
+<section class="band" id="access" aria-labelledby="access-h">
+  <div class="wrap access">
+    <div>
+      <p class="kicker">Access</p>
+      <h2 id="access-h">Access is by invitation.</h2>
+      <p class="lede">Sovereign Hub is deployed for teams that run automated execution and need to show, not assert, that every order followed the mandate.
+        Tell us who you are and we will arrange a walkthrough of the Command Center.</p>
+    </div>
+    <form class="panel" id="access-form" novalidate>
+      <label><span>Name</span><input name="name" autocomplete="name" required></label>
+      <label><span>Organization</span><input name="org" autocomplete="organization" required></label>
+      <label><span>Work email</span><input name="email" type="email" autocomplete="email" required></label>
+      <button class="btn solid" type="submit">Request access</button>
+      <p class="form-msg" id="form-msg" role="status"></p>
+    </form>
+  </div>
+</section>
 
-                if (data.events && data.events.length > 0) {
-                    const events = data.events.map(e => {
-                        const status = (e.result === 'SUCCESS' || e.result === 'AUTHORIZED') ? 'AUTHORIZED' : (e.result === 'FAILED' ? 'VETOED' : e.result);
-                        return `<div class="ticker-item"><span>${status}</span> ${e.details}</div>`;
-                    }).join('');
-                    ticker.innerHTML = events + events;
-                } else {
-                    const placeholders = [
-                        {status: 'VETOED', msg: 'Treasury Transfer Attempted - L2 Blocked'},
-                        {status: 'VERIFIED', msg: 'Vault Integrity Check: 100% Consistent'},
-                        {status: 'AUTHORIZED', msg: 'API Key Rotation - Operator SOV-X'},
-                        {status: 'VETOED', msg: 'Semantic Drift detected in Analyst-04'},
-                        {status: 'AUTHORIZED', msg: 'Treasury Disbursement - L3 Approved'}
-                    ];
-                    const content = placeholders.map(p => `<div class="ticker-item"><span>${p.status}</span> ${p.msg}</div>`).join('');
-                    ticker.innerHTML = content + content;
-                }
-            } catch (e) {
-                console.log("Ticker running in simulated mode.");
-            }
-        }
-        updateTicker();
-        setInterval(updateTicker, 60000);
-    </script>
+<footer>
+  <div class="wrap">
+    <span>GIVEME2STUDIOS · SOVEREIGN HUB · conviction-v2.0.0</span>
+    <span>Demonstrations on this page use synthetic data. Not investment advice.</span>
+  </div>
+</footer>
+
+<script type="application/json" id="vault-data">
+[
+ {
+  "seq": 0,
+  "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "kind": "mandate.commit",
+  "payload": {
+   "description": "Price band: only trade between $3 and $25",
+   "mandate_id": "MND-0001",
+   "rules": [
+    {
+     "field": "price",
+     "op": "between",
+     "value": [
+      "3",
+      "25"
+     ]
+    }
+   ],
+   "scope": [
+    "*"
+   ],
+   "sides": [
+    "BUY"
+   ]
+  },
+  "operator_id": "OPR-0001",
+  "committed_at": "2026-11-05T09:17:00.000000Z",
+  "hash": "590f54c111e5601679b4d0e0e9d9fdba2c7eb364f8f8ad05bc466a6a00145cc5"
+ },
+ {
+  "seq": 1,
+  "prev_hash": "590f54c111e5601679b4d0e0e9d9fdba2c7eb364f8f8ad05bc466a6a00145cc5",
+  "kind": "mandate.commit",
+  "payload": {
+   "description": "Size floor: market cap at least $500M",
+   "mandate_id": "MND-0002",
+   "rules": [
+    {
+     "field": "market_cap",
+     "op": ">=",
+     "value": "500000000"
+    }
+   ],
+   "scope": [
+    "*"
+   ],
+   "sides": [
+    "BUY"
+   ]
+  },
+  "operator_id": "OPR-0001",
+  "committed_at": "2026-11-08T09:34:00.000000Z",
+  "hash": "4d08fd85d1baa4219177da6bcf755511eeeb931c6494f4a6f253675706363471"
+ },
+ {
+  "seq": 2,
+  "prev_hash": "4d08fd85d1baa4219177da6bcf755511eeeb931c6494f4a6f253675706363471",
+  "kind": "mandate.commit",
+  "payload": {
+   "description": "Liquidity floor: 20-day average volume at least 1,000,000 shares",
+   "mandate_id": "MND-0142",
+   "rules": [
+    {
+     "field": "avg_volume_20d",
+     "op": ">=",
+     "value": "1000000"
+    }
+   ],
+   "scope": [
+    "*"
+   ],
+   "sides": [
+    "BUY"
+   ]
+  },
+  "operator_id": "OPR-0007",
+  "committed_at": "2026-11-11T09:51:00.000000Z",
+  "hash": "ce4a07264103f08e68f4e2a120d2b84a73dfe79d470703b54e389073b4d28034"
+ }
+]
+</script>
+
+<!-- ============ CORE: canonical JSON, exact decimals, scorer, executor, chain. No DOM. ============ -->
+<script id="sh-core">
+(function (root) {
+  'use strict';
+  // ---- canonical JSON + SHA-256 (matches backend/common/canonical.py) ----
+  function cmpCP(a, b) { const A = Array.from(a), B = Array.from(b);
+    for (let i = 0; i < Math.min(A.length, B.length); i++) { const d = A[i].codePointAt(0) - B[i].codePointAt(0); if (d) return d; }
+    return A.length - B.length; }
+  function canonical(v) {
+    if (v === null || typeof v === 'boolean' || typeof v === 'string') return JSON.stringify(v);
+    if (typeof v === 'number') { if (!Number.isSafeInteger(v)) throw new Error('non-integer number'); return String(v); }
+    if (Array.isArray(v)) return '[' + v.map(canonical).join(',') + ']';
+    return '{' + Object.keys(v).sort(cmpCP).map(k => JSON.stringify(k) + ':' + canonical(v[k])).join(',') + '}';
+  }
+  async function sha(text) { const b = await root.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, '0')).join(''); }
+  async function shaBytes(text) { return new Uint8Array(await root.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))); }
+
+  // ---- exact decimals with Python Decimal's scale rules: {i: BigInt, s: places} ----
+  const P = n => 10n ** BigInt(n);
+  function D(x) { const t = String(x).trim(); if (!/^-?\d+(\.\d+)?$/.test(t)) throw new Error('bad decimal ' + t);
+    const neg = t[0] === '-', [a, b = ''] = (neg ? t.slice(1) : t).split('.'), i = BigInt(a + b); return { i: neg ? -i : i, s: b.length }; }
+  const I = n => ({ i: BigInt(n), s: 0 });
+  function str(d) { const neg = d.i < 0n; let a = (neg ? -d.i : d.i).toString();
+    if (d.s > 0) { a = a.padStart(d.s + 1, '0'); a = a.slice(0, -d.s) + '.' + a.slice(-d.s); } return (neg ? '-' : '') + a; }
+  function al(a, b) { const s = Math.max(a.s, b.s); return [a.i * P(s - a.s), b.i * P(s - b.s), s]; }
+  const add = (a, b) => { const [x, y, s] = al(a, b); return { i: x + y, s }; };
+  const sub = (a, b) => { const [x, y, s] = al(a, b); return { i: x - y, s }; };
+  const mul = (a, b) => ({ i: a.i * b.i, s: a.s + b.s });
+  const cmp = (a, b) => { const [x, y] = al(a, b); return x < y ? -1 : x > y ? 1 : 0; };
+  const half = d => d.i % 2n === 0n ? { i: d.i / 2n, s: d.s } : { i: d.i * 5n, s: d.s + 1 };
+  function divHE(n, d) { const neg = (n < 0n) !== (d < 0n), a = n < 0n ? -n : n, b = d < 0n ? -d : d;
+    let q = a / b; const r = a % b; if (r * 2n > b || (r * 2n === b && q % 2n === 1n)) q += 1n; return neg ? -q : q; }
+  const q = (d, s) => d.s <= s ? { i: d.i * P(s - d.s), s } : { i: divHE(d.i, P(d.s - s)), s };
+  function canon(d) { if (d.i === 0n) return '0'; let i = d.i, s = d.s; while (s > 0 && i % 10n === 0n) { i /= 10n; s--; } return str({ i, s }); }
+  const sgn = d => (d.i > 0n ? '+' : '') + str(d);
+  const pd = n => (n >= 0 ? '+' : '') + n;
+
+  // ---- conviction-v2.0.0, a line-for-line port of backend/analyst/conviction.py ----
+  const MODEL = 'conviction-v2.0.0';
+  const SIGNALS = [['insider', 'Insider Trades'], ['politician', 'Politician Trades'], ['sentiment', 'Sentiment'], ['volume', 'Volume'], ['macro', 'Macro-Trends']];
+  const W = { insider: D('0.30'), politician: D('0.10'), sentiment: D('0.15'), volume: D('0.15'), macro: D('0.30') };
+  const REG = { risk_on: D('0.40'), neutral: D('0'), risk_off: D('-0.60') };
+  const RVOL = [[D('3.0'), D('1.00')], [D('2.0'), D('0.75')], [D('1.5'), D('0.50')], [D('1.0'), D('0.25')]];
+
+  const RULES = {
+    insider(x) { const usd = x.usd, st = []; let n = I(0), band;
+      if (cmp(usd, I(1000000)) >= 0) { n = D('0.60'); band = 'net buying >= $1,000,000'; }
+      else if (cmp(usd, I(250000)) >= 0) { n = D('0.30'); band = 'net buying >= $250,000'; }
+      else if (cmp(usd, I(-1000000)) <= 0) { n = D('-0.60'); band = 'net selling >= $1,000,000'; }
+      else if (cmp(usd, I(-250000)) <= 0) { n = D('-0.30'); band = 'net selling >= $250,000'; }
+      else band = 'net flow within +/- $250,000';
+      st.push(band + ' -> ' + sgn(n));
+      const diff = x.buyers - x.sellers, br = mul(I(Math.max(-3, Math.min(3, diff))), D('0.10'));
+      st.push(`breadth: ${x.buyers} buyers - ${x.sellers} sellers = ${pd(diff)} (capped +/-3) x 0.10 -> ${sgn(br)}`);
+      n = add(n, br);
+      if (x.buyers === 0 && x.sellers === 0) st.push('no Form 4 activity in 90 days');
+      return [n, st]; },
+    politician(x) { let n = mul(I(Math.max(-4, Math.min(4, x.pb))), D('0.20'));
+      const st = [`net buys ${pd(x.pb)} (capped +/-4) x 0.20 -> ${sgn(n)}`];
+      if (x.lag > 30) { n = half(n); st.push(`median disclosure lag ${x.lag}d > 30d: halved -> ${sgn(n)}`); }
+      return [n, st]; },
+    sentiment(x) { let n = D(canon(x.score)); const st = [`aggregate score ${sgn(n)} on a -1..+1 scale, used as-is -> ${sgn(n)}`];
+      if (x.ss === 0) { n = I(0); st.push('sample size 0: no evidence -> 0'); }
+      else if (x.ss < 25) { n = half(n); st.push(`sample size ${x.ss} < 25: halved -> ${sgn(n)}`); }
+      return [n, st]; },
+    volume(x) { let mag = D('0.00'); for (const [f, m] of RVOL) if (cmp(x.vt, mul(f, x.avg)) >= 0) { mag = m; break; }
+      const r2 = { i: divHE(x.vt.i * P(x.avg.s) * 100n, x.avg.i * P(x.vt.s)), s: 2 };
+      const st = [`relative volume ${str(r2)}x (${canon(x.vt)} / ${canon(x.avg)}) -> magnitude ${str(mag)}`];
+      const dir = x.pct.i > 0n ? 1 : x.pct.i < 0n ? -1 : 0, word = { 1: 'up', '-1': 'down', 0: 'flat' }[dir];
+      const n = mag.i !== 0n && dir ? mul(mag, I(dir)) : I(0), pct = sgn(D(canon(x.pct)));
+      if (!dir) st.push('price flat: volume confirms nothing -> 0');
+      else if (mag.i === 0n) st.push(`price ${word} ${pct}%: below-average volume confirms nothing -> 0`);
+      else st.push(`price ${word} ${pct}%: volume confirms ${word} move -> ${sgn(n)}`);
+      return [n, st]; },
+    macro(x) { let n = REG[x.regime]; const st = [`regime ${x.regime} -> ${sgn(n)}`];
+      if (cmp(x.vix, I(30)) > 0) { n = sub(n, D('0.40')); st.push(`VIX ${canon(x.vix)} > 30: -0.40`); }
+      else if (cmp(x.vix, I(20)) > 0) { n = sub(n, D('0.20')); st.push(`VIX ${canon(x.vix)} > 20: -0.20`); }
+      else st.push(`VIX ${canon(x.vix)} <= 20: no adjustment`);
+      return [n, st]; },
+  };
+
+  async function score(sig) {
+    const t = String(sig.ticker).trim().toUpperCase(), a = sig.insider, p = sig.politician, se = sig.sentiment, v = sig.volume, m = sig.macro;
+    const regime = String(m.regime).toLowerCase();
+    if (!(regime in REG)) throw new Error('bad regime');
+    const x = { usd: D(a.net_buy_usd_90d), buyers: a.buyers_90d, sellers: a.sellers_90d, pb: p.net_buys_45d, lag: p.median_disclosure_lag_days,
+      score: D(se.score), ss: se.sample_size, vt: D(v.volume_today), avg: D(v.avg_volume_20d), pct: D(v.price_change_pct), regime, vix: D(m.vix) };
+    const raw = {
+      insider: { net_buy_usd_90d: canon(x.usd), buyers_90d: x.buyers, sellers_90d: x.sellers },
+      politician: { net_buys_45d: x.pb, median_disclosure_lag_days: x.lag },
+      sentiment: { score: canon(x.score), sample_size: x.ss },
+      volume: { volume_today: canon(x.vt), avg_volume_20d: canon(x.avg), price_change_pct: canon(x.pct) },
+      macro: { regime, vix: canon(x.vix) } };
+    const weights = Object.fromEntries(SIGNALS.map(([k]) => [k, str(W[k])]));
+    const inputs_hash = await sha(canonical({ model_version: MODEL, weights, ticker: t, inputs: raw }));
+    let total = I(0); const signals = [];
+    for (const [id, label] of SIGNALS) {
+      let [n, steps] = RULES[id](x);
+      const c1 = cmp(n, I(1)) > 0 ? I(1) : cmp(n, I(-1)) < 0 ? I(-1) : n;
+      if (cmp(c1, n) !== 0) steps.push('clamped to [-1, +1] -> ' + sgn(c1));
+      const nq = q(c1, 4), w = W[id], cap = q(mul(w, I(50)), 2), c = q(mul(mul(nq, w), I(50)), 2);
+      total = add(total, c);
+      signals.push({ id, label, raw: raw[id], steps, normalized: str(nq), weight: str(w), capacity: str(cap), contribution: str(c),
+        direction: c.i > 0n ? 'positive' : c.i < 0n ? 'negative' : 'neutral' });
+    }
+    const card = { model_version: MODEL, ticker: t, formula: 'score = neutral + sum(contribution); contribution = normalized x weight x 50',
+      neutral: '50.00', signals, sum_contributions: str(q(total, 2)), score: str(q(add(I(50), total), 2)), inputs_hash };
+    card.scorecard_hash = await sha(canonical(card));
+    return card;
+  }
+
+  // ---- synthetic signals: a pure function of the seed. Not market data. ----
+  const pick = (arr, b) => arr[b % arr.length];
+  const dec2 = h => (h < 0 ? '-' : '') + Math.floor(Math.abs(h) / 100) + '.' + String(Math.abs(h) % 100).padStart(2, '0');
+  async function synth(ticker, salt) {
+    const b = await shaBytes('sovereign-demo:' + ticker + ':' + salt);
+    const avg = pick(['640000', '8000000', '19500000', '34000000', '52000000'], b[7]);
+    const ratio = pick([6, 9, 12, 16, 23, 34], b[8]);
+    return {
+      signals: { ticker,
+        insider: { net_buy_usd_90d: pick(['-2400000', '-610000', '-120000', '0', '180000', '420000', '1350000', '3100000'], b[0]),
+                   buyers_90d: b[1] % 6, sellers_90d: b[2] % 4 },
+        politician: { net_buys_45d: (b[3] % 9) - 3, median_disclosure_lag_days: pick([12, 18, 27, 36, 44], b[4]) },
+        sentiment: { score: dec2((b[5] % 141) - 50), sample_size: pick([0, 9, 18, 40, 120, 600], b[6]) },
+        volume: { volume_today: String(BigInt(avg) * BigInt(ratio) / 10n), avg_volume_20d: avg, price_change_pct: dec2(((b[9] * 7 + b[10]) % 901) - 300) },
+        macro: { regime: pick(['risk_on', 'risk_on', 'neutral', 'risk_off'], b[11]), vix: pick(['13.4', '17.9', '22.6', '27.1', '33.8'], b[12]) } },
+      snapshot: { price: pick(['1.85', '4.10', '8.75', '14.20', '19.60', '24.95', '31.40', '11.35', '6.80'], b[13]),
+                  market_cap: pick(['180000000', '420000000', '2100000000', '15000000000', '86000000000'], b[14]), avg_volume_20d: avg },
+      quantity: pick([50, 100, 250, 500], b[15]) };
+  }
+
+  // ---- Cold Vault: verify and replay (matches backend/vault/hash_chain.py) ----
+  const GENESIS = '0'.repeat(64);
+  async function hashEntry(e) { return sha(canonical({ seq: e.seq, prev_hash: e.prev_hash, kind: e.kind, payload: e.payload,
+    operator_id: e.operator_id, committed_at: e.committed_at })); }
+  async function verifyChain(entries, anchor = null) {
+    const out = []; let prev = GENESIS, broken = false;
+    for (const [idx, e] of entries.entries()) {
+      const body = { seq: e.seq, prev_hash: e.prev_hash, kind: e.kind, payload: e.payload, operator_id: e.operator_id, committed_at: e.committed_at };
+      const h = await sha(canonical(body));
+      const contentOk = h === e.hash, linkOk = e.prev_hash === prev && e.seq === idx;
+      out.push({ recomputed: h, contentOk, linkOk });
+      if (!contentOk || !linkOk) broken = true;
+      prev = e.hash;
+    }
+    const head = entries.length ? entries[entries.length - 1].hash : GENESIS, headOk = anchor === null || head === anchor;
+    return { ok: !broken && headOk && entries.length > 0, consistent: !broken, headOk, blocks: out, head };
+  }
+  function activeMandates(entries) { const a = new Map();
+    for (const e of entries) { if (e.kind === 'mandate.commit') a.set(e.payload.mandate_id, e.payload); else if (e.kind === 'mandate.revoke') a.delete(e.payload.mandate_id); }
+    return [...a.values()].sort((x, y) => (x.mandate_id < y.mandate_id ? -1 : 1)); }
+  function describe(r) { return r.op === 'between' ? `${r.field} between ${r.value[0]} and ${r.value[1]}` : `${r.field} ${r.op} ${r.value}`; }
+  function evalRule(r, v) { const o = D(v);
+    if (r.op === 'between') return cmp(o, D(r.value[0])) >= 0 && cmp(o, D(r.value[1])) <= 0;
+    const c = cmp(o, D(r.value)); return { '>=': c >= 0, '<=': c <= 0, '>': c > 0, '<': c < 0, '==': c === 0, '!=': c !== 0 }[r.op]; }
+
+  // ---- the six gates, in order; every breach collected ----
+  async function audit({ ticker, salt, vault, anchor = null, halted = false, drift = false, floor = '60' }) {
+    const t = String(ticker).trim().toUpperCase(), gates = [], syn = await synth(t, salt), V = [];
+    const gate = (name, viol, ok, skipped = false) => { gates.push({ name, violations: viol, skipped, detail: viol.length ? viol.map(v => v.detail).join('; ') : ok }); V.push(...viol); };
+    gate('Halt', halted ? [{ code: 'SYSTEM_HALT', detail: 'kill switch engaged: BUY refused' }] : [], 'kill switch armed, not engaged');
+    const chain = await verifyChain(vault, anchor);
+    gate('Vault', chain.ok ? [] : [{ code: 'VAULT_INTEGRITY', detail: chain.consistent ? 'chain head does not match the anchored head' : 'hash chain fails verification' }],
+      `${vault.length} blocks verify to anchored head ${chain.head.slice(0, 10)}…`);
+    const okT = /^[A-Z][A-Z0-9.\-]{0,9}$/.test(t);
+    gate('Sanity', okT ? [] : [{ code: 'ORDER_INVALID', detail: 'ticker malformed' }], `BUY ${syn.quantity} ${t} limit ${syn.snapshot.price}`);
+    gate('Snapshot', [], 'price, market cap and volume, 0.8s old (limit 5s)');
+    let card = null, execCard = null; const cv = [];
+    if (okT) {
+      card = await score(syn.signals);
+      const sent = drift ? { ...syn.signals, sentiment: { ...syn.signals.sentiment, score: syn.signals.sentiment.score.startsWith('-') ? '0.90' : '-0.90' } } : syn.signals;
+      execCard = await score(sent);
+      if (execCard.inputs_hash !== card.inputs_hash) cv.push({ code: 'CONVICTION_DRIFT', detail: 'inputs_hash differs from the reviewed scorecard' });
+      if (execCard.scorecard_hash !== card.scorecard_hash) cv.push({ code: 'CONVICTION_DRIFT', detail: 'scorecard_hash differs from the reviewed scorecard' });
+      if (cmp(D(execCard.score), D(floor)) < 0) cv.push({ code: 'CONVICTION_BELOW_FLOOR', detail: `score ${execCard.score} below floor ${floor}` });
+    } else cv.push({ code: 'SIGNALS_INVALID', detail: 'no signals for a malformed ticker' });
+    gate('Conviction', cv, card ? `score ${execCard.score} ≥ floor ${floor}; hashes match` : '');
+    const mv = [], ctx = { ...syn.snapshot, conviction_score: execCard ? execCard.score : null };
+    const mandates = chain.ok ? activeMandates(vault) : [];
+    for (const m of mandates) for (const r of m.rules) {
+      if (ctx[r.field] == null) { mv.push({ code: 'MISSING_DATA', mandate: m.mandate_id, detail: `${m.mandate_id}: ${r.field} not provided` }); continue; }
+      if (!evalRule(r, ctx[r.field])) mv.push({ code: 'MANDATE_BREACH', mandate: m.mandate_id,
+        detail: `${m.mandate_id} ${describe(r)}; observed ${ctx[r.field]}` });
+    }
+    gate('Mandates', mv, chain.ok ? `${mandates.length} mandates pass` : 'not evaluated: no verified rules to check against', !chain.ok);
+    return { ticker: t, quantity: syn.quantity, snapshot: syn.snapshot, signals: syn.signals, card, execCard, gates, violations: V, verdict: V.length ? 'VETOED' : 'APPROVED' };
+  }
+
+  root.SovereignCore = { canonical, sha, D, str, q, score, synth, hashEntry, verifyChain, activeMandates, audit, MODEL };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+
+<!-- ============ PAGE ============ -->
+<script>
+{
+  const C = window.SovereignCore, $ = id => document.getElementById(id);
+  const ORIGINAL = JSON.parse($('vault-data').textContent);
+  let vault = JSON.parse(JSON.stringify(ORIGINAL));
+  // The head hash as published outside the operators' reach (WORM storage, a signed log).
+  const ANCHOR = ORIGINAL.length ? ORIGINAL[ORIGINAL.length - 1].hash : '0'.repeat(64);
+  let stage = 0;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  const short = h => h.slice(0, 10) + '…' + h.slice(-6);
+
+  // ---------- vault ----------
+  async function drawVault() {
+    const res = await C.verifyChain(vault, ANCHOR), chain = $('chain'); chain.replaceChildren();
+    const g = el('div', 'blk', null); g.setAttribute('role', 'listitem');
+    g.append(Object.assign(el('h3'), { textContent: '' }));
+    g.querySelector('h3').append(el('span', null, 'Genesis'), el('span', null, 'seq −1'));
+    g.append(el('div', 'mid genesis', '0000…0000'), el('div', 'desc', 'The chain starts from a hash of 64 zeros. Every block after it commits to the one before.'));
+    chain.append(g);
+    vault.forEach((e, i) => {
+      const r = res.blocks[i], b = el('div', 'blk' + (r.contentOk ? '' : ' broken') + (r.linkOk ? '' : ' linkbad')); b.setAttribute('role', 'listitem');
+      const h = el('h3'); h.append(el('span', null, e.kind), el('span', null, 'seq ' + e.seq));
+      const rule = e.payload.rules.map(x => x.op === 'between' ? `${x.field} ∈ [${x.value[0]}, ${x.value[1]}]` : `${x.field} ${x.op} ${Number(x.value).toLocaleString('en-US')}`).join(' · ');
+      const dl = el('dl');
+      const row = (k, v, cls, title) => { const dd = el('dd', cls, v); if (title) dd.title = title; dl.append(el('dt', null, k), dd); };
+      row('prev', short(e.prev_hash), r.linkOk ? '' : 'bad', e.prev_hash);
+      row('stored', short(e.hash), '', e.hash);
+      row('rehash', short(r.recomputed), r.contentOk ? 'ok' : 'bad', r.recomputed);
+      row('by', e.operator_id); row('sealed', e.committed_at.slice(0, 10));
+      b.append(h, el('div', 'mid', e.payload.mandate_id), el('div', 'desc', e.payload.description), el('div', 'rule' + (vault !== ORIGINAL && JSON.stringify(e.payload) !== JSON.stringify(ORIGINAL[i].payload) ? ' edited' : ''), rule), dl,
+        el('div', 'verdict ' + (r.contentOk && r.linkOk ? 'ok' : 'bad'), !r.contentOk ? '✗ CONTENT EDITED' : !r.linkOk ? '✗ LINK BROKEN' : '✓ SEALED'));
+      chain.append(b);
+    });
+    const st = $('vault-state'); st.className = 'vault-state' + (res.ok ? '' : ' bad');
+    st.textContent = res.ok ? `✓ ${vault.length} blocks verified · head matches anchor ${short(ANCHOR)}`
+      : res.consistent ? `✗ Chain re-sealed end to end, but its head ${short(res.head)} ≠ anchored ${short(ANCHOR)} · trading refused`
+      : '✗ Chain broken · trading refused (VAULT_INTEGRITY)';
+    $('tamper-note').textContent = STAGE_NOTES[stage];
+    $('head-hash').textContent = res.ok ? short(res.head) : 'BROKEN'; $('head-chip').classList.toggle('bad', !res.ok);
+    return res;
+  }
+  const STAGE_LABELS = ['Tamper 1/3: widen MND-0001 to $3–$250', 'Tamper 2/3: re-seal the edited block', 'Tamper 3/3: re-seal every block after it'];
+  const STAGE_NOTES = ['',
+    'The edited block no longer matches its own seal. Everything downstream refuses to trade.',
+    'The forger re-sealed the block, so its own hash checks out. Now the next block points at a hash that no longer exists.',
+    'Re-sealing every block makes the chain consistent again, but its head no longer matches the head published outside the operators\' reach. Still refused.'];
+  $('tamper').addEventListener('click', async () => {
+    if (stage === 0) { vault[0].payload.rules[0].value = ['3', '250']; vault[0].payload.description = 'Price band: only trade between $3 and $250'; }
+    else if (stage === 1) { vault[0].hash = await C.hashEntry(vault[0]); }
+    else if (stage === 2) { for (let i = 1; i < vault.length; i++) { vault[i].prev_hash = vault[i - 1].hash; vault[i].hash = await C.hashEntry(vault[i]); } }
+    stage++; $('tamper').hidden = stage >= 3; $('tamper').textContent = STAGE_LABELS[stage] || ''; $('restore').hidden = false; await drawVault();
+  });
+  $('restore').addEventListener('click', async () => {
+    vault = JSON.parse(JSON.stringify(ORIGINAL)); stage = 0; $('tamper').hidden = false; $('tamper').textContent = STAGE_LABELS[0]; $('restore').hidden = true; await drawVault();
+  });
+
+  // ---------- ledger ----------
+  const FEED = ['SOFI', 'PLTR', 'RKLB', 'HOOD', 'F', 'NIO', 'RIVN', 'LCID', 'AAL', 'CCL', 'SNAP', 'PINS', 'DKNG', 'PATH', 'AFRM', 'UPST', 'PLUG',
+    'NOK', 'T', 'KEY', 'RF', 'HBAN', 'OPEN', 'SIRI', 'WBD', 'GRAB', 'BBAI', 'SOUN', 'ACHR', 'JOBY'];
+  let n = 0, nv = 0, nok = 0, paused = false, busy = false;
+  async function tick() {
+    if (paused || busy || document.hidden) return; busy = true;
+    try {
+      const t = FEED[n % FEED.length], r = await C.audit({ ticker: t, salt: 'feed-' + n, vault, anchor: ANCHOR }); n++;
+      const v = r.violations[0], now = new Date();
+      const ts = now.toISOString().slice(11, 23);
+      let why;
+      if (!v) why = `conviction ${r.execCard.score} · ${r.card.scorecard_hash.slice(0, 8)}`;
+      else if (v.code === 'MANDATE_BREACH') why = v.detail;
+      else why = v.code + (v.code === 'CONVICTION_BELOW_FLOOR' ? ` ${r.execCard.score} < 60` : '');
+      if (r.violations.length > 1) why += `  +${r.violations.length - 1}`;
+      const row = el('div', 'lrow');
+      row.append(el('span', 't', ts), el('span', 'k', t), el('span', 'why', why), el('span', 'v ' + (v ? 'veto' : 'ok'), v ? 'VETOED' : 'APPROVED'));
+      row.title = r.violations.map(x => x.detail).join('\n') || 'All six gates passed';
+      const rows = $('rows'); rows.prepend(row); while (rows.children.length > 16) rows.lastChild.remove();
+      v ? nv++ : nok++;
+      $('n-total').textContent = n; $('n-veto').textContent = nv; $('n-ok').textContent = nok;
+    } finally { busy = false; }
+  }
+  $('pause').addEventListener('click', () => { paused = !paused; $('pause').textContent = paused ? 'Resume' : 'Pause';
+    $('live').lastChild.textContent = paused ? 'PAUSED' : 'STREAMING'; });
+
+  // ---------- Sober Audit demo ----------
+  const signedTxt = s => s.startsWith('-') ? '−' + s.slice(1) : /^0(\.0+)?$/.test(s) ? s : '+' + s;
+  const cls = s => s.startsWith('-') ? 'n' : /^0(\.0+)?$/.test(s) ? 'z' : 'p';
+  let runId = 0;
+  async function runAudit(ticker) {
+    const id = ++runId, t = ticker.trim().toUpperCase() || 'SOFI';
+    $('tk').value = t;
+    const r = await C.audit({ ticker: t, salt: 'demo', vault, anchor: ANCHOR, halted: $('opt-halt').checked, drift: $('opt-drift').checked });
+    if (id !== runId) return;
+    $('s-tk').textContent = t;
+    $('s-meta').textContent = `BUY ${r.quantity} · limit ${r.snapshot.price} · cap ${Number(r.snapshot.market_cap).toLocaleString('en-US')} · ${C.MODEL} · floor 60`;
+    const stamp = $('stamp'); stamp.className = 'stamp'; stamp.replaceChildren();
+    const steps = $('s-steps'); steps.replaceChildren(); $('s-body').replaceChildren();
+    const lis = r.gates.map((g, i) => { const li = el('li', 'step pending');
+      li.append(el('span', 'n', String(i + 1)), el('span', 'g', g.name), el('span', 'd', '…'), el('span', 's', 'WAIT')); steps.append(li); return li; });
+    for (const [i, g] of r.gates.entries()) {
+      lis[i].className = 'step run'; lis[i].lastChild.textContent = 'CHECK'; await wait(320); if (id !== runId) return;
+      const bad = g.violations.length; lis[i].className = 'step ' + (bad ? 'fail' : g.skipped ? 'skip' : 'pass');
+      lis[i].children[2].textContent = g.detail; lis[i].lastChild.textContent = bad ? 'FAIL' : g.skipped ? 'SKIP' : 'PASS';
+      if (g.name === 'Conviction' && r.execCard) { await drawBars(r, id); if (id !== runId) return; }
+    }
+    await wait(200); if (id !== runId) return;
+    const veto = r.verdict === 'VETOED';
+    stamp.className = 'stamp on ' + (veto ? 'veto' : 'ok');
+    stamp.append(document.createTextNode(r.verdict), el('small', null, veto ? `${r.violations.length} breach${r.violations.length > 1 ? 'es' : ''} · nothing sent` : 'all six gates passed'));
+    stamp.setAttribute('aria-hidden', 'false'); stamp.setAttribute('role', 'status');
+  }
+  async function drawBars(r, id) {
+    const card = r.execCard, body = $('s-body'), bars = el('div', 'bars');
+    body.append(bars);
+    for (const s of card.signals) {
+      const row = el('div', 'bar-row'), lab = el('div', 'lab', s.label); lab.append(el('small', null, `${s.normalized} × ${s.weight} × 50`));
+      const bar = el('div', 'bar'), cap = el('div', 'cap'), fill = el('div', 'fill ' + cls(s.contribution));
+      const capW = Number(s.capacity) / 15 * 50; cap.style.left = (50 - capW) + '%'; cap.style.width = (2 * capW) + '%'; fill.style.width = '0%';
+      bar.append(cap, fill); row.append(lab, bar, el('div', 'c ' + cls(s.contribution), signedTxt(s.contribution)));
+      row.title = s.steps.join('\n'); bars.append(row);
+      await wait(90); if (id !== runId) return;
+      fill.style.width = (Math.abs(Number(s.contribution)) / 15 * 50) + '%';
+    }
+    const sum = el('div', 'sum'); sum.append('50.00 neutral ', ...card.signals.map(s => (s.contribution.startsWith('-') ? '− ' : '+ ') + s.contribution.replace('-', '') + ' '), '= ');
+    sum.append(el('b', null, card.score)); body.append(sum);
+    const hs = el('div', 'hashes'), same = (a, b) => a === b;
+    const add = (k, v, ok) => { hs.append(el('div', 'k', k)); const d = el('div', 'v'); d.append(v + '  ', el('span', ok ? 'ok' : 'bad', ok ? '✓ analyst = executor' : '✗ drift')); hs.append(d); };
+    add('inputs_hash', short(r.execCard.inputs_hash), same(r.card.inputs_hash, r.execCard.inputs_hash));
+    add('scorecard_hash', short(r.execCard.scorecard_hash), same(r.card.scorecard_hash, r.execCard.scorecard_hash));
+    body.append(hs);
+  }
+  $('audit-form').addEventListener('submit', e => { e.preventDefault(); runAudit($('tk').value); });
+  document.querySelectorAll('.chips button').forEach(b => b.addEventListener('click', () => runAudit(b.dataset.t)));
+  ['opt-halt', 'opt-drift'].forEach(i => $(i).addEventListener('change', () => runAudit($('tk').value)));
+
+  // ---------- access form ----------
+  // Set to your intake endpoint (POST, JSON). Left empty, the form says so instead of pretending to send.
+  const ACCESS_ENDPOINT = '';
+  $('access-form').addEventListener('submit', async e => {
+    e.preventDefault(); const f = e.target, msg = $('form-msg');
+    if (!f.checkValidity()) { msg.textContent = 'Name, organization and a valid work email are required.'; return; }
+    if (!ACCESS_ENDPOINT) { msg.textContent = 'Request form is not connected yet. Nothing was sent.'; return; }
+    try { const res = await fetch(ACCESS_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(f))) });
+      msg.textContent = res.ok ? 'Request received. We reply from a GIVEME2STUDIOS address.' : 'The request failed (HTTP ' + res.status + '). Nothing was recorded.';
+    } catch { msg.textContent = 'Could not reach the server. Nothing was sent.'; }
+  });
+
+  // ---------- start ----------
+  (async () => {
+    if (!(window.crypto && crypto.subtle)) { $('vault-state').textContent = 'This page needs HTTPS to compute SHA-256 in your browser.'; return; }
+    await drawVault();
+    for (let i = 0; i < 9; i++) await tick();
+    setInterval(tick, reduce ? 4000 : 1900);
+    runAudit('SOFI');
+  })();
+}
+</script>
 </body>
 </html>
