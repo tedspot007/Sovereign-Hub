@@ -1,0 +1,50 @@
+# Welcome to the Sovereign Hub Pilot Program
+## Institutional Guide to Deterministic AI Governance
+
+Welcome to the inner circle. You have been selected as a pilot partner for the **Sovereign Hub**, the world's first deterministic governance layer for autonomous AI.
+
+Unlike standard AI guardrails, the Sovereign Hub does not "guess" if an action is safe. It employs a **Sober Executor** that verifies every action against an immutable, hash-chained vault of rules. If the math doesn't add up, the action is VETOED. Period.
+
+---
+
+## 🚀 Quick-Start: Your First 60 Minutes
+
+### Step 1: Establish Your Sovereign Identity
+The Hub uses a Zero-Knowledge identity system. Your private keys never leave your machine.
+1. Open your unique **Initiation Page** link.
+2. Enter your invite token.
+3. Generate your Ed25519 key pair.
+4. **CRITICAL**: Download the `.pem` file and store it in a secure location (e.g., an encrypted vault or hardware key). If you lose this file, you lose access to your Hub. There is no "Password Reset."
+
+### Step 2: Connect Your First Agent
+To protect your AI, you must route its critical actions through the Hub.
+- **Python**: Add `@hub.guard("action.name")` to your function.
+- **JavaScript**: Use `await hub.guard("action.name", params)`.
+- **Result**: Your agent now has a "Sober Auditor" watching every move.
+
+### Step 3: Define Your First Mandates
+Go to the **Command Center $\rightarrow$ Rule Builder**.
+- **Example**: If you are a trader, add a rule: `avg_volume_20d >= 1,000,000`.
+- **Example**: If you are a dev, add a rule: `security_scan_passed == true`.
+- These rules are committed to the **Cold Vault** and cannot be altered without a quorum of signatures.
+
+---
+
+## 🛡️ The Pilot Phase: "Shadow Mode"
+
+To ensure your operations are not interrupted, your Hub begins in **Watch Mode**.
+
+1. **Observation**: For the first 7 days, the Hub will not block any actions. It will simply "observe" them.
+2. **The Near-Miss Log**: Every time your AI attempts an action that violates a rule, the Hub logs a **"Potential Veto."**
+3. **The Proof**: At the end of the week, we will review your **Shadow Report** together to see exactly how many catastrophic mistakes the Hub would have stopped.
+4. **The Switch**: Once you are confident in the rules, you click **"Turn Blocking On."** The Hub now becomes the final authority.
+
+---
+
+## ⚖️ Authority Levels
+- **L1 (Sentry)**: Read-only access to the Audit Ledger.
+- **L2 (Governor)**: Can manage L1 members and suggest rule changes.
+- **L3 (Execute)**: Can approve/deny held actions and commit most mandates.
+- **L4 (Sovereign)**: Full authority. Can change the quorum, purge members, and define the Truth Oracles.
+
+**Welcome to the Architecture of Certainty.**
