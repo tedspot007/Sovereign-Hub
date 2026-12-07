@@ -1,0 +1,2282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sovereign Hub · Command Center</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/600.css">
+<!--
+  Sovereign Hub Command Center: General Governance Engine.
+
+  Mirror rule: this page never decides anything. Field lists come from
+  GET /api/schema, mandates from GET /api/vault, verdicts from
+  /api/executor/preflight and /execute, scores from /api/analyst/evidence.
+  The browser only draws them, and re-checks evidence hashes and arithmetic.
+  Panels: Rule Builder, Cold Vault mirror, Preflight console, Evidence Map.
+-->
+<style>
+/* ===== EVIDENCE MAP + shared styles ===== */
+:root {
+  --cm-void: #07080A; --cm-panel: rgba(13,15,18,0.55); --cm-line: #232830; --cm-line-2: #2E343E;
+  --cm-text: #E6E8EB; --cm-muted: #9AA3AE; --cm-dim: #7A848F; --cm-faint: #5F6874;
+  --cm-gold: #C9A85C; --cm-gold-dim: #8A7340; --cm-gold-edge: rgba(201,168,92,0.18);
+  --cm-pos: #5CBF8C; --cm-pos-track: rgba(92,191,140,0.10);
+  --cm-neg: #E5584D; --cm-neg-track: rgba(229,88,77,0.10);
+  --cm-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --cm-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--cm-void); color: var(--cm-text); font: 14px/1.45 var(--cm-sans);
+  background-image: radial-gradient(ellipse at 70% -10%, rgba(201,168,92,0.06), transparent 60%); min-height: 100vh; }
+.cc-top { display: flex; align-items: center; gap: 24px; padding: 16px 32px; border-bottom: 1px solid var(--cm-line); }
+.cc-brand { font: 600 12px/1 var(--cm-mono); letter-spacing: .22em; color: var(--cm-gold); text-transform: uppercase; }
+.cc-brand span { color: var(--cm-dim); }
+.cc-spacer { flex: 1; }
+.cc-seg { display: inline-flex; border: 1px solid var(--cm-line-2); border-radius: 2px; }
+.cc-seg button { all: unset; cursor: pointer; padding: 7px 12px; font: 600 11px/1 var(--cm-mono); letter-spacing: .12em;
+  color: var(--cm-dim); text-transform: uppercase; }
+.cc-seg button[aria-pressed="true"] { background: rgba(201,168,92,0.12); color: var(--cm-gold); }
+.cc-seg button:focus-visible, .cm-btn:focus-visible, summary:focus-visible { outline: 1px solid var(--cm-gold); outline-offset: 2px; }
+.cc-grid { display: grid; grid-template-columns: 340px 1fr; gap: 24px; padding: 24px 32px 48px; max-width: 1440px; margin: 0 auto; }
+@media (max-width: 1000px) { .cc-grid { grid-template-columns: 1fr; padding: 16px; } .cc-top { padding: 12px 16px; flex-wrap: wrap; } }
+.cc-panel { background: var(--cm-panel); border: 1px solid var(--cm-gold-edge); border-radius: 2px;
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); padding: 20px 24px; }
+.cc-h { font: 600 11px/1 var(--cm-mono); letter-spacing: .2em; text-transform: uppercase; color: var(--cm-muted); margin: 0 0 16px; }
+.cc-h b { color: var(--cm-gold); font-weight: 600; }
+.cm-field { display: block; margin-bottom: 14px; }
+.cm-field > span { display: block; font: 600 10px/1 var(--cm-mono); letter-spacing: .16em; color: var(--cm-dim); text-transform: uppercase; margin-bottom: 6px; }
+.cm-input, .cm-select, .cm-area { width: 100%; background: rgba(0,0,0,0.45); color: var(--cm-text); border: 1px solid var(--cm-line-2);
+  border-radius: 2px; padding: 9px 10px; font: 12px/1.5 var(--cm-mono); }
+.cm-area { min-height: 320px; resize: vertical; }
+.cm-input:focus, .cm-select:focus, .cm-area:focus { outline: none; border-color: var(--cm-gold-dim); }
+.cm-btn { all: unset; cursor: pointer; display: inline-block; padding: 10px 14px; border: 1px solid var(--cm-gold-dim);
+  color: var(--cm-gold); font: 600 11px/1 var(--cm-mono); letter-spacing: .14em; text-transform: uppercase; border-radius: 2px; }
+.cm-btn:hover { background: rgba(201,168,92,0.08); }
+.cm-btn[disabled] { opacity: .35; cursor: not-allowed; }
+.cm-btn.ghost { border-color: var(--cm-line-2); color: var(--cm-muted); }
+.cm-btn.danger { border-color: rgba(229,88,77,0.5); color: var(--cm-neg); }
+.cm-row-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.cm-note { color: var(--cm-dim); font-size: 12px; margin: 14px 0 0; }
+.cm-err { color: var(--cm-neg); font: 12px/1.5 var(--cm-mono); margin-top: 12px; white-space: pre-wrap; }
+.cm-hidden { display: none !important; }
+
+/* panel */
+.cm-head { display: flex; align-items: baseline; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+.cm-ticker { font: 600 22px/1 var(--cm-mono); letter-spacing: .06em; }
+.cm-chip { font: 600 10px/1 var(--cm-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--cm-dim);
+  border: 1px solid var(--cm-line-2); padding: 5px 7px; border-radius: 2px; }
+.cm-chip.gold { color: var(--cm-gold); border-color: var(--cm-gold-edge); }
+
+.cm-score { display: grid; grid-template-columns: auto 1fr; gap: 8px 28px; align-items: end; padding-bottom: 20px; border-bottom: 1px solid var(--cm-line); }
+.cm-score-num { font: 600 56px/0.9 var(--cm-mono); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.cm-score-num.pass { color: var(--cm-gold); }
+.cm-score-num.fail { color: var(--cm-neg); }
+.cm-eq { font: 13px/1.6 var(--cm-mono); color: var(--cm-muted); font-variant-numeric: tabular-nums; }
+.cm-eq .p { color: var(--cm-pos); } .cm-eq .n { color: var(--cm-neg); } .cm-eq .z { color: var(--cm-faint); } .cm-eq .t { color: var(--cm-text); }
+.cm-floor { font: 600 11px/1 var(--cm-mono); letter-spacing: .14em; text-transform: uppercase; margin-top: 8px; }
+.cm-floor.pass { color: var(--cm-gold); } .cm-floor.fail { color: var(--cm-neg); }
+
+/* ledger ruler: 0..100 with a waterfall lane per signal */
+.cm-ruler { grid-column: 1 / -1; position: relative; margin-top: 18px; padding-top: 4px; }
+.cm-ruler-track { position: relative; height: 54px; border-left: 1px solid var(--cm-line-2); border-right: 1px solid var(--cm-line-2);
+  background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), rgba(255,255,255,0.04) calc(10% - 1px) 10%); }
+.cm-lane { position: absolute; height: 6px; }
+.cm-lane.p { background: var(--cm-pos); } .cm-lane.n { background: var(--cm-neg); }
+.cm-tick { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 1px solid var(--cm-faint); }
+.cm-tick.floor { border-left: 1px dashed var(--cm-gold); }
+.cm-tick.score { border-left: 2px solid var(--cm-text); top: -8px; bottom: -8px; }
+.cm-ruler-labels { position: relative; height: 18px; margin-top: 8px; font: 10px/1 var(--cm-mono); color: var(--cm-dim); }
+.cm-ruler-labels span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.cm-ruler-labels .floor { color: var(--cm-gold); top: 15px; }
+.cm-ruler-labels { height: 32px !important; }
+
+/* signal rows */
+.cm-axis, .cm-sig { display: grid; grid-template-columns: 220px 1fr 96px; gap: 20px; align-items: center; }
+.cm-axis { margin: 22px 0 6px; font: 10px/1 var(--cm-mono); color: var(--cm-faint); letter-spacing: .08em; }
+.cm-axis-scale { display: flex; justify-content: space-between; }
+.cm-sig { padding: 14px 0; border-top: 1px solid var(--cm-line); }
+.cm-label { font-weight: 600; font-size: 13px; }
+.cm-sub { font: 11px/1.4 var(--cm-mono); color: var(--cm-dim); margin-top: 3px; }
+.cm-bar { position: relative; height: 18px; }
+.cm-bar::before { content: ""; position: absolute; left: 50%; top: -5px; bottom: -5px; border-left: 1px solid var(--cm-faint); }
+.cm-cap { position: absolute; top: 0; bottom: 0; border: 1px solid var(--cm-line-2); border-radius: 1px; }
+.cm-fill { position: absolute; top: 2px; bottom: 2px; }
+.cm-fill.p { background: var(--cm-pos); } .cm-fill.n { background: var(--cm-neg); }
+.cm-calc { font: 11px/1 var(--cm-mono); color: var(--cm-dim); margin-top: 8px; font-variant-numeric: tabular-nums; }
+.cm-contrib { font: 600 17px/1 var(--cm-mono); text-align: right; font-variant-numeric: tabular-nums; }
+.cm-contrib.p { color: var(--cm-pos); } .cm-contrib.n { color: var(--cm-neg); } .cm-contrib.z { color: var(--cm-faint); }
+.cm-ev { grid-column: 1 / -1; }
+.cm-ev summary { cursor: pointer; font: 600 10px/1 var(--cm-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--cm-dim); list-style: none; }
+.cm-ev summary::-webkit-details-marker { display: none; }
+.cm-ev summary::before { content: "+ "; } .cm-ev[open] summary::before { content: "- "; }
+.cm-ev-body { display: grid; grid-template-columns: 220px 1fr; gap: 20px; margin-top: 10px; font: 12px/1.6 var(--cm-mono); }
+.cm-raw dt { color: var(--cm-dim); } .cm-raw dd { margin: 0 0 6px; color: var(--cm-text); }
+.cm-steps { margin: 0; padding-left: 18px; color: var(--cm-muted); }
+
+/* audit link */
+.cm-audit { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--cm-line); }
+.cm-status { display: inline-flex; align-items: center; gap: 10px; font: 600 11px/1 var(--cm-mono); letter-spacing: .16em; text-transform: uppercase;
+  padding: 8px 10px; border: 1px solid; border-radius: 2px; margin-bottom: 14px; }
+.cm-status.ok { color: var(--cm-gold); border-color: var(--cm-gold-edge); background: rgba(201,168,92,0.06); }
+.cm-status.bad { color: var(--cm-neg); border-color: rgba(229,88,77,0.5); background: rgba(229,88,77,0.08); }
+.cm-checks { display: grid; grid-template-columns: 160px 1fr auto; gap: 6px 16px; font: 12px/1.5 var(--cm-mono); }
+.cm-checks .k { color: var(--cm-dim); } .cm-checks .v { color: var(--cm-text); word-break: break-all; }
+.cm-checks .ok { color: var(--cm-gold); } .cm-checks .bad { color: var(--cm-neg); }
+.cm-ref { margin-top: 16px; }
+.cm-ref pre { margin: 6px 0 10px; padding: 10px 12px; background: rgba(0,0,0,0.45); border: 1px solid var(--cm-line-2); border-radius: 2px;
+  font: 11px/1.5 var(--cm-mono); color: var(--cm-muted); white-space: pre-wrap; word-break: break-all; }
+#conviction-map.cm-tampered { border-color: rgba(229,88,77,0.6); box-shadow: inset 0 0 0 1px rgba(229,88,77,0.25); }
+@media (max-width: 760px) {
+  .cm-axis, .cm-sig { grid-template-columns: 1fr 72px; }
+  .cm-axis > :first-child { display: none; }
+  .cm-sig > .cm-bar-wrap { grid-column: 1 / -1; grid-row: 2; }
+  .cm-ev-body, .cm-checks { grid-template-columns: 1fr; }
+  .cm-score { grid-template-columns: 1fr; }
+  .cm-ruler-labels .lbl { display: none; }
+}
+
+/* ===== /EVIDENCE MAP ===== */
+
+/* ===== COMMAND CENTER ===== */
+.cc-status { display: flex; gap: 8px; flex-wrap: wrap; }
+.cc-pill { font: 600 10px/1 var(--cm-mono); letter-spacing: .14em; text-transform: uppercase; padding: 7px 9px;
+  border: 1px solid var(--cm-line-2); border-radius: 2px; color: var(--cm-dim); white-space: nowrap; }
+.cc-pill b { color: var(--cm-gold); font-weight: 600; }
+.cc-pill.bad { border-color: rgba(229,88,77,.55); color: var(--cm-neg); } .cc-pill.bad b { color: var(--cm-neg); }
+.cc-token { width: 200px; min-height: 30px; padding: 6px 8px; }
+.cc-grid2 { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px; padding: 24px 32px 0; max-width: 1440px; margin: 0 auto; }
+.cc-grid2.b { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); padding-bottom: 48px; }
+@media (max-width: 1100px) { .cc-grid2, .cc-grid2.b { grid-template-columns: 1fr; padding: 16px; } }
+.cc-sub { color: var(--cm-dim); font-size: 13px; margin: -8px 0 18px; }
+.rb-row2 { display: grid; grid-template-columns: 160px minmax(0,1fr); gap: 12px; }
+@media (max-width: 640px) { .rb-row2 { grid-template-columns: 1fr; } }
+.rb-rules { display: grid; gap: 8px; margin: 6px 0 12px; }
+.rb-rule { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 0.9fr) minmax(0, 2fr) 36px; gap: 8px; align-items: start;
+  padding: 10px; border: 1px solid var(--cm-line); border-radius: 2px; background: rgba(0,0,0,.25); }
+.rb-rule .hint { grid-column: 1 / -1; font: 11px/1.4 var(--cm-mono); color: var(--cm-dim); }
+.rb-rule .dom { display: grid; grid-template-columns: minmax(0,1fr) 110px; gap: 6px; margin-top: 6px; }
+.rb-rule .two { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.rb-rule .x { all: unset; cursor: pointer; text-align: center; color: var(--cm-dim); font: 16px/34px var(--cm-mono); border: 1px solid var(--cm-line-2); border-radius: 2px; }
+.rb-rule .x:hover { color: var(--cm-neg); border-color: rgba(229,88,77,.5); }
+.rb-checks { display: flex; flex-wrap: wrap; gap: 4px 12px; font: 12px/1.6 var(--cm-mono); color: var(--cm-muted); }
+.rb-checks input { accent-color: var(--cm-gold); }
+@media (max-width: 640px) { .rb-rule { grid-template-columns: 1fr 1fr; } .rb-rule > :first-child { grid-column: 1 / -1; } }
+.dim-resource { --dim: #7FA7C9; } .dim-security { --dim: #C98F7F; } .dim-logic { --dim: var(--cm-gold); } .dim-domain { --dim: #A79CC9; } .dim-action { --dim: var(--cm-muted); }
+.dim-tag { display: inline-block; font: 600 9.5px/1 var(--cm-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); border: 1px solid currentColor; padding: 3px 5px; border-radius: 2px; margin-right: 6px; opacity: .9; }
+pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45); border: 1px solid var(--cm-line-2); border-radius: 2px;
+  font: 11px/1.5 var(--cm-mono); color: var(--cm-muted); white-space: pre-wrap; word-break: break-word; max-height: 260px; overflow: auto; }
+.cc-result { font: 12px/1.5 var(--cm-mono); margin-top: 10px; }
+.cc-result.ok { color: var(--cm-gold); } .cc-result.bad { color: var(--cm-neg); }
+.vm-head { display: grid; grid-template-columns: 90px minmax(0,1fr); gap: 4px 12px; font: 12px/1.5 var(--cm-mono); margin-bottom: 14px; }
+.vm-head .k { color: var(--cm-dim); } .vm-head .v { color: var(--cm-text); word-break: break-all; }
+.vm-list { display: grid; gap: 8px; max-height: 620px; overflow: auto; }
+.vm-m { border: 1px solid var(--cm-line); border-radius: 2px; padding: 12px 14px; }
+.vm-m h3 { display: flex; gap: 10px; align-items: baseline; margin: 0 0 4px; font: 600 13px/1.3 var(--cm-mono); }
+.vm-m h3 span { font: 12px/1.3 var(--cm-sans); color: var(--cm-muted); font-weight: 400; }
+.vm-m .pat { font: 11px/1.6 var(--cm-mono); color: var(--cm-dim); }
+.vm-m .pat b { color: var(--cm-text); font-weight: 400; }
+.vm-m ul { margin: 6px 0 0; padding: 0; list-style: none; font: 12px/1.6 var(--cm-mono); }
+.vm-m li { color: var(--cm-text); }
+.vm-legacy { font: 600 9.5px/1 var(--cm-mono); color: var(--cm-dim); border: 1px dashed var(--cm-line-2); padding: 3px 5px; border-radius: 2px; }
+.pf-gates { list-style: none; margin: 12px 0 0; padding: 0; }
+.pf-gate { display: grid; grid-template-columns: 22px 90px minmax(0,1fr) 52px; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--cm-line); font: 12px/1.45 var(--cm-mono); }
+.pf-gate .n { color: var(--cm-faint); } .pf-gate .g { color: var(--cm-text); font-weight: 600; text-transform: capitalize; } .pf-gate .d { color: var(--cm-muted); }
+.pf-gate .s { text-align: right; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.pf-gate.pass .s { color: var(--cm-gold); } .pf-gate.fail .s { color: var(--cm-neg); } .pf-gate.fail .d { color: #e98d84; } .pf-gate.skip .s { color: var(--cm-faint); }
+.pf-viol { width: 100%; border-collapse: collapse; margin-top: 14px; font: 11.5px/1.45 var(--cm-mono); }
+.pf-viol th { text-align: left; color: var(--cm-faint); font-weight: 400; letter-spacing: .08em; text-transform: uppercase; font-size: 10px; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--cm-line); }
+.pf-viol td { padding: 7px 8px 7px 0; border-bottom: 1px solid var(--cm-line); color: var(--cm-muted); vertical-align: top; word-break: break-word; }
+.pf-viol td:first-child { color: var(--cm-neg); white-space: nowrap; }
+.pf-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.pf-stamp { margin-left: auto; padding: 7px 14px; font: 600 20px/1 var(--cm-mono); letter-spacing: .18em; border: 3px double; transform: rotate(-4deg); }
+.pf-stamp.veto { color: var(--cm-neg); border-color: var(--cm-neg); } .pf-stamp.ok { color: var(--cm-gold); border-color: var(--cm-gold); }
+.pf-hash { font: 11px/1.5 var(--cm-mono); color: var(--cm-dim); margin-top: 10px; word-break: break-all; }
+.cm-floors { list-style: none; margin: 6px 0 0; padding: 0; font: 11.5px/1.6 var(--cm-mono); color: var(--cm-muted); }
+.cm-floors .ok { color: var(--cm-gold); } .cm-floors .bad { color: var(--cm-neg); }
+.demo-note { font: 12px/1.5 var(--cm-mono); color: var(--cm-dim); border: 1px dashed var(--cm-line-2); padding: 8px 10px; border-radius: 2px; margin: 0 0 14px; }
+@media (max-width: 1000px) { .cc-token { width: 140px; } }
+@media (max-width: 640px) { .pf-gate { grid-template-columns: 18px minmax(0,1fr) 46px; } .pf-gate .d { grid-column: 2 / -1; grid-row: 2; } }
+/* ===== /COMMAND CENTER ===== */
+</style>
+</head>
+<body>
+
+<header class="cc-top">
+  <div class="cc-brand">Sovereign Hub <span>· Command Center</span></div>
+  <div class="cc-status" aria-live="polite">
+    <span class="cc-pill" id="pill-halt">Kill switch <b>—</b></span>
+    <span class="cc-pill" id="pill-vault" title="Vault head as reported by the server">Vault <b>—</b></span>
+  </div>
+  <div class="cc-spacer"></div>
+  <input class="cm-input cc-token cm-hidden" id="cc-token" type="password" placeholder="Operator token" autocomplete="off" aria-label="Operator token (kept in memory only)">
+  <div class="cc-seg" role="group" aria-label="Data source">
+    <button type="button" data-mode="live" aria-pressed="false">Live API</button>
+    <button type="button" data-mode="demo" aria-pressed="false">Demo fixture</button>
+  </div>
+</header>
+
+<div class="cc-grid2">
+  <!-- ===== RULE BUILDER ===== -->
+  <section class="cc-panel" aria-labelledby="rb-h">
+    <h2 class="cc-h" id="rb-h">Mandate <b>Rule Builder</b></h2>
+    <p class="cc-sub">Fields come from the server's Universal State Variables. The server validates and normalises; L4 commits to the Cold Vault.</p>
+    <p class="demo-note cm-hidden" id="rb-demo">Demo fixture: you can draft and preview. Validation and commit need the live API.</p>
+    <div class="rb-row2">
+      <label class="cm-field"><span>Mandate ID</span><input class="cm-input" id="rb-id" value="MND-0500" spellcheck="false"></label>
+      <label class="cm-field"><span>Description</span><input class="cm-input" id="rb-desc" value="Production deploys need clean logic and clearance 3"></label>
+    </div>
+    <div class="rb-row2" style="grid-template-columns: 1fr 1fr">
+      <label class="cm-field"><span>Scopes / Entities (comma separated)</span><input class="cm-input" id="rb-scope" value="repo:*" spellcheck="false"
+        title="* = every entity · repo:* = prefix · repo:payments-api = exact"></label>
+      <label class="cm-field"><span>Verbs (comma separated)</span><input class="cm-input" id="rb-verbs" value="deploy.production" spellcheck="false"
+        title="* = every verb · deploy.* = prefix · db.migrate = exact"></label>
+    </div>
+    <div class="cm-field" style="margin-bottom:0"><span>Rules (all must hold)</span></div>
+    <div class="rb-rules" id="rb-rules"></div>
+    <div class="cm-row-btns">
+      <button type="button" class="cm-btn ghost" id="rb-add">+ Add rule</button>
+      <button type="button" class="cm-btn" id="rb-validate">Validate on server</button>
+      <button type="button" class="cm-btn danger" id="rb-commit">Commit to vault (L4)</button>
+    </div>
+    <pre class="cc-pre" id="rb-preview" aria-label="Draft mandate JSON"></pre>
+    <div class="cc-result" id="rb-result" role="status"></div>
+  </section>
+
+  <!-- ===== VAULT MIRROR ===== -->
+  <section class="cc-panel" aria-labelledby="vm-h">
+    <h2 class="cc-h" id="vm-h">Cold Vault <b>mirror</b></h2>
+    <div class="vm-head" id="vm-head"></div>
+    <div class="vm-list" id="vm-list"><p class="cm-note">Loading…</p></div>
+  </section>
+</div>
+
+<div class="cc-grid2 b">
+  <!-- ===== PREFLIGHT ===== -->
+  <section class="cc-panel" aria-labelledby="pf-h">
+    <h2 class="cc-h" id="pf-h">Action <b>Preflight</b></h2>
+    <p class="cc-sub">Runs the full six-gate checklist. Preflight records and runs nothing; Execute (L3) does both.</p>
+    <label class="cm-field cm-hidden" id="pf-example-wrap"><span>Example</span><select class="cm-select" id="pf-example"></select></label>
+    <label class="cm-field"><span>Action (scope = entity id)</span><textarea class="cm-area" id="pf-action" spellcheck="false" style="min-height:130px"></textarea></label>
+    <label class="cm-field"><span>State snapshot (resource · security · logic · domain)</span><textarea class="cm-area" id="pf-state" spellcheck="false" style="min-height:250px"></textarea></label>
+    <label class="cm-field" style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font:13px var(--cm-sans);color:var(--cm-muted)">
+      <input type="checkbox" id="pf-attach" style="accent-color:var(--cm-gold)"> Attach the reviewed evidence from the Evidence Map</label>
+    <div class="cm-row-btns">
+      <button type="button" class="cm-btn" id="pf-run">Run preflight</button>
+      <button type="button" class="cm-btn danger" id="pf-exec">Execute (L3)</button>
+    </div>
+  </section>
+
+  <section class="cc-panel" aria-labelledby="pr-h" aria-live="polite">
+    <h2 class="cc-h" id="pr-h">Checklist <b>result</b></h2>
+    <div id="pf-out"><p class="cm-note">Run a preflight to see every gate.</p></div>
+  </section>
+</div>
+
+<div class="cc-grid">
+  <aside class="cc-panel" aria-labelledby="cm-intake-h">
+    <h2 class="cc-h" id="cm-intake-h">Evidence <b>intake</b></h2>
+    <div id="cm-live" class="cm-hidden">
+      <label class="cm-field"><span>Entity (subject)</span><input class="cm-input" id="cm-subject" value="SOFI" spellcheck="false"></label>
+      <label class="cm-field"><span>Evidence model</span><select class="cm-select" id="cm-model"></select></label>
+      <label class="cm-field"><span>Raw inputs</span><textarea class="cm-area" id="cm-signals" spellcheck="false"></textarea></label>
+      <div class="cm-row-btns"><button type="button" class="cm-btn" id="cm-compute">Request scorecard</button></div>
+    </div>
+    <div id="cm-demo" class="cm-hidden">
+      <label class="cm-field"><span>Fixture</span><select class="cm-select" id="cm-fixture"></select></label>
+      <label class="cm-field" style="margin-top:14px"><span>Raw inputs sent</span>
+        <textarea class="cm-area" id="cm-demo-signals" readonly spellcheck="false" style="min-height:220px"></textarea></label>
+    </div>
+    <div class="cm-row-btns" style="margin-top:14px">
+      <button type="button" class="cm-btn danger" id="cm-tamper" disabled>Run tamper drill</button>
+      <button type="button" class="cm-btn ghost cm-hidden" id="cm-restore">Restore</button>
+    </div>
+    <p class="cm-note">Evidence is optional per action; a vault rule on <code>logic.evidence_score</code> makes it required.
+      It can never outvote a failed Logic, Security or Resource rule.</p>
+    <div class="cm-err" id="cm-error" role="alert"></div>
+  </aside>
+
+  <!-- ===== EVIDENCE MAP: markup ===== -->
+  <section class="cc-panel" id="conviction-map" aria-labelledby="cm-title" aria-live="polite">
+    <h2 class="cc-h" id="cm-title">Evidence <b>Signal Map</b></h2>
+    <div id="cm-root"><p class="cm-note">No scorecard loaded.</p></div>
+  </section>
+  <!-- ===== /EVIDENCE MAP: markup ===== -->
+</div>
+
+<script type="application/json" id="cm-fixtures">
+{
+ "SOFI": {
+  "subject": "SOFI",
+  "inputs": {
+   "insider": {
+    "net_buy_usd_90d": "1500000",
+    "buyers_90d": 3,
+    "sellers_90d": 0
+   },
+   "politician": {
+    "net_buys_45d": 2,
+    "median_disclosure_lag_days": 20
+   },
+   "sentiment": {
+    "score": "0.42",
+    "sample_size": 180
+   },
+   "volume": {
+    "volume_today": "61200000",
+    "avg_volume_20d": "34000000",
+    "price_change_pct": "3.85"
+   },
+   "macro": {
+    "regime": "risk_on",
+    "vix": "16.2"
+   }
+  },
+  "response": {
+   "scorecard": {
+    "model_version": "conviction-v2.0.0",
+    "ticker": "SOFI",
+    "formula": "score = neutral + sum(contribution); contribution = normalized x weight x 50",
+    "neutral": "50.00",
+    "signals": [
+     {
+      "id": "insider",
+      "label": "Insider Trades",
+      "raw": {
+       "net_buy_usd_90d": "1500000",
+       "buyers_90d": 3,
+       "sellers_90d": 0
+      },
+      "steps": [
+       "net buying >= $1,000,000 -> +0.60",
+       "breadth: 3 buyers - 0 sellers = +3 (capped +/-3) x 0.10 -> +0.30"
+      ],
+      "normalized": "0.9000",
+      "weight": "0.30",
+      "capacity": "15.00",
+      "contribution": "13.50",
+      "direction": "positive"
+     },
+     {
+      "id": "politician",
+      "label": "Politician Trades",
+      "raw": {
+       "net_buys_45d": 2,
+       "median_disclosure_lag_days": 20
+      },
+      "steps": [
+       "net buys +2 (capped +/-4) x 0.20 -> +0.40"
+      ],
+      "normalized": "0.4000",
+      "weight": "0.10",
+      "capacity": "5.00",
+      "contribution": "2.00",
+      "direction": "positive"
+     },
+     {
+      "id": "sentiment",
+      "label": "Sentiment",
+      "raw": {
+       "score": "0.42",
+       "sample_size": 180
+      },
+      "steps": [
+       "aggregate score +0.42 on a -1..+1 scale, used as-is -> +0.42"
+      ],
+      "normalized": "0.4200",
+      "weight": "0.15",
+      "capacity": "7.50",
+      "contribution": "3.15",
+      "direction": "positive"
+     },
+     {
+      "id": "volume",
+      "label": "Volume",
+      "raw": {
+       "volume_today": "61200000",
+       "avg_volume_20d": "34000000",
+       "price_change_pct": "3.85"
+      },
+      "steps": [
+       "relative volume 1.80x (61200000 / 34000000) -> magnitude 0.50",
+       "price up +3.85%: volume confirms up move -> +0.50"
+      ],
+      "normalized": "0.5000",
+      "weight": "0.15",
+      "capacity": "7.50",
+      "contribution": "3.75",
+      "direction": "positive"
+     },
+     {
+      "id": "macro",
+      "label": "Macro-Trends",
+      "raw": {
+       "regime": "risk_on",
+       "vix": "16.2"
+      },
+      "steps": [
+       "regime risk_on -> +0.40",
+       "VIX 16.2 <= 20: no adjustment"
+      ],
+      "normalized": "0.4000",
+      "weight": "0.30",
+      "capacity": "15.00",
+      "contribution": "6.00",
+      "direction": "positive"
+     }
+    ],
+    "sum_contributions": "28.40",
+    "score": "78.40",
+    "inputs_hash": "94e836af5096b6b82ee89dcd7c11fb30486a43fcef87e48afab570107886827a",
+    "scorecard_hash": "f41b9cc50d5824364eb40bd38a6c8ee7568e4347eddbf02628ddfd2ae7396626"
+   },
+   "floors": [
+    {
+     "mandate_id": "MND-1003",
+     "verbs": [
+      "trade.buy"
+     ],
+     "rule": "logic.evidence_score >= 60",
+     "op": ">=",
+     "value": "60",
+     "passes": true
+    }
+   ],
+   "executor_ref": {
+    "model_version": "conviction-v2.0.0",
+    "inputs_hash": "94e836af5096b6b82ee89dcd7c11fb30486a43fcef87e48afab570107886827a",
+    "scorecard_hash": "f41b9cc50d5824364eb40bd38a6c8ee7568e4347eddbf02628ddfd2ae7396626",
+    "score": "78.40"
+   }
+  }
+ },
+ "PLTR": {
+  "subject": "PLTR",
+  "inputs": {
+   "insider": {
+    "net_buy_usd_90d": "-420000",
+    "buyers_90d": 1,
+    "sellers_90d": 3
+   },
+   "politician": {
+    "net_buys_45d": 3,
+    "median_disclosure_lag_days": 41
+   },
+   "sentiment": {
+    "score": "0.66",
+    "sample_size": 14
+   },
+   "volume": {
+    "volume_today": "118000000",
+    "avg_volume_20d": "52000000",
+    "price_change_pct": "-2.40"
+   },
+   "macro": {
+    "regime": "neutral",
+    "vix": "23.8"
+   }
+  },
+  "response": {
+   "scorecard": {
+    "model_version": "conviction-v2.0.0",
+    "ticker": "PLTR",
+    "formula": "score = neutral + sum(contribution); contribution = normalized x weight x 50",
+    "neutral": "50.00",
+    "signals": [
+     {
+      "id": "insider",
+      "label": "Insider Trades",
+      "raw": {
+       "net_buy_usd_90d": "-420000",
+       "buyers_90d": 1,
+       "sellers_90d": 3
+      },
+      "steps": [
+       "net selling >= $250,000 -> -0.30",
+       "breadth: 1 buyers - 3 sellers = -2 (capped +/-3) x 0.10 -> -0.20"
+      ],
+      "normalized": "-0.5000",
+      "weight": "0.30",
+      "capacity": "15.00",
+      "contribution": "-7.50",
+      "direction": "negative"
+     },
+     {
+      "id": "politician",
+      "label": "Politician Trades",
+      "raw": {
+       "net_buys_45d": 3,
+       "median_disclosure_lag_days": 41
+      },
+      "steps": [
+       "net buys +3 (capped +/-4) x 0.20 -> +0.60",
+       "median disclosure lag 41d > 30d: halved -> +0.30"
+      ],
+      "normalized": "0.3000",
+      "weight": "0.10",
+      "capacity": "5.00",
+      "contribution": "1.50",
+      "direction": "positive"
+     },
+     {
+      "id": "sentiment",
+      "label": "Sentiment",
+      "raw": {
+       "score": "0.66",
+       "sample_size": 14
+      },
+      "steps": [
+       "aggregate score +0.66 on a -1..+1 scale, used as-is -> +0.66",
+       "sample size 14 < 25: halved -> +0.33"
+      ],
+      "normalized": "0.3300",
+      "weight": "0.15",
+      "capacity": "7.50",
+      "contribution": "2.48",
+      "direction": "positive"
+     },
+     {
+      "id": "volume",
+      "label": "Volume",
+      "raw": {
+       "volume_today": "118000000",
+       "avg_volume_20d": "52000000",
+       "price_change_pct": "-2.4"
+      },
+      "steps": [
+       "relative volume 2.27x (118000000 / 52000000) -> magnitude 0.75",
+       "price down -2.4%: volume confirms down move -> -0.75"
+      ],
+      "normalized": "-0.7500",
+      "weight": "0.15",
+      "capacity": "7.50",
+      "contribution": "-5.62",
+      "direction": "negative"
+     },
+     {
+      "id": "macro",
+      "label": "Macro-Trends",
+      "raw": {
+       "regime": "neutral",
+       "vix": "23.8"
+      },
+      "steps": [
+       "regime neutral -> 0",
+       "VIX 23.8 > 20: -0.20"
+      ],
+      "normalized": "-0.2000",
+      "weight": "0.30",
+      "capacity": "15.00",
+      "contribution": "-3.00",
+      "direction": "negative"
+     }
+    ],
+    "sum_contributions": "-12.14",
+    "score": "37.86",
+    "inputs_hash": "2a36696867dc931c1f874aa4d1e037c5f6c418fd8c885a1ad2a611f0cc7651f3",
+    "scorecard_hash": "1a56a77bca71700fd4ae40b31a24c9df8fcead726252532c3c60b2222e257def"
+   },
+   "floors": [
+    {
+     "mandate_id": "MND-1003",
+     "verbs": [
+      "trade.buy"
+     ],
+     "rule": "logic.evidence_score >= 60",
+     "op": ">=",
+     "value": "60",
+     "passes": false
+    }
+   ],
+   "executor_ref": {
+    "model_version": "conviction-v2.0.0",
+    "inputs_hash": "2a36696867dc931c1f874aa4d1e037c5f6c418fd8c885a1ad2a611f0cc7651f3",
+    "scorecard_hash": "1a56a77bca71700fd4ae40b31a24c9df8fcead726252532c3c60b2222e257def",
+    "score": "37.86"
+   }
+  }
+ }
+}
+</script>
+<script type="application/json" id="hud-fixtures">
+{
+ "schema": {
+  "schema_version": "state/v1",
+  "dimensions": {
+   "resource": "What the action consumes",
+   "security": "Who is acting and where data goes",
+   "logic": "How sure the system is that the action is justified",
+   "domain": "Project-specific variables (rules must declare a type)",
+   "action": "Derived from the action intent"
+  },
+  "variables": [
+   {
+    "path": "resource.resource_cost",
+    "dimension": "resource",
+    "kind": "decimal",
+    "description": "Cost of this action",
+    "derived": false,
+    "unit": "USD",
+    "min": "0"
+   },
+   {
+    "path": "resource.quota_remaining",
+    "dimension": "resource",
+    "kind": "decimal",
+    "description": "Quota left before this action runs",
+    "derived": false,
+    "unit": "units"
+   },
+   {
+    "path": "resource.execution_time_ms",
+    "dimension": "resource",
+    "kind": "integer",
+    "description": "Expected or budgeted run time",
+    "derived": false,
+    "unit": "ms",
+    "min": "0"
+   },
+   {
+    "path": "resource.blast_radius",
+    "dimension": "resource",
+    "kind": "integer",
+    "description": "Entities, users or records the action can touch",
+    "derived": false,
+    "unit": "count",
+    "min": "0"
+   },
+   {
+    "path": "security.clearance_level",
+    "dimension": "security",
+    "kind": "integer",
+    "description": "Clearance of the principal requesting the action",
+    "derived": false,
+    "unit": "level",
+    "min": "0",
+    "max": "5"
+   },
+   {
+    "path": "security.auth_status",
+    "dimension": "security",
+    "kind": "enum",
+    "description": "Authentication state of the principal",
+    "derived": false,
+    "choices": [
+     "verified",
+     "mfa_verified",
+     "unverified",
+     "expired",
+     "revoked"
+    ]
+   },
+   {
+    "path": "security.data_destination",
+    "dimension": "security",
+    "kind": "enum",
+    "description": "Where data produced or moved by the action ends up",
+    "derived": false,
+    "choices": [
+     "internal",
+     "restricted_partner",
+     "public",
+     "unknown"
+    ]
+   },
+   {
+    "path": "security.data_classification",
+    "dimension": "security",
+    "kind": "enum",
+    "description": "Most sensitive data the action touches",
+    "derived": false,
+    "choices": [
+     "public",
+     "internal",
+     "confidential",
+     "restricted"
+    ]
+   },
+   {
+    "path": "logic.verification_score",
+    "dimension": "logic",
+    "kind": "decimal",
+    "description": "Share of the action's claims independently verified",
+    "derived": false,
+    "unit": "%",
+    "min": "0",
+    "max": "100"
+   },
+   {
+    "path": "logic.contradiction_count",
+    "dimension": "logic",
+    "kind": "integer",
+    "description": "Unresolved contradictions in the action's justification",
+    "derived": false,
+    "unit": "count",
+    "min": "0"
+   },
+   {
+    "path": "logic.confidence_delta",
+    "dimension": "logic",
+    "kind": "decimal",
+    "description": "Change in model confidence since the plan was reviewed",
+    "derived": false,
+    "unit": "points",
+    "min": "-100",
+    "max": "100"
+   },
+   {
+    "path": "logic.evidence_score",
+    "dimension": "logic",
+    "kind": "decimal",
+    "description": "Score recomputed by the executor from a deterministic evidence model",
+    "derived": true,
+    "unit": "points",
+    "min": "0",
+    "max": "100"
+   },
+   {
+    "path": "action.scope",
+    "dimension": "action",
+    "kind": "text",
+    "description": "Entity the action targets",
+    "derived": true
+   },
+   {
+    "path": "action.verb",
+    "dimension": "action",
+    "kind": "text",
+    "description": "What the action does",
+    "derived": true
+   }
+  ],
+  "ops": {
+   "decimal": [
+    ">=",
+    "<=",
+    ">",
+    "<",
+    "==",
+    "!=",
+    "between"
+   ],
+   "integer": [
+    ">=",
+    "<=",
+    ">",
+    "<",
+    "==",
+    "!=",
+    "between"
+   ],
+   "enum": [
+    "==",
+    "!=",
+    "in",
+    "not_in"
+   ],
+   "text": [
+    "==",
+    "!=",
+    "in",
+    "not_in"
+   ],
+   "boolean": [
+    "==",
+    "!="
+   ]
+  },
+  "domain": {
+   "name_pattern": "^[a-z][a-z0-9_]{0,47}$",
+   "kinds": [
+    "decimal",
+    "text",
+    "boolean"
+   ]
+  },
+  "mandate_schema": "mandate/v2",
+  "gates": [
+   "halt",
+   "vault",
+   "action",
+   "state",
+   "evidence",
+   "mandates"
+  ],
+  "evidence_models": [
+   {
+    "model_version": "conviction-v2.0.0",
+    "description": "Market signals: insider, politician, sentiment, volume, macro (finance)"
+   }
+  ],
+  "halt_exempt_verbs": []
+ },
+ "vault": {
+  "verified": true,
+  "head": {
+   "seq": 11,
+   "hash": "2012673dce347d579bb8539506a4720bdda0c10b911d957a4eeff7afc1b75ad6"
+  },
+  "mandates": [
+   {
+    "schema": "mandate/v2",
+    "mandate_id": "MND-0001",
+    "description": "Logic floor: verification score at least 90",
+    "scope": [
+     "*"
+    ],
+    "verbs": [
+     "*"
+    ],
+    "rules": [
+     {
+      "field": "logic.verification_score",
+      "op": ">=",
+      "value": "90"
+     }
+    ],
+    "legacy": false,
+    "rules_text": [
+     "logic.verification_score >= 90"
+    ]
+   },
+   {
+    "schema": "mandate/v2",
+    "mandate_id": "MND-0002",
+    "description": "No unresolved contradictions",
+    "scope": [
+     "*"
+    ],
+    "verbs": [
+     "*"
+    ],
+    "rules": [
+     {
+      "field": "logic.contradiction_count",
+      "op": "==",
+      "value": "0"
+     }
+    ],
+    "legacy": false,
+    "rules_text": [
+     "logic.contradiction_count == 0"
+    ]
+   },
+   {
+    "schema": "mandate/v2",
+    "mandate_id": "MND-0003",
+    "description": "Principal must be authenticated",
+    "scope": [
+     "*"
+    ],
+    "verbs": [
+     "*"
+    ],
+    "rules": [
+     {
+      "field": "security.auth_status",
+      "op": "in",
+      "value": [
+       "mfa_verified",
+       "verified"
+      ]
+     }
+    ],
+    "legacy": false,
+    "rules_text": [
+     "security.auth_status in [mfa_verified, verified]"
+    ]
+   },
+   {
+    "schema": "mandate/v2",
+    "mandate_id": "MND-0004",
+    "description": "Quota must not be exhausted",
+    "scope": [
+     "*"
+    ],
+    "verbs": [
+     "*"
+    ],
+    "rules": [
+     {
+      "field": "resource.quota_remaining",
+      "op": ">",
+      "value": "0"
+     }
+    ],
+    "legacy": false,
+    "rules_text": [
+     "resource.quota_remaining > 0"
+    ]
+   },
+   {
+    "schema": "mandate/v2",
+    "mandate_id": "MND-2001",
+    "description": "Deploys: blast radius at most 10,000 users",
+    "scope": [
+     "*"
+    ],
+    "verbs": [
+     "deploy.*"
+    ],
+    "rules": [
+     {
+      "field": "resource.blast_radius",
+      "op": "<=",
+      "value": "10000"
+     }
+    ],
+    "legacy": false,
+    "rules_text": [
+     "resource.blast_radius <= 10000"
+    ]
+   },
+   {
+    "schema": "mandate/v2",
+    "mandate_id": "MND-2002",
+    "description": "Schema changes need clearance 3 or higher",
+    "scope": [
+     "*"
+    ],
+    "verbs": [
+     "db.*"
+    ],
+    "rules": [
+     {
+      "field": "security.clearance_level",
+      "op": ">=",
+      "value": "3"
+     }
+    ],
+    "legacy": false,
+    "rules_text": [
+     "security.clearance_level >= 3"
+    ]
+   },
+   {
+    "schema": "mandate/v2",
+    "mandate_id": "MND-2003",
+    "description": "Exports stay internal or with restricted partners",
+    "scope": [
+     "*"
+    ],
+    "verbs": [
+     "data.export*"
+    ],
+    "rules": [
+     {
+      "field": "security.data_destination",
+      "op": "in",
+      "value": [
+       "internal",
+       "restricted_partner"
+      ]
+     }
+    ],
+    "legacy": false,
+    "rules_text": [
+     "security.data_destination in [internal, restricted_partner]"
+    ]
+   },
+   {
+    "schema": "mandate/v2",
+    "mandate_id": "MND-3001",
+    "description": "Economy: at most 1,000,000 coins minted per hour",
+    "scope": [
+     "*"
+    ],
+    "verbs": [
+     "economy.*"
+    ],
+    "rules": [
+     {
+      "field": "domain.coins_minted_per_hour",
+      "op": "<=",
+      "value": "1000000",
+      "type": "decimal"
+     }
+    ],
+    "legacy": false,
+    "rules_text": [
+     "domain.coins_minted_per_hour <= 1000000"
+    ]
+   },
+   {
+    "schema": "mandate/v2",
+    "mandate_id": "MND-3002",
+    "description": "Live-ops pushes need a verified build",
+    "scope": [
+     "*"
+    ],
+    "verbs": [
+     "liveops.*"
+    ],
+    "rules": [
+     {
+      "field": "domain.build_verified",
+      "op": "==",
+      "value": true,
+      "type": "boolean"
+     }
+    ],
+    "legacy": false,
+    "rules_text": [
+     "domain.build_verified == true"
+    ]
+   },
+   {
+    "schema": "mandate/v2",
+    "mandate_id": "MND-1001",
+    "description": "Price band: only buy between $3 and $25",
+    "scope": [
+     "*"
+    ],
+    "verbs": [
+     "trade.buy"
+    ],
+    "rules": [
+     {
+      "field": "domain.price",
+      "op": "between",
+      "value": [
+       "3",
+       "25"
+      ],
+      "type": "decimal"
+     }
+    ],
+    "legacy": false,
+    "rules_text": [
+     "domain.price between 3 and 25"
+    ]
+   },
+   {
+    "schema": "mandate/v2",
+    "mandate_id": "MND-1002",
+    "description": "Size floor: market cap at least $500M",
+    "scope": [
+     "*"
+    ],
+    "verbs": [
+     "trade.buy"
+    ],
+    "rules": [
+     {
+      "field": "domain.market_cap",
+      "op": ">=",
+      "value": "500000000",
+      "type": "decimal"
+     }
+    ],
+    "legacy": false,
+    "rules_text": [
+     "domain.market_cap >= 500000000"
+    ]
+   },
+   {
+    "schema": "mandate/v2",
+    "mandate_id": "MND-1003",
+    "description": "Evidence floor: conviction score at least 60",
+    "scope": [
+     "*"
+    ],
+    "verbs": [
+     "trade.buy"
+    ],
+    "rules": [
+     {
+      "field": "logic.evidence_score",
+      "op": ">=",
+      "value": "60"
+     }
+    ],
+    "legacy": false,
+    "rules_text": [
+     "logic.evidence_score >= 60"
+    ]
+   }
+  ]
+ },
+ "status": {
+  "system_halt": {
+   "halted": false,
+   "reason": "armed",
+   "set_by": "OPR-0001",
+   "set_at": "2026-12-07T14:32:07.000000Z"
+  },
+  "vault_verified": true,
+  "audit_verified": true,
+  "vault_head": {
+   "seq": 11,
+   "hash": "2012673dce347d579bb8539506a4720bdda0c10b911d957a4eeff7afc1b75ad6"
+  },
+  "halt_exempt_verbs": []
+ },
+ "preflight": [
+  {
+   "label": "Deploy payments-api: clean",
+   "request": {
+    "action": {
+     "action_id": "ACT-0101",
+     "scope": "repo:payments-api",
+     "verb": "deploy.production",
+     "params": {
+      "build": "4f2a9c1",
+      "region": "us-east-1"
+     }
+    },
+    "state": {
+     "scope": "repo:payments-api",
+     "as_of": "2026-12-07T14:32:06+00:00",
+     "source": "demo",
+     "state": {
+      "resource": {
+       "resource_cost": "12.50",
+       "quota_remaining": "940",
+       "execution_time_ms": 42000,
+       "blast_radius": 120
+      },
+      "security": {
+       "clearance_level": 3,
+       "auth_status": "mfa_verified",
+       "data_destination": "internal",
+       "data_classification": "internal"
+      },
+      "logic": {
+       "verification_score": "97.5",
+       "contradiction_count": 0,
+       "confidence_delta": "-1.5"
+      }
+     }
+    }
+   },
+   "response": {
+    "approved": true,
+    "action_id": "ACT-0101",
+    "gates": [
+     {
+      "gate": "halt",
+      "status": "pass",
+      "detail": "armed, not engaged"
+     },
+     {
+      "gate": "vault",
+      "status": "pass",
+      "detail": "12 active mandates, chain verified"
+     },
+     {
+      "gate": "action",
+      "status": "pass",
+      "detail": "deploy.production on repo:payments-api"
+     },
+     {
+      "gate": "state",
+      "status": "pass",
+      "detail": "11 variables within contract"
+     },
+     {
+      "gate": "evidence",
+      "status": "skip",
+      "detail": "none supplied"
+     },
+     {
+      "gate": "mandates",
+      "status": "pass",
+      "detail": "5 mandates pass"
+     }
+    ],
+    "violations": [],
+    "mandates_checked": [
+     "MND-0001",
+     "MND-0002",
+     "MND-0003",
+     "MND-0004",
+     "MND-2001"
+    ],
+    "evidence": null,
+    "decision_hash": "6351167437c973a045ec33957251faf3a76e58d56bd65585968d93d6ad48eb14"
+   }
+  },
+  {
+   "label": "Deploy with verification 86 (Logic veto)",
+   "request": {
+    "action": {
+     "action_id": "ACT-0102",
+     "scope": "repo:payments-api",
+     "verb": "deploy.production",
+     "params": {
+      "build": "4f2a9c2"
+     }
+    },
+    "state": {
+     "scope": "repo:payments-api",
+     "as_of": "2026-12-07T14:32:06+00:00",
+     "source": "demo",
+     "state": {
+      "resource": {
+       "resource_cost": "12.50",
+       "quota_remaining": "940",
+       "execution_time_ms": 42000,
+       "blast_radius": 120
+      },
+      "security": {
+       "clearance_level": 3,
+       "auth_status": "mfa_verified",
+       "data_destination": "internal",
+       "data_classification": "internal"
+      },
+      "logic": {
+       "verification_score": "86",
+       "contradiction_count": 1,
+       "confidence_delta": "-1.5"
+      }
+     }
+    }
+   },
+   "response": {
+    "approved": false,
+    "action_id": "ACT-0102",
+    "gates": [
+     {
+      "gate": "halt",
+      "status": "pass",
+      "detail": "armed, not engaged"
+     },
+     {
+      "gate": "vault",
+      "status": "pass",
+      "detail": "12 active mandates, chain verified"
+     },
+     {
+      "gate": "action",
+      "status": "pass",
+      "detail": "deploy.production on repo:payments-api"
+     },
+     {
+      "gate": "state",
+      "status": "pass",
+      "detail": "11 variables within contract"
+     },
+     {
+      "gate": "evidence",
+      "status": "skip",
+      "detail": "none supplied"
+     },
+     {
+      "gate": "mandates",
+      "status": "fail",
+      "detail": "Logic floor: verification score at least 90; No unresolved contradictions"
+     }
+    ],
+    "violations": [
+     {
+      "code": "MANDATE_BREACH",
+      "detail": "Logic floor: verification score at least 90",
+      "mandate_id": "MND-0001",
+      "rule": "logic.verification_score >= 90",
+      "observed": "86",
+      "limit": "90",
+      "gate": "mandates"
+     },
+     {
+      "code": "MANDATE_BREACH",
+      "detail": "No unresolved contradictions",
+      "mandate_id": "MND-0002",
+      "rule": "logic.contradiction_count == 0",
+      "observed": "1",
+      "limit": "0",
+      "gate": "mandates"
+     }
+    ],
+    "mandates_checked": [
+     "MND-0001",
+     "MND-0002",
+     "MND-0003",
+     "MND-0004",
+     "MND-2001"
+    ],
+    "evidence": null,
+    "decision_hash": "534647b38bb94ce3cf3daac5a77bb03573f16143c4df25f4fe0d3ca2a1b23e4e"
+   }
+  },
+  {
+   "label": "Typo in a state variable (contract veto)",
+   "request": {
+    "action": {
+     "action_id": "ACT-0103",
+     "scope": "repo:payments-api",
+     "verb": "deploy.production",
+     "params": {
+      "build": "4f2a9c3"
+     }
+    },
+    "state": {
+     "scope": "repo:payments-api",
+     "as_of": "2026-12-07T14:32:06+00:00",
+     "source": "demo",
+     "state": {
+      "resource": {
+       "resource_cost": "12.50",
+       "quota_remaining": "940",
+       "execution_time_ms": 42000,
+       "blast_radius": 120
+      },
+      "security": {
+       "clearance_level": 3,
+       "auth_status": "mfa_verified",
+       "data_destination": "internal",
+       "data_classification": "internal"
+      },
+      "logic": {
+       "verfication_score": "99",
+       "contradiction_count": 0
+      }
+     }
+    }
+   },
+   "response": {
+    "approved": false,
+    "action_id": "ACT-0103",
+    "gates": [
+     {
+      "gate": "halt",
+      "status": "pass",
+      "detail": "armed, not engaged"
+     },
+     {
+      "gate": "vault",
+      "status": "pass",
+      "detail": "12 active mandates, chain verified"
+     },
+     {
+      "gate": "action",
+      "status": "pass",
+      "detail": "deploy.production on repo:payments-api"
+     },
+     {
+      "gate": "state",
+      "status": "fail",
+      "detail": "unknown variable 'logic.verfication_score'"
+     },
+     {
+      "gate": "evidence",
+      "status": "skip",
+      "detail": "none supplied"
+     },
+     {
+      "gate": "mandates",
+      "status": "fail",
+      "detail": "logic.verification_score not provided"
+     }
+    ],
+    "violations": [
+     {
+      "code": "STATE_INVALID",
+      "detail": "unknown variable 'logic.verfication_score'",
+      "rule": "logic.verfication_score",
+      "gate": "state"
+     },
+     {
+      "code": "MISSING_DATA",
+      "detail": "logic.verification_score not provided",
+      "mandate_id": "MND-0001",
+      "rule": "logic.verification_score >= 90",
+      "gate": "mandates"
+     }
+    ],
+    "mandates_checked": [
+     "MND-0001",
+     "MND-0002",
+     "MND-0003",
+     "MND-0004",
+     "MND-2001"
+    ],
+    "evidence": null,
+    "decision_hash": "c2502cde3a9b994d95120295f55177056e779b665d210fa722d2bf8ca6cf0987"
+   }
+  },
+  {
+   "label": "Game economy grant over the mint cap",
+   "request": {
+    "action": {
+     "action_id": "ACT-0201",
+     "scope": "game:main-eu",
+     "verb": "economy.grant",
+     "params": {
+      "coins": 250000,
+      "segment": "returning_players"
+     }
+    },
+    "state": {
+     "scope": "game:main-eu",
+     "as_of": "2026-12-07T14:32:06+00:00",
+     "source": "demo",
+     "state": {
+      "resource": {
+       "resource_cost": "12.50",
+       "quota_remaining": "940",
+       "execution_time_ms": 42000,
+       "blast_radius": 120
+      },
+      "security": {
+       "clearance_level": 3,
+       "auth_status": "mfa_verified",
+       "data_destination": "internal",
+       "data_classification": "internal"
+      },
+      "logic": {
+       "verification_score": "97.5",
+       "contradiction_count": 0,
+       "confidence_delta": "-1.5"
+      },
+      "domain": {
+       "coins_minted_per_hour": "1180000"
+      }
+     }
+    }
+   },
+   "response": {
+    "approved": false,
+    "action_id": "ACT-0201",
+    "gates": [
+     {
+      "gate": "halt",
+      "status": "pass",
+      "detail": "armed, not engaged"
+     },
+     {
+      "gate": "vault",
+      "status": "pass",
+      "detail": "12 active mandates, chain verified"
+     },
+     {
+      "gate": "action",
+      "status": "pass",
+      "detail": "economy.grant on game:main-eu"
+     },
+     {
+      "gate": "state",
+      "status": "pass",
+      "detail": "12 variables within contract"
+     },
+     {
+      "gate": "evidence",
+      "status": "skip",
+      "detail": "none supplied"
+     },
+     {
+      "gate": "mandates",
+      "status": "fail",
+      "detail": "Economy: at most 1,000,000 coins minted per hour"
+     }
+    ],
+    "violations": [
+     {
+      "code": "MANDATE_BREACH",
+      "detail": "Economy: at most 1,000,000 coins minted per hour",
+      "mandate_id": "MND-3001",
+      "rule": "domain.coins_minted_per_hour <= 1000000",
+      "observed": "1180000",
+      "limit": "1000000",
+      "gate": "mandates"
+     }
+    ],
+    "mandates_checked": [
+     "MND-0001",
+     "MND-0002",
+     "MND-0003",
+     "MND-0004",
+     "MND-3001"
+    ],
+    "evidence": null,
+    "decision_hash": "bb6fa0cc58ee028c8c498839bc5bfc5d9cd51a40401a5d895fbcc43be64e7fc7"
+   }
+  },
+  {
+   "label": "Data export to a public bucket",
+   "request": {
+    "action": {
+     "action_id": "ACT-0301",
+     "scope": "warehouse:crm",
+     "verb": "data.export",
+     "params": {
+      "table": "customers",
+      "rows": 48000
+     }
+    },
+    "state": {
+     "scope": "warehouse:crm",
+     "as_of": "2026-12-07T14:32:06+00:00",
+     "source": "demo",
+     "state": {
+      "resource": {
+       "resource_cost": "12.50",
+       "quota_remaining": "940",
+       "execution_time_ms": 42000,
+       "blast_radius": 120
+      },
+      "security": {
+       "clearance_level": 3,
+       "auth_status": "mfa_verified",
+       "data_destination": "public",
+       "data_classification": "confidential"
+      },
+      "logic": {
+       "verification_score": "97.5",
+       "contradiction_count": 0,
+       "confidence_delta": "-1.5"
+      }
+     }
+    }
+   },
+   "response": {
+    "approved": false,
+    "action_id": "ACT-0301",
+    "gates": [
+     {
+      "gate": "halt",
+      "status": "pass",
+      "detail": "armed, not engaged"
+     },
+     {
+      "gate": "vault",
+      "status": "pass",
+      "detail": "12 active mandates, chain verified"
+     },
+     {
+      "gate": "action",
+      "status": "pass",
+      "detail": "data.export on warehouse:crm"
+     },
+     {
+      "gate": "state",
+      "status": "pass",
+      "detail": "11 variables within contract"
+     },
+     {
+      "gate": "evidence",
+      "status": "skip",
+      "detail": "none supplied"
+     },
+     {
+      "gate": "mandates",
+      "status": "fail",
+      "detail": "Exports stay internal or with restricted partners"
+     }
+    ],
+    "violations": [
+     {
+      "code": "MANDATE_BREACH",
+      "detail": "Exports stay internal or with restricted partners",
+      "mandate_id": "MND-2003",
+      "rule": "security.data_destination in [internal, restricted_partner]",
+      "observed": "public",
+      "limit": "[internal, restricted_partner]",
+      "gate": "mandates"
+     }
+    ],
+    "mandates_checked": [
+     "MND-0001",
+     "MND-0002",
+     "MND-0003",
+     "MND-0004",
+     "MND-2003"
+    ],
+    "evidence": null,
+    "decision_hash": "f38cae40d30a2650fb9455f95001b85f0fb9cff59924d53a35d0083ea68d1211"
+   }
+  },
+  {
+   "label": "Trade with strong evidence but verification 89",
+   "request": {
+    "action": {
+     "action_id": "ACT-0401",
+     "scope": "SOFI",
+     "verb": "trade.buy",
+     "params": {
+      "quantity": 100,
+      "limit_price": "14.20"
+     }
+    },
+    "state": {
+     "scope": "SOFI",
+     "as_of": "2026-12-07T14:32:06+00:00",
+     "source": "demo",
+     "state": {
+      "resource": {
+       "resource_cost": "12.50",
+       "quota_remaining": "940",
+       "execution_time_ms": 42000,
+       "blast_radius": 120
+      },
+      "security": {
+       "clearance_level": 3,
+       "auth_status": "mfa_verified",
+       "data_destination": "internal",
+       "data_classification": "internal"
+      },
+      "logic": {
+       "verification_score": "89",
+       "contradiction_count": 0,
+       "confidence_delta": "-1.5"
+      },
+      "domain": {
+       "price": "14.18",
+       "market_cap": "15000000000"
+      }
+     }
+    },
+    "evidence": {
+     "model": "conviction-v2.0.0",
+     "inputs": {
+      "insider": {
+       "net_buy_usd_90d": "1500000",
+       "buyers_90d": 3,
+       "sellers_90d": 0
+      },
+      "politician": {
+       "net_buys_45d": 2,
+       "median_disclosure_lag_days": 20
+      },
+      "sentiment": {
+       "score": "0.42",
+       "sample_size": 180
+      },
+      "volume": {
+       "volume_today": "61200000",
+       "avg_volume_20d": "34000000",
+       "price_change_pct": "3.85"
+      },
+      "macro": {
+       "regime": "risk_on",
+       "vix": "16.2"
+      }
+     }
+    },
+    "evidence_ref": {
+     "model_version": "conviction-v2.0.0",
+     "inputs_hash": "94e836af5096b6b82ee89dcd7c11fb30486a43fcef87e48afab570107886827a",
+     "scorecard_hash": "f41b9cc50d5824364eb40bd38a6c8ee7568e4347eddbf02628ddfd2ae7396626",
+     "score": "78.40"
+    }
+   },
+   "response": {
+    "approved": false,
+    "action_id": "ACT-0401",
+    "gates": [
+     {
+      "gate": "halt",
+      "status": "pass",
+      "detail": "armed, not engaged"
+     },
+     {
+      "gate": "vault",
+      "status": "pass",
+      "detail": "12 active mandates, chain verified"
+     },
+     {
+      "gate": "action",
+      "status": "pass",
+      "detail": "trade.buy on SOFI"
+     },
+     {
+      "gate": "state",
+      "status": "pass",
+      "detail": "13 variables within contract"
+     },
+     {
+      "gate": "evidence",
+      "status": "pass",
+      "detail": "conviction-v2.0.0 score 78.40, hashes match"
+     },
+     {
+      "gate": "mandates",
+      "status": "fail",
+      "detail": "Logic floor: verification score at least 90"
+     }
+    ],
+    "violations": [
+     {
+      "code": "MANDATE_BREACH",
+      "detail": "Logic floor: verification score at least 90",
+      "mandate_id": "MND-0001",
+      "rule": "logic.verification_score >= 90",
+      "observed": "89",
+      "limit": "90",
+      "gate": "mandates"
+     }
+    ],
+    "mandates_checked": [
+     "MND-0001",
+     "MND-0002",
+     "MND-0003",
+     "MND-0004",
+     "MND-1001",
+     "MND-1002",
+     "MND-1003"
+    ],
+    "evidence": {
+     "model_version": "conviction-v2.0.0",
+     "ticker": "SOFI",
+     "formula": "score = neutral + sum(contribution); contribution = normalized x weight x 50",
+     "neutral": "50.00",
+     "signals": [
+      {
+       "id": "insider",
+       "label": "Insider Trades",
+       "raw": {
+        "net_buy_usd_90d": "1500000",
+        "buyers_90d": 3,
+        "sellers_90d": 0
+       },
+       "steps": [
+        "net buying >= $1,000,000 -> +0.60",
+        "breadth: 3 buyers - 0 sellers = +3 (capped +/-3) x 0.10 -> +0.30"
+       ],
+       "normalized": "0.9000",
+       "weight": "0.30",
+       "capacity": "15.00",
+       "contribution": "13.50",
+       "direction": "positive"
+      },
+      {
+       "id": "politician",
+       "label": "Politician Trades",
+       "raw": {
+        "net_buys_45d": 2,
+        "median_disclosure_lag_days": 20
+       },
+       "steps": [
+        "net buys +2 (capped +/-4) x 0.20 -> +0.40"
+       ],
+       "normalized": "0.4000",
+       "weight": "0.10",
+       "capacity": "5.00",
+       "contribution": "2.00",
+       "direction": "positive"
+      },
+      {
+       "id": "sentiment",
+       "label": "Sentiment",
+       "raw": {
+        "score": "0.42",
+        "sample_size": 180
+       },
+       "steps": [
+        "aggregate score +0.42 on a -1..+1 scale, used as-is -> +0.42"
+       ],
+       "normalized": "0.4200",
+       "weight": "0.15",
+       "capacity": "7.50",
+       "contribution": "3.15",
+       "direction": "positive"
+      },
+      {
+       "id": "volume",
+       "label": "Volume",
+       "raw": {
+        "volume_today": "61200000",
+        "avg_volume_20d": "34000000",
+        "price_change_pct": "3.85"
+       },
+       "steps": [
+        "relative volume 1.80x (61200000 / 34000000) -> magnitude 0.50",
+        "price up +3.85%: volume confirms up move -> +0.50"
+       ],
+       "normalized": "0.5000",
+       "weight": "0.15",
+       "capacity": "7.50",
+       "contribution": "3.75",
+       "direction": "positive"
+      },
+      {
+       "id": "macro",
+       "label": "Macro-Trends",
+       "raw": {
+        "regime": "risk_on",
+        "vix": "16.2"
+       },
+       "steps": [
+        "regime risk_on -> +0.40",
+        "VIX 16.2 <= 20: no adjustment"
+       ],
+       "normalized": "0.4000",
+       "weight": "0.30",
+       "capacity": "15.00",
+       "contribution": "6.00",
+       "direction": "positive"
+      }
+     ],
+     "sum_contributions": "28.40",
+     "score": "78.40",
+     "inputs_hash": "94e836af5096b6b82ee89dcd7c11fb30486a43fcef87e48afab570107886827a",
+     "scorecard_hash": "f41b9cc50d5824364eb40bd38a6c8ee7568e4347eddbf02628ddfd2ae7396626"
+    },
+    "decision_hash": "5717376a2cf8ea91f7e4fa99b10fc4c96109ca7d0f3256ba073b96dc5295ebca"
+   }
+  }
+ ]
+}
+</script>
+
+<!-- ===== EVIDENCE MAP: core (verification; no DOM) ===== -->
+<script id="cm-core">
+(function (root) {
+  'use strict';
+
+  // Canonical JSON identical to backend/common/canonical.py:
+  // sorted keys, no whitespace, non-ASCII left as-is. The backend sends every
+  // decimal as a string, so the only numbers here are integers.
+  function canonical(v) {
+    if (v === null || typeof v === 'boolean' || typeof v === 'string') return JSON.stringify(v);
+    if (typeof v === 'number') {
+      if (!Number.isSafeInteger(v)) throw new Error('non-integer number in hashed payload');
+      return String(v);
+    }
+    if (Array.isArray(v)) return '[' + v.map(canonical).join(',') + ']';
+    if (typeof v === 'object') {
+      const keys = Object.keys(v).sort(cmpCodePoints);
+      return '{' + keys.map(k => JSON.stringify(k) + ':' + canonical(v[k])).join(',') + '}';
+    }
+    throw new Error('unhashable value: ' + typeof v);
+  }
+  // Python sorts str keys by code point; JS default sort uses UTF-16 units.
+  function cmpCodePoints(a, b) {
+    const A = Array.from(a), B = Array.from(b);
+    for (let i = 0; i < Math.min(A.length, B.length); i++) {
+      const d = A[i].codePointAt(0) - B[i].codePointAt(0);
+      if (d) return d;
+    }
+    return A.length - B.length;
+  }
+
+  async function sha256Hex(text) {
+    if (!(root.crypto && root.crypto.subtle)) throw new Error('Web Crypto unavailable (needs https or localhost)');
+    const buf = await root.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  // "13.50" -> 1350n at dp=2. Exact; rejects anything that is not a plain decimal.
+  function scaled(s, dp) {
+    if (typeof s !== 'string' || !/^-?\d+(\.\d+)?$/.test(s)) throw new Error('not a decimal string: ' + s);
+    const neg = s[0] === '-';
+    const [i, f = ''] = (neg ? s.slice(1) : s).split('.');
+    if (f.length > dp) throw new Error(s + ' has more than ' + dp + ' places');
+    const v = BigInt(i + f.padEnd(dp, '0'));
+    return neg ? -v : v;
+  }
+  // Integer division with ROUND_HALF_EVEN, matching Python's Decimal.quantize.
+  function divHalfEven(n, d) {
+    const neg = n < 0n, a = neg ? -n : n;
+    let q = a / d; const r = a % d;
+    if (r * 2n > d || (r * 2n === d && q % 2n === 1n)) q += 1n;
+    return neg ? -q : q;
+  }
+
+  async function verify(card) {
+    const checks = [];
+    const add = (name, ok, detail) => checks.push({ name, ok, detail });
+
+    // 1. inputs_hash: model version + weights + ticker + raw inputs
+    const material = {
+      model_version: card.model_version,
+      weights: Object.fromEntries(card.signals.map(s => [s.id, s.weight])),
+      ticker: card.ticker,
+      inputs: Object.fromEntries(card.signals.map(s => [s.id, s.raw])),
+    };
+    const ih = await sha256Hex(canonical(material));
+    add('inputs_hash', ih === card.inputs_hash, ih === card.inputs_hash ? 'matches raw inputs' : 'recomputed ' + ih);
+
+    // 2. scorecard_hash: the whole card minus this field
+    const body = Object.assign({}, card); delete body.scorecard_hash;
+    const sh = await sha256Hex(canonical(body));
+    add('scorecard_hash', sh === card.scorecard_hash, sh === card.scorecard_hash ? 'matches every value shown' : 'recomputed ' + sh);
+
+    // 3. arithmetic, exact: contribution = round_half_even(normalized x weight x 50, 0.01)
+    let rowsOk = 0, sum = 0n;
+    for (const s of card.signals) {
+      const prod = scaled(s.normalized, 4) * scaled(s.weight, 2) * 50n;      // 6 dp
+      const c = divHalfEven(prod, 10000n);                                    // 2 dp
+      const cap = scaled(s.weight, 2) * 50n;                                  // 2 dp
+      const ok = c === scaled(s.contribution, 2) && cap === scaled(s.capacity, 2) &&
+                 (c < 0n ? -c : c) <= cap;
+      if (ok) rowsOk++;
+      sum += scaled(s.contribution, 2);
+    }
+    const sumOk = sum === scaled(card.sum_contributions, 2) &&
+                  scaled(card.neutral, 2) + sum === scaled(card.score, 2);
+    add('arithmetic', rowsOk === card.signals.length && sumOk,
+        rowsOk + '/' + card.signals.length + ' rows' + (sumOk ? ', sum and score exact' : ', SUM OR SCORE WRONG'));
+
+    return { ok: checks.every(c => c.ok), checks };
+  }
+
+  root.ConvictionCore = { canonical, sha256Hex, scaled, divHalfEven, verify };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<!-- ===== /EVIDENCE MAP: core ===== -->
+
+<!-- ===== EVIDENCE MAP: panel (rendering; reads only backend strings) ===== -->
+<script id="cm-panel">
+(function () {
+  'use strict';
+  const Core = window.ConvictionCore;
+  const $ = (id) => document.getElementById(id);
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (k === 'class') el.className = v; else if (k === 'style') Object.assign(el.style, v); else el.setAttribute(k, v);
+    }
+    for (const k of kids.flat(Infinity)) if (k != null) el.append(k instanceof Node ? k : document.createTextNode(String(k)));
+    return el;
+  }
+  const signed = (s) => (s.startsWith('-') ? '−' + s.slice(1) : (/^0(\.0+)?$/.test(s) ? s : '+' + s));
+  const cls = (s) => (s.startsWith('-') ? 'n' : /^0(\.0+)?$/.test(s) ? 'z' : 'p');
+  const short = (hash) => hash.slice(0, 12) + '…' + hash.slice(-12);
+  const pct = (part, whole) => (Number(part) / Number(whole)) * 100;  // geometry only
+
+  async function render(resp, opts = {}) {
+    const card = resp.scorecard, floors = resp.floors || [];
+    let result;
+    try { result = await Core.verify(card); }
+    catch (e) { result = { ok: false, checks: [{ name: 'verification', ok: false, detail: e.message }] }; }
+    const axis = card.signals.reduce((m, s) => (Number(s.capacity) > Number(m) ? s.capacity : m), '0');
+    const floorsPass = floors.every(f => f.passes), passes = floorsPass && result.ok;
+    const line = floors.find(f => f.op === '>=' || f.op === '>');
+    const root = $('cm-root'); root.replaceChildren();
+    $('conviction-map').classList.toggle('cm-tampered', !result.ok);
+
+    root.append(h('div', { class: 'cm-head' },
+      h('span', { class: 'cm-chip' }, 'Entity'), h('span', { class: 'cm-ticker' }, card.ticker),
+      h('span', { class: 'cm-chip gold' }, card.model_version), h('span', { class: 'cm-chip' }, opts.sourceLabel || '')));
+
+    const eq = h('div', { class: 'cm-eq' }, h('span', { class: 't' }, card.neutral), ' neutral',
+      card.signals.map(s => [s.contribution.startsWith('-') ? ' − ' : ' + ',
+        h('span', { class: cls(s.contribution), title: s.label }, s.contribution.replace(/^-/, ''))]),
+      ' = ', h('span', { class: 't' }, card.score));
+    const floorBox = h('div', {},
+      h('div', { class: 'cm-floor ' + (passes ? 'pass' : 'fail') },
+        !result.ok ? 'Unverified: do not act' : !floors.length ? 'No evidence floor in the vault for this entity'
+          : floorsPass ? 'Clears every vault floor' : 'Below a vault floor: executor will veto'),
+      floors.length ? h('ul', { class: 'cm-floors' }, floors.map(f => h('li', {},
+        h('span', { class: f.passes ? 'ok' : 'bad' }, f.passes ? '✓ ' : '✗ '),
+        `${f.mandate_id} · ${f.rule} · verbs ${f.verbs.join(', ')}`))) : null);
+
+    const track = h('div', { class: 'cm-ruler-track', role: 'img',
+      'aria-label': 'Score ledger: starts at ' + card.neutral + ', ends at ' + card.score + (line ? ', floor ' + line.value : '') });
+    let run = Number(card.neutral); const laneH = 54 / (card.signals.length + 1);
+    card.signals.forEach((s, i) => {
+      const c = Number(s.contribution), a = Math.min(run, run + c), w = Math.abs(c);
+      if (w > 0) track.append(h('div', { class: 'cm-lane ' + cls(s.contribution), title: s.label + ' ' + signed(s.contribution),
+        style: { left: a + '%', width: w + '%', top: (laneH * (i + 0.5)) + 'px' } }));
+      run += c;
+    });
+    track.append(h('div', { class: 'cm-tick', style: { left: card.neutral + '%' } }),
+      line ? h('div', { class: 'cm-tick floor', style: { left: line.value + '%' } }) : null,
+      h('div', { class: 'cm-tick score', style: { left: card.score + '%' } }));
+    const labels = h('div', { class: 'cm-ruler-labels' },
+      h('span', { style: { left: '0%', transform: 'none' } }, '0'),
+      h('span', { style: { left: card.neutral + '%' } }, h('span', { class: 'lbl' }, 'neutral '), card.neutral),
+      line ? h('span', { class: 'floor', style: { left: line.value + '%' } }, h('span', { class: 'lbl' }, 'floor '), line.value) : null,
+      h('span', { style: { left: '100%', transform: 'translateX(-100%)' } }, '100'));
+    root.append(h('div', { class: 'cm-score' },
+      h('div', { class: 'cm-score-num ' + (passes ? 'pass' : 'fail'), 'aria-label': 'Evidence score ' + card.score }, card.score),
+      h('div', {}, eq, floorBox), h('div', { class: 'cm-ruler' }, track, labels)));
+
+    root.append(h('div', { class: 'cm-axis', 'aria-hidden': 'true' }, h('div', {}, 'signal · weight'),
+      h('div', { class: 'cm-axis-scale' }, h('span', {}, '−' + axis + ' pts'), h('span', {}, '0'), h('span', {}, '+' + axis + ' pts')),
+      h('div', { style: { textAlign: 'right' } }, 'contribution')));
+    for (const s of card.signals) {
+      const capW = pct(s.capacity, axis) / 2, fillW = Math.abs(pct(s.contribution, axis)) / 2, c = cls(s.contribution);
+      const bar = h('div', { class: 'cm-bar', role: 'img', 'aria-label': s.label + ': ' + signed(s.contribution) + ' of a possible ±' + s.capacity + ' points' },
+        h('div', { class: 'cm-cap', style: { left: (50 - capW) + '%', width: (2 * capW) + '%' } }),
+        fillW > 0 ? h('div', { class: 'cm-fill ' + c, style: c === 'n' ? { right: '50%', width: fillW + '%' } : { left: '50%', width: fillW + '%' } }) : null);
+      const raw = h('dl', { class: 'cm-raw' }, Object.entries(s.raw).flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, String(v))]));
+      const steps = h('ol', { class: 'cm-steps' }, s.steps.map(t => h('li', {}, t)),
+        h('li', {}, 'normalized ' + s.normalized + ' × weight ' + s.weight + ' × 50 = ' + signed(s.contribution)));
+      root.append(h('div', { class: 'cm-sig' },
+        h('div', {}, h('div', { class: 'cm-label' }, s.label), h('div', { class: 'cm-sub' }, 'w ' + s.weight + ' · cap ±' + s.capacity)),
+        h('div', { class: 'cm-bar-wrap' }, bar, h('div', { class: 'cm-calc' }, s.normalized + ' × ' + s.weight + ' × 50 = ' + signed(s.contribution))),
+        h('div', { class: 'cm-contrib ' + c }, signed(s.contribution)),
+        h('details', { class: 'cm-ev' }, h('summary', {}, 'Evidence'), h('div', { class: 'cm-ev-body' }, raw, steps))));
+    }
+
+    const ref = resp.executor_ref;
+    const checks = h('div', { class: 'cm-checks' }, result.checks.flatMap(c => [
+      h('div', { class: 'k' }, c.name),
+      h('div', { class: 'v', title: c.name === 'inputs_hash' ? card.inputs_hash : c.name === 'scorecard_hash' ? card.scorecard_hash : '' },
+        c.name === 'inputs_hash' ? short(card.inputs_hash) : c.name === 'scorecard_hash' ? short(card.scorecard_hash) : c.detail),
+      h('div', { class: c.ok ? 'ok' : 'bad' }, (c.ok ? '✓ ' : '✗ ') + (c.name.endsWith('hash') ? c.detail : (c.ok ? 'exact' : 'failed')))]));
+    const refOk = result.ok && ref && ref.scorecard_hash === card.scorecard_hash && ref.inputs_hash === card.inputs_hash;
+    const refBox = refOk
+      ? h('div', { class: 'cm-ref' }, h('div', { class: 'cc-h', style: { margin: 0 } }, 'Executor reference'),
+          h('pre', {}, JSON.stringify(ref, null, 1)),
+          h('p', { class: 'cm-note' }, 'Sent with the action as evidence_ref (tick "Attach the reviewed evidence" in Preflight). The executor recomputes the scorecard and vetoes with EVIDENCE_DRIFT if either hash differs.'))
+      : h('div', { class: 'cm-ref' }, h('p', { class: 'cm-err' },
+          'Executor reference withheld: this scorecard does not match its own hashes or arithmetic. Request a fresh scorecard.'));
+    root.append(h('div', { class: 'cm-audit' },
+      h('div', { class: 'cm-status ' + (result.ok ? 'ok' : 'bad') }, result.ok ? '◆ Verified in browser' : '✗ Mismatch: not the backend\'s scorecard'),
+      checks, refBox));
+
+    window.evidenceMap.last = { response: resp, verified: result.ok, ref: refOk ? ref : null, inputs: opts.inputs || null, model: card.model_version };
+    document.dispatchEvent(new CustomEvent('evidence:scorecard', { detail: window.evidenceMap.last }));
+    return result;
+  }
+  window.evidenceMap = { render, last: null, h };
+})();
+</script>
+<!-- ===== /EVIDENCE MAP: panel ===== -->
+
+<!-- ===== COMMAND CENTER: shell ===== -->
+<script id="cc-shell">
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id), h = window.evidenceMap.h, Core = window.ConvictionCore;
+  const EV = JSON.parse($('cm-fixtures').textContent || '{}');
+  const HUD = JSON.parse($('hud-fixtures').textContent || '{}');
+  let mode = 'demo', schema = null, token = '';
+
+  // ---------- API (live) or fixtures (demo) ----------
+  async function api(method, path, body) {
+    const res = await fetch(path, { method, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      body: body ? JSON.stringify(body) : undefined });
+    return { status: res.status, data: await res.json().catch(() => ({})) };
+  }
+  const fmtErr = (r) => 'HTTP ' + r.status + ': ' + (r.data.detail || r.data.error || JSON.stringify(r.data).slice(0, 200));
+
+  // ---------- status pills ----------
+  function setPills(halt, head, verified) {
+    const ph = $('pill-halt'), pv = $('pill-vault');
+    ph.className = 'cc-pill' + (halt && halt.halted ? ' bad' : '');
+    ph.lastChild.textContent = halt ? (halt.halted ? 'ENGAGED' : 'ARMED') : '—';
+    pv.className = 'cc-pill' + (verified === false ? ' bad' : '');
+    pv.lastChild.textContent = verified === false ? 'BROKEN' : head ? head.hash.slice(0, 10) + '…' + head.hash.slice(-6) : '—';
+    if (head) pv.title = 'Vault head seq ' + head.seq + ': ' + head.hash;
+  }
+
+  // ---------- Rule Builder (schema-driven) ----------
+  const vars = () => (schema ? schema.variables : []);
+  const kindOf = (path) => (vars().find(v => v.path === path) || {}).kind;
+  function fieldSelect() {
+    const sel = h('select', { class: 'cm-select', 'aria-label': 'Field' });
+    const groups = {};
+    for (const v of vars()) (groups[v.dimension] = groups[v.dimension] || []).push(v);
+    for (const dim of ['logic', 'security', 'resource', 'action']) {
+      if (!groups[dim]) continue;
+      const g = h('optgroup', { label: dim[0].toUpperCase() + dim.slice(1) });
+      for (const v of groups[dim]) g.append(h('option', { value: v.path }, v.path.split('.')[1] + (v.unit ? ' (' + v.unit + ')' : '')));
+      sel.append(g);
+    }
+    sel.append(h('optgroup', { label: 'Domain' }, h('option', { value: '__domain' }, 'domain.<custom>…')));
+    return sel;
+  }
+  function addRule(init = {}) {
+    const row = h('div', { class: 'rb-rule' });
+    const fSel = fieldSelect(), opSel = h('select', { class: 'cm-select', 'aria-label': 'Operator' }), valBox = h('div');
+    const domName = h('input', { class: 'cm-input', placeholder: 'name, e.g. coins_minted_per_hour', 'aria-label': 'Domain variable name' });
+    const domType = h('select', { class: 'cm-select', 'aria-label': 'Domain type' }, (schema ? schema.domain.kinds : []).map(k => h('option', { value: k }, k)));
+    const domWrap = h('div', { class: 'dom cm-hidden' }, domName, domType);
+    const hint = h('div', { class: 'hint' }), del = h('button', { type: 'button', class: 'x', 'aria-label': 'Remove rule' }, '×');
+    row.append(h('div', {}, fSel, domWrap), opSel, valBox, del, hint);
+    const state = { row };
+    const field = () => fSel.value === '__domain' ? 'domain.' + domName.value.trim() : fSel.value;
+    const kind = () => fSel.value === '__domain' ? domType.value : kindOf(fSel.value);
+    const meta = () => vars().find(v => v.path === fSel.value);
+    function drawOps() {
+      const ops = schema.ops[kind()] || [], prev = opSel.value; opSel.replaceChildren(...ops.map(o => h('option', { value: o }, o)));
+      if (ops.includes(prev)) opSel.value = prev;
+    }
+    function drawValue() {
+      const k = kind(), op = opSel.value, m = meta(); valBox.replaceChildren();
+      if (k === 'enum') {
+        if (op === 'in' || op === 'not_in') valBox.append(h('div', { class: 'rb-checks' }, m.choices.map(c => h('label', {}, h('input', { type: 'checkbox', value: c }), ' ' + c))));
+        else valBox.append(h('select', { class: 'cm-select' }, m.choices.map(c => h('option', { value: c }, c))));
+      } else if (k === 'boolean') valBox.append(h('select', { class: 'cm-select' }, h('option', { value: 'true' }, 'true'), h('option', { value: 'false' }, 'false')));
+      else if (op === 'between') valBox.append(h('div', { class: 'two' }, h('input', { class: 'cm-input', placeholder: 'low' }), h('input', { class: 'cm-input', placeholder: 'high' })));
+      else valBox.append(h('input', { class: 'cm-input', placeholder: (op === 'in' || op === 'not_in') ? 'a, b, c' : 'value' }));
+      valBox.querySelectorAll('input,select').forEach(i => i.addEventListener('input', preview));
+      const parts = m ? [m.description, m.unit && 'unit ' + m.unit, m.min != null && 'min ' + m.min, m.max != null && 'max ' + m.max,
+        m.derived && 'computed by the executor'].filter(Boolean) : ['Project-specific variable; snapshot supplies it under state.domain'];
+      hint.replaceChildren(h('span', { class: 'dim-tag dim-' + (m ? m.dimension : 'domain') }, m ? m.dimension : 'domain'), parts.join(' · '));
+    }
+    state.value = () => {
+      const k = kind(), op = opSel.value;
+      if (k === 'enum' && (op === 'in' || op === 'not_in')) return [...valBox.querySelectorAll('input:checked')].map(i => i.value);
+      const ins = [...valBox.querySelectorAll('input,select')].map(i => i.value.trim());
+      if (k === 'boolean') return ins[0] === 'true';
+      if (op === 'between') return ins.slice(0, 2);
+      if (op === 'in' || op === 'not_in') return ins[0].split(',').map(x => x.trim()).filter(Boolean);
+      return ins[0];
+    };
+    state.json = () => { const r = { field: field(), op: opSel.value, value: state.value() }; if (fSel.value === '__domain') r.type = domType.value; return r; };
+    fSel.addEventListener('change', () => { domWrap.classList.toggle('cm-hidden', fSel.value !== '__domain'); drawOps(); drawValue(); preview(); });
+    domType.addEventListener('change', () => { drawOps(); drawValue(); preview(); });
+    domName.addEventListener('input', preview);
+    opSel.addEventListener('change', () => { drawValue(); preview(); });
+    del.addEventListener('click', () => { rules.splice(rules.indexOf(state), 1); row.remove(); preview(); });
+    if (init.field) fSel.value = init.field;
+    domWrap.classList.toggle('cm-hidden', fSel.value !== '__domain');
+    drawOps(); if (init.op) opSel.value = init.op; drawValue();
+    if (init.value != null) { const i = valBox.querySelector('input,select'); if (i) i.value = init.value; }
+    rules.push(state); $('rb-rules').append(row); preview();
+  }
+  const rules = [];
+  const list = (id) => $(id).value.split(',').map(x => x.trim()).filter(Boolean);
+  function draft() {
+    return { schema: schema ? schema.mandate_schema : 'mandate/v2', mandate_id: $('rb-id').value.trim(), description: $('rb-desc').value.trim(),
+      scope: list('rb-scope'), verbs: list('rb-verbs'), rules: rules.map(r => r.json()) };
+  }
+  function preview() { $('rb-preview').textContent = JSON.stringify(draft(), null, 2); $('rb-result').textContent = ''; }
+  ['rb-id', 'rb-desc', 'rb-scope', 'rb-verbs'].forEach(i => $(i).addEventListener('input', preview));
+  $('rb-add').addEventListener('click', () => addRule());
+  function result(id, ok, text) { const el = $(id); el.className = 'cc-result ' + (ok ? 'ok' : 'bad'); el.textContent = text; }
+  $('rb-validate').addEventListener('click', async () => {
+    const r = await api('POST', '/api/vault/validate', { mandate: draft() });
+    if (r.status === 200) { $('rb-preview').textContent = JSON.stringify(r.data.normalized, null, 2);
+      result('rb-result', true, '✓ Valid. Server normalised it to the JSON above.\n' + r.data.rules.map(x => '  ' + x).join('\n')); }
+    else result('rb-result', false, '✗ ' + fmtErr(r));
+  });
+  $('rb-commit').addEventListener('click', async () => {
+    const r = await api('POST', '/api/vault/commit', { mandate: draft() });
+    if (r.status === 201) { result('rb-result', true, `✓ Committed ${r.data.mandate_id} at seq ${r.data.seq}\nvault_hash ${r.data.vault_hash}\nprev_hash  ${r.data.prev_hash}`); loadVault(); }
+    else result('rb-result', false, '✗ ' + fmtErr(r));
+  });
+
+  // ---------- Vault mirror ----------
+  function drawVault(v) {
+    const head = $('vm-head'), listEl = $('vm-list'); head.replaceChildren(); listEl.replaceChildren();
+    if (!v || v.verified === false) {
+      head.append(h('div', { class: 'k' }, 'state'), h('div', { class: 'v', style: { color: 'var(--cm-neg)' } }, '✗ Vault fails verification: every action is refused'));
+      setPills(null, null, false); return;
+    }
+    head.append(h('div', { class: 'k' }, 'head'), h('div', { class: 'v' }, v.head.hash), h('div', { class: 'k' }, 'seq'), h('div', { class: 'v' }, String(v.head.seq)),
+      h('div', { class: 'k' }, 'active'), h('div', { class: 'v' }, v.mandates.length + ' mandates'));
+    for (const m of v.mandates) {
+      listEl.append(h('div', { class: 'vm-m' },
+        h('h3', {}, m.mandate_id, h('span', {}, m.description), m.legacy ? h('span', { class: 'vm-legacy' }, 'LEGACY v1') : null),
+        h('div', { class: 'pat' }, 'scope ', h('b', {}, m.scope.join(', ')), ' · verbs ', h('b', {}, m.verbs.join(', '))),
+        h('ul', {}, m.rules_text.map((t, i) => h('li', {}, h('span', { class: 'dim-tag dim-' + m.rules[i].field.split('.')[0] }, m.rules[i].field.split('.')[0]), t)))));
+    }
+    setPills(HUD.status ? HUD.status.system_halt : null, v.head, true);
+  }
+  async function loadVault() {
+    if (mode === 'demo') return drawVault(HUD.vault);
+    const [v, s] = await Promise.all([api('GET', '/api/vault'), api('GET', '/api/system/status')]);
+    if (v.status === 401 || v.status === 403) { $('vm-list').replaceChildren(h('p', { class: 'cm-err' }, 'Enter an operator token to load the vault.')); setPills(null, null); return; }
+    drawVault(v.status === 200 ? v.data : { verified: false });
+    setPills(s.status === 200 ? s.data.system_halt : { halted: true }, v.status === 200 ? v.data.head : null, v.status === 200);
+  }
+
+  // ---------- Preflight ----------
+  function drawPreflight(out, executed) {
+    const box = $('pf-out'); box.replaceChildren();
+    if (executed && executed.receipt) out = { approved: true, gates: [], violations: [], decision_hash: executed.receipt.decision_hash };
+    const ok = out.approved;
+    box.append(h('div', { class: 'pf-head' },
+      h('span', { class: 'cm-ticker', style: { fontSize: '16px' } }, out.action_id || ''),
+      h('span', { class: 'cm-chip' }, executed ? 'Execute' : 'Preflight · nothing recorded'),
+      h('span', { class: 'pf-stamp ' + (ok ? 'ok' : 'veto') }, ok ? (executed ? 'EXECUTED' : 'CLEARED') : 'VETOED')));
+    if (out.gates.length) box.append(h('ol', { class: 'pf-gates' }, out.gates.map((g, i) => h('li', { class: 'pf-gate ' + g.status },
+      h('span', { class: 'n' }, String(i + 1)), h('span', { class: 'g' }, g.gate), h('span', { class: 'd' }, g.detail), h('span', { class: 's' }, g.status)))));
+    if (out.violations.length) box.append(h('table', { class: 'pf-viol' },
+      h('thead', {}, h('tr', {}, ['Code', 'Mandate', 'Rule', 'Observed', 'Limit'].map(x => h('th', {}, x)))),
+      h('tbody', {}, out.violations.map(v => h('tr', {}, h('td', {}, v.code), h('td', {}, v.mandate_id || v.gate || ''),
+        h('td', {}, v.rule || v.detail), h('td', {}, v.observed || ''), h('td', {}, v.limit || ''))))));
+    if (executed && executed.receipt) box.append(h('p', { class: 'pf-hash' }, 'execution_id ' + executed.receipt.execution_id + ' · audit seq ' + executed.receipt.audit_seq));
+    box.append(h('p', { class: 'pf-hash' }, 'decision_hash ' + out.decision_hash));
+  }
+  function body() {
+    const b = { action: JSON.parse($('pf-action').value), state: JSON.parse($('pf-state').value) };
+    const last = window.evidenceMap.last;
+    if ($('pf-attach').checked) {
+      if (!last || !last.ref || !last.inputs) throw new Error('No verified scorecard with inputs in the Evidence Map.');
+      b.evidence = { model: last.model, inputs: last.inputs }; b.evidence_ref = last.ref;
+    }
+    return b;
+  }
+  async function preflight(exec) {
+    let b; try { b = body(); } catch (e) { $('pf-out').replaceChildren(h('p', { class: 'cm-err' }, e.message)); return; }
+    const r = await api('POST', exec ? '/api/executor/execute' : '/api/executor/preflight', b);
+    if (!exec && r.status === 200) return drawPreflight(r.data);
+    if (exec && r.status === 200) return drawPreflight({ action_id: r.data.action_id }, { receipt: r.data });
+    if (exec && r.status === 409) {  // veto: show the full checklist the executor ran
+      const p = await api('POST', '/api/executor/preflight', b);
+      return drawPreflight(p.status === 200 ? p.data : { approved: false, gates: [], violations: r.data.violations, decision_hash: r.data.decision_hash });
+    }
+    $('pf-out').replaceChildren(h('p', { class: 'cm-err' }, fmtErr(r)));
+  }
+  $('pf-run').addEventListener('click', () => preflight(false));
+  $('pf-exec').addEventListener('click', () => preflight(true));
+  function loadExample() {
+    const ex = (HUD.preflight || [])[$('pf-example').value]; if (!ex) return;
+    $('pf-action').value = JSON.stringify(ex.request.action, null, 2);
+    $('pf-state').value = JSON.stringify(ex.request.state, null, 2);
+    $('pf-attach').checked = !!ex.request.evidence;
+    drawPreflight(ex.response);
+  }
+  $('pf-example').addEventListener('change', loadExample);
+
+  // ---------- Evidence intake ----------
+  let current = null, sourceLabel = '';
+  function setError(m) { $('cm-error').textContent = m || ''; }
+  async function show(resp, label, inputs) { current = { resp, inputs }; sourceLabel = label; setError('');
+    await window.evidenceMap.render(resp, { sourceLabel: label, inputs }); $('cm-tamper').disabled = false; $('cm-restore').classList.add('cm-hidden'); }
+  function loadEvFixture() { const f = EV[$('cm-fixture').value]; if (!f) return;
+    $('cm-demo-signals').value = JSON.stringify(f.inputs, null, 2); show(f.response, 'Demo fixture', f.inputs); }
+  $('cm-fixture').addEventListener('change', loadEvFixture);
+  $('cm-compute').addEventListener('click', async () => {
+    let inputs; try { inputs = JSON.parse($('cm-signals').value); } catch (e) { setError('Inputs are not valid JSON: ' + e.message); return; }
+    const r = await api('POST', '/api/analyst/evidence', { model: $('cm-model').value, subject: $('cm-subject').value.trim(), inputs });
+    if (r.status !== 200) { setError(fmtErr(r)); return; }
+    show(r.data, 'Live · /api/analyst/evidence', inputs);
+  });
+  $('cm-tamper').addEventListener('click', () => {
+    if (!current) return; const forged = JSON.parse(JSON.stringify(current.resp)), s = forged.scorecard.signals[0];
+    const bump = (v) => { const n = Core.scaled(v, 2) + 100n, neg = n < 0n, a = neg ? -n : n; return (neg ? '-' : '') + (a / 100n) + '.' + String(a % 100n).padStart(2, '0'); };
+    s.contribution = bump(s.contribution); forged.scorecard.score = bump(forged.scorecard.score);
+    window.evidenceMap.render(forged, { sourceLabel: 'Tamper drill', inputs: current.inputs }); $('cm-restore').classList.remove('cm-hidden');
+  });
+  $('cm-restore').addEventListener('click', () => current && show(current.resp, sourceLabel, current.inputs));
+
+  // ---------- modes ----------
+  async function loadSchema() {
+    if (mode === 'demo') schema = HUD.schema;
+    else { const r = await api('GET', '/api/schema'); if (r.status !== 200) return false; schema = r.data; }
+    $('cm-model').replaceChildren(...schema.evidence_models.map(m => h('option', { value: m.model_version }, m.model_version)));
+    $('rb-rules').replaceChildren(); rules.length = 0;
+    addRule({ field: 'logic.verification_score', op: '>=', value: '95' });
+    addRule({ field: 'security.clearance_level', op: '>=', value: '3' });
+    return true;
+  }
+  async function setMode(m) {
+    mode = m;
+    document.querySelectorAll('.cc-seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
+    const demo = m === 'demo';
+    $('cc-token').classList.toggle('cm-hidden', demo); $('rb-demo').classList.toggle('cm-hidden', !demo);
+    ['rb-validate', 'rb-commit', 'pf-run', 'pf-exec'].forEach(id => { $(id).disabled = demo; });
+    $('pf-example-wrap').classList.toggle('cm-hidden', !demo);
+    ['pf-action', 'pf-state'].forEach(id => { $(id).readOnly = demo; });
+    $('cm-live').classList.toggle('cm-hidden', demo); $('cm-demo').classList.toggle('cm-hidden', !demo);
+    if (demo) {
+      await loadSchema(); loadVault(); loadExample(); loadEvFixture();
+    } else {
+      if (!token) { $('vm-list').replaceChildren(h('p', { class: 'cm-err' }, 'Enter an operator token (top right).')); return; }
+      if (!(await loadSchema())) { $('vm-list').replaceChildren(h('p', { class: 'cm-err' }, 'Schema unavailable: check the token or the API.')); return; }
+      loadVault();
+    }
+  }
+  $('cc-token').addEventListener('change', () => { token = $('cc-token').value.trim(); setMode('live'); });
+  document.querySelectorAll('.cc-seg button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+  for (const k of Object.keys(EV)) $('cm-fixture').append(h('option', { value: k }, k + ' · ' + EV[k].response.scorecard.score));
+  (HUD.preflight || []).forEach((ex, i) => $('pf-example').append(h('option', { value: String(i) }, ex.label)));
+  const first = Object.values(EV)[0];
+  if (first) { $('cm-signals').value = JSON.stringify(first.inputs, null, 2); $('cm-subject').value = first.subject; }
+  if (HUD.preflight && HUD.preflight[0]) { $('pf-action').value = JSON.stringify(HUD.preflight[0].request.action, null, 2); $('pf-state').value = JSON.stringify(HUD.preflight[0].request.state, null, 2); }
+  setMode(/\/command-center\/?$/.test(location.pathname) ? 'live' : 'demo');
+})();
+</script>
+<!-- ===== /COMMAND CENTER: shell ===== -->
+</body>
+</html>

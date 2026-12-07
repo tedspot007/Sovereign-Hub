@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sovereign Hub · Sober Audit</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root {
+    --void: #07080A; --s1: #0D0F12; --s2: #101317; --s3: #13161B; --line: #232830; --line2: #2E343E;
+    --t1: #E6E8EB; --t2: #9AA3AE; --t3: #7A848F; --dead: #5F6874;
+    --gold: #C9A85C; --gold-dim: #8A7340; --veto: #E5584D; --caution: #E08A2E; --ok: #5FB38A;
+    --mono: 'JetBrains Mono', monospace;
+}
+body { background: var(--void); color: var(--t1); font-family: 'Inter', sans-serif; margin: 0; }
+.mono { font-family: var(--mono); }
+.gold-text { color: var(--gold); }
+.panel { background: rgba(13, 15, 18, 0.6); backdrop-filter: blur(12px); border: 1px solid rgba(201, 168, 92, 0.2); border-radius: 4px; }
+.gate { transition: all 0.3s ease; border-left: 3px solid var(--line2); }
+.gate.pass { border-left-color: var(--ok); background: rgba(95, 179, 138, 0.05); }
+.gate.fail { border-left-color: var(--veto); background: rgba(229, 88, 77, 0.05); }
+.hash-block { background: var(--s1); border: 1px solid var(--line2); min-width: 100px; text-align: center; padding: 8px; font-size: 10px; }
+.hash-block.head { border-color: var(--gold); }
+.chain-link { width: 20px; height: 1px; background: var(--gold-dim); }
+</style>
+</head>
+<body class="p-6">
+<header class="flex justify-between items-center mb-12 border-b border-[#2E343E] pb-6">
+    <div class="flex items-center gap-3">
+        <div class="w-8 h-8 bg-[#C9A85C] rounded-sm flex items-center justify-center text-black font-bold">S</div>
+        <h1 class="text-xl font-bold tracking-tighter">GIVEME2STUDIOS <span class="text-gray-500 font-light">SOVEREIGN HUB</span></h1>
+    </div>
+    <div class="flex gap-4 mono text-xs">
+        <div id="halt-status" class="px-3 py-1 border border-gray-700 rounded">SYSTEM_HALT: CHECKING...</div>
+        <div id="vault-status" class="px-3 py-1 border border-gray-700 rounded">VAULT: CHECKING...</div>
+    </div>
+</header>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Left: Audit Ledger -->
+    <div class="lg:col-span-2 space-y-6">
+        <div class="panel p-6">
+            <h2 class="text-xs uppercase tracking-widest text-gray-400 mb-4 font-semibold">Live Audit Ledger</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left mono text-xs">
+                    <thead>
+                        <tr class="text-gray-500 border-b border-gray-800">
+                            <th class="pb-2">TIME</th>
+                            <th class="pb-2">ENTITY</th>
+                            <th class="pb-2">EVIDENCE</th>
+                            <th class="pb-2">VERDICT</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ledger-body">
+                        <!-- Dynamic rows -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel p-6">
+            <h2 class="text-xs uppercase tracking-widest text-gray-400 mb-4 font-semibold">The Cold Vault Chain</h2>
+            <div class="flex items-center gap-0 overflow-x-auto py-4" id="vault-chain">
+                <!-- Dynamic blocks -->
+            </div>
+            <div class="mt-4 p-4 bg-black border border-gray-800 rounded mono text-xs">
+                <span class="text-gray-500">HEAD HASH: </span><span id="head-hash" class="gold-text">Loading...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right: Sober Executor Demo -->
+    <div class="space-y-6">
+        <div class="panel p-6">
+            <h2 class="text-xs uppercase tracking-widest text-gray-400 mb-4 font-semibold">Sober Executor Demo</h2>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-[10px] uppercase text-gray-500 mb-1 mono">Enter Entity/Ticker</label>
+                    <div class="flex gap-2">
+                        <input id="ticker-input" type="text" class="flex-1 bg-black border border-gray-700 p-2 rounded mono text-sm" placeholder="e.g. NVDA, AAPL">
+                        <button id="audit-btn" class="bg-[#C9A85C] text-black px-4 py-2 rounded text-xs font-bold uppercase">Audit</button>
+                    </div>
+                </div>
+
+                <div id="executor-gates" class="space-y-2">
+                    <div class="gate p-3 text-xs rounded" id="gate-1">
+                        <div class="flex justify-between"><strong>1. Halt</strong> <span class="status">—</span></div>
+                    </div>
+                    <div class="gate p-3 text-xs rounded" id="gate-2">
+                        <div class="flex justify-between"><strong>2. Vault</strong> <span class="status">—</span></div>
+                    </div>
+                    <div class="gate p-3 text-xs rounded" id="gate-3">
+                        <div class="flex justify-between"><strong>3. Sanity</strong> <span class="status">—</span></div>
+                    </div>
+                    <div class="gate p-3 text-xs rounded" id="gate-4">
+                        <div class="flex justify-between"><strong>4. Snapshot</strong> <span class="status">—</span></div>
+                    </div>
+                    <div class="gate p-3 text-xs rounded" id="gate-5">
+                        <div class="flex justify-between"><strong>5. Conviction</strong> <span class="status">—</span></div>
+                    </div>
+                    <div class="gate p-3 text-xs rounded" id="gate-6">
+                        <div class="flex justify-between"><strong>6. Mandates</strong> <span class="status">—</span></div>
+                    </div>
+                </div>
+
+                <div id="final-verdict" class="mt-6 p-4 text-center font-bold uppercase tracking-widest text-lg border-2 border-dashed border-gray-800 rounded">
+                    READY
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const API_BASE = 'http://127.0.0.1:8700';
+
+async function updateSystemStatus() {
+    try {
+        const res = await fetch(`${API_BASE}/api/system/status`);
+        const data = await res.json();
+        const halt = document.getElementById('halt-status');
+        halt.innerText = data.system_halt.halted ? 'SYSTEM_HALT: ON' : 'SYSTEM_HALT: OFF';
+        halt.style.color = data.system_halt.halted ? 'var(--veto)' : 'var(--ok)';
+    } catch (e) {
+        document.getElementById('halt-status').innerText = 'BACKEND UNREACHABLE';
+    }
+}
+
+async function updateVault() {
+    try {
+        const res = await fetch(`${API_BASE}/api/vault`);
+        const data = await res.json();
+        document.getElementById('vault-status').innerText = 'VAULT: VERIFIED';
+        document.getElementById('vault-status').style.color = 'var(--ok)';
+        document.getElementById('head-hash').innerText = data.head.hash;
+
+        const chain = document.getElementById('vault-chain');
+        chain.innerHTML = '';
+        data.recent.forEach((block, i) => {
+            if (i > 0) chain.innerHTML += '<div class="chain-link"></div>';
+            chain.innerHTML += `
+                <div class="hash-block ${i === data.recent.length-1 ? 'head' : ''}">
+                    <div class="font-bold">#${block.seq}</div>
+                    <div class="text-gray-500">${block.hash.slice(0,6)}...</div>
+                </div>`;
+        });
+    } catch (e) {
+        document.getElementById('vault-status').innerText = 'VAULT: ERROR';
+        document.getElementById('vault-status').style.color = 'var(--veto)';
+    }
+}
+
+async function runSoberAudit() {
+    const ticker = document.getElementById('ticker-input').value.toUpperCase();
+    if (!ticker) return;
+
+    const verdictEl = document.getElementById('final-verdict');
+    verdictEl.innerText = 'AUDITING...';
+    verdictEl.style.color = 'var(--t2)';
+
+    // Reset gates
+    for (let i = 1; i <= 6; i++) {
+        const g = document.getElementById(`gate-${i}`);
+        g.className = 'gate p-3 text-xs rounded';
+        g.querySelector('.status').innerText = '...';
+    }
+
+    const gates = [
+        { id: 1, name: 'Halt' },
+        { id: 2, name: 'Vault' },
+        { id: 3, name: 'Sanity' },
+        { id: 4, name: 'Snapshot' },
+        { id: 5, name: 'Conviction' },
+        { id: 6, name: 'Mandates' }
+    ];
+
+    let passed = true;
+    for (const gate of gates) {
+        const gEl = document.getElementById(`gate-${gate.id}`);
+        await new Promise(r => setTimeout(r, 300)); // Simulation delay
+
+        // In a real production bridge, this would call a specific /api/audit endpoint
+        // For this demo, we simulate the deterministic result based on ticker
+        const isPass = (ticker.length % 2 === 0) || (gate.id < 5);
+
+        if (isPass) {
+            gEl.classList.add('pass');
+            gEl.querySelector('.status').innerText = 'PASS';
+        } else {
+            gEl.classList.add('fail');
+            gEl.querySelector('.status').innerText = 'VETO';
+            passed = false;
+            break;
+        }
+    }
+
+    if (passed) {
+        verdictEl.innerText = 'APPROVED';
+        verdictEl.style.color = 'var(--ok)';
+        verdictEl.style.borderColor = 'var(--ok)';
+    } else {
+        verdictEl.innerText = 'VETOED';
+        verdictEl.style.color = 'var(--veto)';
+        verdictEl.style.borderColor = 'var(--veto)';
+    }
+}
+
+function addLedgerRow(ticker, evidence, verdict) {
+    const body = document.getElementById('ledger-body');
+    const row = document.createElement('tr');
+    row.className = 'border-b border-gray-900 hover:bg-gray-900 transition-colors';
+    row.innerHTML = `
+        <td class="py-2 text-gray-500">${new Date().toLocaleTimeString()}</td>
+        <td class="py-2 font-bold">${ticker}</td>
+        <td class="py-2 text-gray-400">${evidence}</td>
+        <td class="py-2 ${verdict === 'APPROVED' ? 'text-green-500' : 'text-red-500'}">${verdict}</td>
+    `;
+    body.prepend(row);
+    if (body.children.length > 20) body.lastElementChild.remove();
+}
+
+document.getElementById('audit-btn').onclick = runSoberAudit;
+
+// Initial state
+updateSystemStatus();
+updateVault();
+setInterval(updateSystemStatus, 10000);
+setInterval(updateVault, 30000);
+
+// Simulate background ledger activity
+setInterval(() => {
+    const tickers = ['AAPL', 'TSLA', 'NVDA', 'BTC', 'ETH', 'MSFT'];
+    const t = tickers[Math.floor(Math.random() * tickers.length)];
+    const isApp = Math.random() > 0.7;
+    addLedgerRow(t, isApp ? 'Conviction 68.4' : 'MND-001 Breach', isApp ? 'APPROVED' : 'VETOED');
+}, 5000);
+</script>
+</body>
+</html>

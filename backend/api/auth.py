@@ -6,9 +6,11 @@ Governance Tiers: L1 Observe, L2 Advise, L3 Execute, L4 Sovereign.
 Permissions (enforced server-side; the UI only mirrors them):
   engage kill switch        L1+   (anyone can stop the system)
   disengage kill switch     L4    (only Sovereign can restart it)
-  conviction score          L1+
-  execute trade             L3+
-  commit / revoke mandate   L4
+  schema, vault, evidence,
+  preflight (dry run)       L1+
+  execute action            L3+
+  propose / approve change  L4 (and the change applies only with M-of-N signatures)
+  commit / revoke mandate   L4, only before a quorum policy exists
 """
 from __future__ import annotations
 
@@ -27,6 +29,10 @@ L1_OBSERVE, L2_ADVISE, L3_EXECUTE, L4_SOVEREIGN = 1, 2, 3, 4
 class Operator:
     operator_id: str
     level: int
+    projects: tuple[str, ...] = ("*",)  # mesh projects this token may act on
+
+    def may_act_on(self, project_id: str | None) -> bool:
+        return "*" in self.projects or (project_id is not None and project_id in self.projects)
 
 
 def hash_token(token: str) -> str:
@@ -54,16 +60,19 @@ class OperatorRegistry:
             stored = str(op.get("token_sha256", ""))
             level = op.get("level")
             if hmac.compare_digest(presented, stored) and isinstance(level, int) and 1 <= level <= 4:
-                match = Operator(str(op.get("id")), level)
+                projects = op.get("projects", ["*"])
+                if not isinstance(projects, list) or not projects:
+                    projects = []  # malformed scope list -> may act on nothing
+                match = Operator(str(op.get("id")), level, tuple(str(p) for p in projects))
         return match
 
-    def add(self, operator_id: str, level: int) -> str:
+    def add(self, operator_id: str, level: int, projects: tuple[str, ...] = ("*",)) -> str:
         """Create an operator and return its token. The token is shown once."""
         if level not in (1, 2, 3, 4):
             raise ValueError("level must be 1-4")
         ops = [o for o in self._load() if o.get("id") != operator_id]
         token = secrets.token_urlsafe(32)
-        ops.append({"id": operator_id, "level": level, "token_sha256": hash_token(token)})
+        ops.append({"id": operator_id, "level": level, "projects": list(projects), "token_sha256": hash_token(token)})
         self.path.parent.mkdir(parents=True, exist_ok=True)
         tmp = self.path.with_suffix(".tmp")
         tmp.write_text(json.dumps({"operators": ops}, indent=2), encoding="utf-8")

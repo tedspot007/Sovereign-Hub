@@ -1,0 +1,95 @@
+"""FastAPI bindings for the Sovereign Hub.
+
+Run:  uvicorn backend.api.app:app --host 127.0.0.1 --port 8700
+Auth: Authorization: Bearer <operator token>
+
+HTTP 409 from /api/executor/execute is a VETO.
+/api/executor/preflight runs the same checklist without recording or acting. The HUD treats any 409 with
+{"veto": true} as the trigger for the red-alert Veto Sequence.
+"""
+from __future__ import annotations
+
+from typing import Any
+
+from pathlib import Path
+
+from fastapi import Body, FastAPI, Header
+from fastapi.responses import FileResponse, JSONResponse
+
+from .service import Config, SovereignService
+
+FRONTEND = Path(__file__).resolve().parents[2] / "frontend"
+
+
+def _token(authorization: str | None) -> str | None:
+    if authorization and authorization.lower().startswith("bearer "):
+        return authorization[7:].strip()
+    return None
+
+
+def create_app(service: SovereignService | None = None) -> FastAPI:
+    svc = service or SovereignService(Config.from_env())
+    app = FastAPI(title="Sovereign Hub · General Governance Engine", version="2.0.0")
+
+    def reply(result: tuple[int, dict[str, Any]]) -> JSONResponse:
+        status, body = result
+        return JSONResponse(status_code=status, content=body)
+
+    @app.get("/api/schema")
+    def schema(authorization: str | None = Header(None)):
+        return reply(svc.schema(_token(authorization)))
+
+    @app.post("/api/vault/validate")
+    def vault_validate(body: dict = Body(...), authorization: str | None = Header(None)):
+        return reply(svc.vault_validate(_token(authorization), body))
+
+    @app.post("/api/vault/commit")
+    def vault_commit(body: dict = Body(...), authorization: str | None = Header(None)):
+        return reply(svc.vault_commit(_token(authorization), body))
+
+    @app.post("/api/vault/revoke")
+    def vault_revoke(body: dict = Body(...), authorization: str | None = Header(None)):
+        return reply(svc.vault_revoke(_token(authorization), body))
+
+    @app.get("/api/vault")
+    def vault_state(authorization: str | None = Header(None)):
+        return reply(svc.vault_state(_token(authorization)))
+
+    @app.get("/api/system/status")
+    def system_status(authorization: str | None = Header(None)):
+        return reply(svc.system_status(_token(authorization)))
+
+    @app.post("/api/system/halt")
+    def system_halt(body: dict = Body(...), authorization: str | None = Header(None)):
+        return reply(svc.system_halt(_token(authorization), body))
+
+    @app.get("/command-center")
+    def command_center():
+        # Served from the same origin so the HUD needs no CORS and runs in a
+        # secure context on localhost (required for in-browser hash checks).
+        return FileResponse(FRONTEND / "command-center.html", media_type="text/html")
+
+    @app.get("/sovereignClient.js")
+    def client_js():
+        return FileResponse(FRONTEND / "sovereignClient.js", media_type="text/javascript")
+
+    @app.post("/api/analyst/evidence")
+    def evidence(body: dict = Body(...), authorization: str | None = Header(None)):
+        return reply(svc.evidence(_token(authorization), body))
+
+    @app.post("/api/analyst/conviction")  # finance shortcut, kept for existing clients
+    def conviction(body: dict = Body(...), authorization: str | None = Header(None)):
+        return reply(svc.conviction(_token(authorization), body))
+
+    @app.post("/api/executor/preflight")
+    def preflight(body: dict = Body(...), authorization: str | None = Header(None)):
+        return reply(svc.preflight(_token(authorization), body))
+
+    @app.post("/api/executor/execute")
+    def execute(body: dict = Body(...), authorization: str | None = Header(None)):
+        return reply(svc.execute(_token(authorization), body))
+
+    return app
+
+
+app = create_app()
