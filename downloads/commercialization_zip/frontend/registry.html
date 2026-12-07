@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sovereign Registry</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/600.css">
+<style>
+/* VOICE: a register of authority, kept in plain view; no adjectives, only who can do what.
+   IDEA: the Authority Ladder: four rungs, each member a key with a thumbprint.
+   PICTURE: the ladder itself, L4 at the top, members as key cards with their thumbprint strip.
+   COLOUR and TYPE: void #07080A, gold for authority, red only for revocation; Inter + JetBrains Mono.
+   LAYOUT: ladder (main) with the governance tools beside it; tools drop below on narrow screens. */
+:root { color-scheme: dark; --void: #07080A; --panel: rgba(13,15,18,0.62); --line: #232830; --line2: #2E343E;
+  --ink: #E6E8EB; --muted: #9AA3AE; --dim: #7A848F; --faint: #5F6874; --gold: #C9A85C; --gold-dim: #8A7340;
+  --edge: rgba(201,168,92,0.18); --neg: #E5584D;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace; --sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+* { box-sizing: border-box; min-width: 0; } [hidden] { display: none !important; }
+body { margin: 0; background: var(--void); color: var(--ink); font: 15px/1.5 var(--sans); overflow-x: clip;
+  background-image: radial-gradient(ellipse at 20% -10%, rgba(201,168,92,0.07), transparent 55%); min-height: 100vh; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 14px; border: 1px solid var(--gold-dim);
+  background: transparent; color: var(--gold); font: 600 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; border-radius: 2px; cursor: pointer; }
+.btn:hover { background: rgba(201,168,92,0.08); } .btn.solid { background: var(--gold); color: var(--void); border-color: var(--gold); }
+.btn.danger { color: var(--neg); border-color: rgba(229,88,77,.5); } .btn.danger:hover { background: rgba(229,88,77,.08); }
+.btn.sm { min-height: 32px; padding: 0 10px; font-size: 10px; } .btn[disabled] { opacity: .35; cursor: not-allowed; }
+.btn:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 1px solid var(--gold); outline-offset: 2px; }
+.in { width: 100%; min-height: 40px; background: rgba(0,0,0,.5); border: 1px solid var(--line2); border-radius: 2px; color: var(--ink); font: 14px var(--mono); padding: 0 10px; }
+.in:focus { outline: none; border-color: var(--gold-dim); }
+label.f { display: block; margin: 0 0 12px; } label.f > span { display: block; font: 600 10px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--dim); margin-bottom: 6px; }
+.mono { font-family: var(--mono); }
+.msg { font: 12.5px/1.5 var(--mono); margin: 10px 0 0; overflow-wrap: anywhere; } .msg.ok { color: var(--gold); } .msg.bad { color: var(--neg); }
+</style>
+</head>
+<body>
+
+<style>
+.top { display: flex; align-items: center; gap: 22px; padding: 14px max(3vw, 16px); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.brand { font: 600 12px/1 var(--mono); letter-spacing: .22em; color: var(--gold); white-space: nowrap; } .brand span { color: var(--dim); }
+.nav { display: flex; gap: 18px; } .nav a { color: var(--muted); text-decoration: none; font-size: 14px; } .nav a[aria-current] { color: var(--ink); }
+.sp { flex: 1; }
+.who { font: 11px/1.3 var(--mono); color: var(--dim); text-align: right; } .who b { color: var(--gold); font-weight: 600; display: block; font-size: 12px; }
+.demo { font: 600 10px/1 var(--mono); letter-spacing: .14em; color: var(--dim); border: 1px dashed var(--line2); padding: 6px 8px; border-radius: 2px; }
+.head { max-width: 1440px; margin: 0 auto; padding: 32px max(3vw, 16px) 8px; display: flex; gap: 32px; align-items: end; flex-wrap: wrap; }
+h1 { font: 600 clamp(30px, 3.6vw, 44px)/1.05 var(--sans); letter-spacing: -.02em; margin: 0; text-wrap: balance; }
+.head p { color: var(--muted); margin: 8px 0 0; max-width: 60ch; }
+.stats { display: grid; grid-template-columns: repeat(4, auto); gap: 1px; background: var(--line); border: 1px solid var(--line); margin-left: auto; }
+.stats div { background: var(--void); padding: 10px 16px; } .stats b { display: block; font: 600 22px/1 var(--mono); } .stats span { font-size: 12px; color: var(--dim); white-space: nowrap; }
+.stats .bad b { color: var(--neg); }
+@media (max-width: 700px) { .stats { grid-template-columns: repeat(2, 1fr); margin-left: 0; width: 100%; } }
+</style>
+<header class="top">
+  <div class="brand">SOVEREIGN HUB <span>· REGISTRY</span></div>
+  <nav class="nav" aria-label="Hub pages"><a href="command-center.html" id="nav-cc">Command Center</a><a href="registry.html" aria-current="page">Registry</a><a href="initiation.html" id="nav-init">Initiation</a></nav>
+  <div class="sp"></div>
+  <span class="demo" id="demo-chip" hidden>DEMO · VIEWING AS ADA OKAFOR (L4)</span>
+  <div class="who" id="who" hidden></div>
+  <button class="btn sm" id="signout" hidden>Sign out</button>
+</header>
+<section class="head">
+  <div><h1>The Authority Ladder</h1>
+    <p>Every member is an Ed25519 key. Levels 1 and 2 change with one L4's signature; anything touching L3 or L4 waits for the quorum. A Purge is instant.</p></div>
+  <div class="stats" id="stats"></div>
+</section>
+
+<style>
+.grid { max-width: 1440px; margin: 0 auto; padding: 16px max(3vw, 16px) 56px; display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
+@media (max-width: 1100px) { .grid { grid-template-columns: 1fr; } }
+.panel { background: var(--panel); border: 1px solid var(--edge); border-radius: 2px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); padding: 18px 20px; }
+.h { font: 600 11px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin: 0 0 14px; } .h b { color: var(--gold); font-weight: 600; }
+.rung { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 20px; padding: 20px 0; border-top: 1px solid var(--line); }
+.rung:first-child { border-top: 0; padding-top: 4px; }
+.rung .lv { font: 600 40px/1 var(--mono); color: var(--gold); } .rung .lv.l1, .rung .lv.l2 { color: var(--muted); }
+.rung .ln { font-weight: 600; margin-top: 6px; } .rung .lp { font-size: 12.5px; color: var(--dim); margin-top: 6px; }
+.rung .rule { font: 10px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--gold-dim); margin-top: 10px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+.empty { color: var(--faint); font: 12px var(--mono); padding: 12px 0; }
+@media (max-width: 640px) { .rung { grid-template-columns: 1fr; gap: 10px; } .rung .lv { font-size: 28px; } }
+.m { border: 1px solid var(--line2); border-radius: 2px; padding: 12px 14px; background: rgba(0,0,0,.25); display: grid; gap: 8px; }
+.m.revoked { border-color: rgba(229,88,77,.45); background: rgba(229,88,77,.04); }
+.m.revoked .nm { text-decoration: line-through; text-decoration-color: rgba(229,88,77,.7); }
+.m .top2 { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; } .m .nm { font-weight: 600; }
+.badge { font: 600 9.5px/1 var(--mono); letter-spacing: .1em; padding: 3px 5px; border-radius: 2px; border: 1px solid currentColor; text-transform: uppercase; }
+.badge.g { color: var(--gold); } .badge.r { color: var(--neg); } .badge.d { color: var(--dim); }
+.sid { font: 600 13px/1 var(--mono); color: var(--ink); letter-spacing: .03em; }
+.thumb { display: grid; grid-template-columns: repeat(32, 1fr); gap: 1px; height: 6px; } .thumb i { background: var(--line); } .thumb i.a { background: var(--gold-dim); } .thumb i.b { background: var(--gold); }
+.kid { font: 11px/1.4 var(--mono); color: var(--dim); overflow-wrap: anywhere; }
+.last { font-size: 12px; color: var(--faint); }
+.acts { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; } .acts select { min-height: 32px; width: auto; font-size: 12px; }
+.confirm { border-top: 1px dashed rgba(229,88,77,.4); padding-top: 8px; display: grid; gap: 6px; }
+.confirm p { margin: 0; font-size: 12.5px; color: #e9a29b; }
+</style>
+<main class="grid">
+  <section class="panel" aria-labelledby="ladder-h">
+    <h2 class="h" id="ladder-h">Authority <b>Ladder</b></h2>
+    <div id="ladder"></div>
+  </section>
+
+<style>
+aside.tools { display: grid; gap: 16px; position: sticky; top: 16px; }
+@media (max-width: 1100px) { aside.tools { position: static; } }
+.token { font: 12px/1.5 var(--mono); color: var(--gold); background: rgba(0,0,0,.5); border: 1px solid var(--edge); padding: 10px; overflow-wrap: anywhere; margin: 8px 0; }
+.note { font-size: 12.5px; color: var(--dim); margin: 8px 0 0; }
+.prop { border: 1px solid var(--line2); padding: 10px 12px; border-radius: 2px; margin-bottom: 8px; display: grid; gap: 6px; font-size: 13px; }
+.prop .k { font: 600 11px/1.3 var(--mono); color: var(--ink); } .prop .d { font: 11px/1.5 var(--mono); color: var(--dim); overflow-wrap: anywhere; }
+.bar { display: flex; gap: 3px; } .bar i { flex: 1; height: 4px; background: var(--line2); } .bar i.on { background: var(--gold); }
+.inv { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 4px 10px; font: 11.5px/1.5 var(--mono); color: var(--muted); padding: 6px 0; border-top: 1px solid var(--line); }
+.inv b { color: var(--ink); font-weight: 600; }
+.file { display: block; width: 100%; font: 12px var(--mono); color: var(--muted); }
+</style>
+  <aside class="tools">
+    <section class="panel" id="signin" aria-labelledby="si-h">
+      <h2 class="h" id="si-h">Sign in with your <b>key</b></h2>
+      <form id="si-form" autocomplete="off">
+        <label class="f"><span>Sovereign ID</span><input class="in" id="si-id" placeholder="SOV-XXXX-XXXX-XXXX" spellcheck="false" required></label>
+        <label class="f"><span>Key file (.pem)</span><input class="file" id="si-file" type="file" accept=".pem,application/x-pem-file" required></label>
+        <button class="btn solid" type="submit">Sign in</button>
+      </form>
+      <p class="note">The key is imported into this tab only, as non-extractable, to sign a one-time challenge. It is never uploaded.</p>
+      <p class="msg" id="si-msg" role="status"></p>
+    </section>
+
+    <section class="panel" id="tools-invite" aria-labelledby="iv-h" hidden>
+      <h2 class="h" id="iv-h">Issue an <b>invitation</b></h2>
+      <form id="iv-form">
+        <label class="f"><span>Level</span><select class="in" id="iv-level"><option value="1">L1 · Observe</option><option value="2" selected>L2 · Advise</option>
+          <option value="3">L3 · Execute (quorum)</option><option value="4">L4 · Sovereign (quorum)</option></select></label>
+        <label class="f"><span>Projects (comma separated, * for all)</span><input class="in" id="iv-projects" value="*"></label>
+        <label class="f"><span>Note for the invitee</span><input class="in" id="iv-note" maxlength="280"></label>
+        <label class="f"><span>Valid for</span><select class="in" id="iv-ttl"><option value="86400">24 hours</option><option value="259200" selected>3 days</option><option value="1209600">14 days</option></select></label>
+        <button class="btn solid" type="submit">Generate invite</button>
+      </form>
+      <div id="iv-out"></div>
+    </section>
+
+    <section class="panel" id="tools-pending" aria-labelledby="pd-h" hidden>
+      <h2 class="h" id="pd-h">Awaiting the <b>quorum</b></h2>
+      <div id="pending"></div>
+    </section>
+
+    <section class="panel" id="tools-invites" aria-labelledby="il-h" hidden>
+      <h2 class="h" id="il-h">Invitations</h2>
+      <div id="invites"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="rv-h">
+      <h2 class="h" id="rv-h">Revocation <b>list</b></h2>
+      <p class="note" style="margin:0 0 8px">Checked by the Sober Executor on every action, not only at sign-in.</p>
+      <div id="revoked"></div>
+    </section>
+  </aside>
+</main>
+
+<style>
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 100vw); background: #0B0C0F; border-left: 1px solid var(--edge); z-index: 30;
+  padding: 20px; overflow-y: auto; transform: translateX(100%); transition: transform .3s cubic-bezier(.2,0,0,1); }
+.drawer.on { transform: none; }
+.drawer .dh { display: flex; gap: 10px; align-items: baseline; margin-bottom: 4px; } .drawer h2 { font: 600 20px/1.2 var(--sans); margin: 0; flex: 1; }
+.ev { display: grid; grid-template-columns: 54px minmax(0,1fr); gap: 4px 12px; padding: 9px 0; border-top: 1px solid var(--line); font: 12px/1.5 var(--mono); }
+.ev .s { color: var(--faint); } .ev .k { color: var(--ink); } .ev .k.veto { color: var(--neg); } .ev .k.ok { color: var(--gold); }
+.ev .x { grid-column: 2; color: var(--dim); overflow-wrap: anywhere; }
+.hist { margin: 12px 0 6px; padding: 0; list-style: none; font: 12px/1.6 var(--mono); color: var(--muted); }
+</style>
+<aside class="drawer" id="drawer" aria-labelledby="dr-h" aria-hidden="true">
+  <div class="dh"><h2 id="dr-h">Audit trail</h2><button class="btn sm" id="dr-close">Close</button></div>
+  <div id="dr-body"></div>
+</aside>
+
+<script type="application/json" id="reg-fixtures">
+{
+ "viewer": {
+  "operator_id": "SOV-A5F2-38BF-775C",
+  "level": 4,
+  "level_name": "Sovereign",
+  "kind": "member",
+  "projects": [
+   "*"
+  ],
+  "display_name": "Ada Okafor"
+ },
+ "members": {
+  "ladder": {
+   "4": [
+    {
+     "member_id": "SOV-A5F2-38BF-775C",
+     "display_name": "Ada Okafor",
+     "public_key": "aM1teUtRET-EAU_OxkCvZrh5jmDHxvpt6_3lztB56Ko",
+     "thumbprint": "a5f238bf775c7085f863d956fa3606915a4dc47c2ccca4e0f94c8d60f75fb519",
+     "key_id": "a5f238bf775c7085",
+     "level": 4,
+     "level_name": "Sovereign",
+     "projects": [
+      "*"
+     ],
+     "status": "active",
+     "registered_at": "2026-11-20T15:09:00.000000Z",
+     "invited_by": "BOOTSTRAP",
+     "invite_id": "INV-b4aacd7fc8e5a2d2",
+     "history": [
+      {
+       "at": "2026-11-20T15:09:00.000000Z",
+       "event": "registered",
+       "level": 4,
+       "ref": "identity:1"
+      }
+     ],
+     "quorum_signer": true
+    },
+    {
+     "member_id": "SOV-845C-862C-36B2",
+     "display_name": "Bo Lindqvist",
+     "public_key": "VrhkJyAUUa1DxoSoy6OkMpoNkpCaMirLfnYVF4e7jwM",
+     "thumbprint": "845c862c36b2028c05424e41c6438e1d4068eb391b6d45e510342545c9606046",
+     "key_id": "845c862c36b2028c",
+     "level": 4,
+     "level_name": "Sovereign",
+     "projects": [
+      "*"
+     ],
+     "status": "active",
+     "registered_at": "2026-11-20T15:18:00.000000Z",
+     "invited_by": "BOOTSTRAP",
+     "invite_id": "INV-3fce33f140ed56c9",
+     "history": [
+      {
+       "at": "2026-11-20T15:18:00.000000Z",
+       "event": "registered",
+       "level": 4,
+       "ref": "identity:3"
+      }
+     ],
+     "quorum_signer": true
+    },
+    {
+     "member_id": "SOV-7491-429B-C85A",
+     "display_name": "Cy Haddad",
+     "public_key": "D2ebe7nmb_ggilcjOh4suN9ox34dHapRqnwljpZ7SDA",
+     "thumbprint": "7491429bc85a484b8a7656acc3aaedf1bccc6ff278c2340f663e0cab4b979da4",
+     "key_id": "7491429bc85a484b",
+     "level": 4,
+     "level_name": "Sovereign",
+     "projects": [
+      "*"
+     ],
+     "status": "active",
+     "registered_at": "2026-11-20T15:27:00.000000Z",
+     "invited_by": "BOOTSTRAP",
+     "invite_id": "INV-b7677540af711dea",
+     "history": [
+      {
+       "at": "2026-11-20T15:27:00.000000Z",
+       "event": "registered",
+       "level": 4,
+       "ref": "identity:5"
+      }
+     ],
+     "quorum_signer": true
+    }
+   ],
+   "3": [
+    {
+     "member_id": "SOV-D65D-C84F-E65E",
+     "display_name": "Dee Marsh",
+     "public_key": "Ns25B6w1D2VRDVmBlACoa-Y6O4MP7jAfvnKw3nXUstg",
+     "thumbprint": "d65dc84fe65e18635bc4d10a80c33a499089f1263e57f1294451cbcc442a3d31",
+     "key_id": "d65dc84fe65e1863",
+     "level": 3,
+     "level_name": "Execute",
+     "projects": [
+      "*"
+     ],
+     "status": "active",
+     "registered_at": "2026-11-20T15:36:00.000000Z",
+     "invited_by": "SOV-A5F2-38BF-775C",
+     "invite_id": "INV-b7b7de0d1aa8203c",
+     "history": [
+      {
+       "at": "2026-11-20T15:36:00.000000Z",
+       "event": "registered",
+       "level": 2,
+       "ref": "identity:7"
+      },
+      {
+       "at": "2026-11-20T16:43:00.000000Z",
+       "event": "level",
+       "from": 2,
+       "to": 3,
+       "by": "quorum",
+       "ref": "vault:8",
+       "reason": "payments on-call"
+      }
+     ],
+     "quorum_signer": false
+    }
+   ],
+   "2": [
+    {
+     "member_id": "SOV-4906-F59C-EEF5",
+     "display_name": "Eli Vance",
+     "public_key": "jzowQHJQ_OoVzih4_o49rNswy50sAusR1Jazpwhfrko",
+     "thumbprint": "4906f59ceef555972e2183575b74c526cb13587875fc6fb59b8c8d57c5c2be0a",
+     "key_id": "4906f59ceef55597",
+     "level": 2,
+     "level_name": "Advise",
+     "projects": [
+      "*"
+     ],
+     "status": "active",
+     "registered_at": "2026-11-20T15:45:00.000000Z",
+     "invited_by": "SOV-A5F2-38BF-775C",
+     "invite_id": "INV-af092aa68e9a5efd",
+     "history": [
+      {
+       "at": "2026-11-20T15:45:00.000000Z",
+       "event": "registered",
+       "level": 2,
+       "ref": "identity:9"
+      }
+     ],
+     "quorum_signer": false
+    },
+    {
+     "member_id": "SOV-9CF9-EB7E-F256",
+     "display_name": "Gus Abara",
+     "public_key": "KMyiks2y8EpmWTu85Ml7rxxooe6tb5nwZF0bQ9-TCls",
+     "thumbprint": "9cf9eb7ef256520445625662789534838045b233c2a468acbf250eaa5ba116c9",
+     "key_id": "9cf9eb7ef2565204",
+     "level": 2,
+     "level_name": "Advise",
+     "projects": [
+      "*"
+     ],
+     "status": "active",
+     "registered_at": "2026-11-20T16:03:00.000000Z",
+     "invited_by": "SOV-A5F2-38BF-775C",
+     "invite_id": "INV-cf16fe98c85d8020",
+     "history": [
+      {
+       "at": "2026-11-20T16:03:00.000000Z",
+       "event": "registered",
+       "level": 1,
+       "ref": "identity:13"
+      },
+      {
+       "at": "2026-11-20T18:13:00.000000Z",
+       "event": "level",
+       "from": 1,
+       "to": 2,
+       "by": "SOV-A5F2-38BF-775C",
+       "ref": "identity:18",
+       "reason": "joined analysis"
+      }
+     ],
+     "quorum_signer": false
+    },
+    {
+     "member_id": "SOV-6E76-2A20-EFB2",
+     "display_name": "Hana Reyes",
+     "public_key": "JIGYDMlh3V23m933cRnqwzT0-fkbGU9lZL_pgTlx7gs",
+     "thumbprint": "6e762a20efb2a206e1d9aa9636ee5fee96cd1301b6c280de160752b3c922a49a",
+     "key_id": "6e762a20efb2a206",
+     "level": 2,
+     "level_name": "Advise",
+     "projects": [
+      "*"
+     ],
+     "status": "active",
+     "registered_at": "2026-11-20T16:12:00.000000Z",
+     "invited_by": "SOV-A5F2-38BF-775C",
+     "invite_id": "INV-1cb0c76ac459a26d",
+     "history": [
+      {
+       "at": "2026-11-20T16:12:00.000000Z",
+       "event": "registered",
+       "level": 2,
+       "ref": "identity:15"
+      }
+     ],
+     "quorum_signer": false
+    }
+   ],
+   "1": [
+    {
+     "member_id": "SOV-AAF8-0B69-A8B4",
+     "display_name": "Fen Ito",
+     "public_key": "yTBSSnqvbOMcDKCc9CrwSZ5kf0-Xn56YX27I3FZzrYQ",
+     "thumbprint": "aaf80b69a8b42229764c039112c59ea732e6befbb7f27c8d42625e2171811869",
+     "key_id": "aaf80b69a8b42229",
+     "level": 1,
+     "level_name": "Observe",
+     "projects": [
+      "*"
+     ],
+     "status": "active",
+     "registered_at": "2026-11-20T15:54:00.000000Z",
+     "invited_by": "SOV-A5F2-38BF-775C",
+     "invite_id": "INV-a0eb896760e08c53",
+     "history": [
+      {
+       "at": "2026-11-20T15:54:00.000000Z",
+       "event": "registered",
+       "level": 1,
+       "ref": "identity:11"
+      }
+     ],
+     "quorum_signer": false
+    },
+    {
+     "member_id": "SOV-C844-9CF7-513D",
+     "display_name": "Ivo Petrov",
+     "public_key": "GkWeTujeuoXL76ZVOP140VuuXcjGakeQ6H2CcvJ0iHo",
+     "thumbprint": "c8449cf7513d84087626aa64e2dae934a581c4fd1ac79098c710757c16a80064",
+     "key_id": "c8449cf7513d8408",
+     "level": 1,
+     "level_name": "Observe",
+     "projects": [
+      "*"
+     ],
+     "status": "revoked",
+     "registered_at": "2026-11-20T16:21:00.000000Z",
+     "invited_by": "SOV-A5F2-38BF-775C",
+     "invite_id": "INV-5cd0eda636d08834",
+     "history": [
+      {
+       "at": "2026-11-20T16:21:00.000000Z",
+       "event": "registered",
+       "level": 1,
+       "ref": "identity:17"
+      },
+      {
+       "at": "2026-11-20T19:33:00.000000Z",
+       "event": "revoked",
+       "by": "SOV-A5F2-38BF-775C",
+       "ref": "identity:20",
+       "reason": "laptop reported stolen"
+      }
+     ],
+     "quorum_signer": false
+    }
+   ]
+  },
+  "levels": {
+   "1": "Observe",
+   "2": "Advise",
+   "3": "Execute",
+   "4": "Sovereign"
+  },
+  "revocation_list": [
+   "SOV-C844-9CF7-513D"
+  ],
+  "policy": {
+   "threshold": 2,
+   "truth_threshold": 2,
+   "signers": [
+    {
+     "operator_id": "SOV-7491-429B-C85A",
+     "public_key": "D2ebe7nmb_ggilcjOh4suN9ox34dHapRqnwljpZ7SDA",
+     "key_id": "7491429bc85a484b"
+    },
+    {
+     "operator_id": "SOV-845C-862C-36B2",
+     "public_key": "VrhkJyAUUa1DxoSoy6OkMpoNkpCaMirLfnYVF4e7jwM",
+     "key_id": "845c862c36b2028c"
+    },
+    {
+     "operator_id": "SOV-A5F2-38BF-775C",
+     "public_key": "aM1teUtRET-EAU_OxkCvZrh5jmDHxvpt6_3lztB56Ko",
+     "key_id": "a5f238bf775c7085"
+    }
+   ]
+  },
+  "pending": [
+   {
+    "proposal_id": "139daaf3a1bb1ef2085f8170b00a50eea1f96a9a1cf20c926270785f4874840d",
+    "kind": "identity.invite",
+    "payload": {
+     "created_by": "SOV-7491-429B-C85A",
+     "expires_at": "2026-11-23T18:33:00.000000Z",
+     "invite_id": "INV-666e21b46277a58c",
+     "level": 4,
+     "note": "fourth signer",
+     "projects": [
+      "*"
+     ],
+     "token_sha256": "64e3ca25bd2ca8fb89fd17bedd3a9ac1ced02805235ddfa633a2332ef6480dac"
+    },
+    "base_head": "1ed7431a9d84abcbee0c4000e151f8f3e22263d196e8dcfd16d3b86d94ae483f",
+    "expires_at": "2026-11-21T18:33:00.000000Z",
+    "proposed_by": "SOV-7491-429B-C85A",
+    "approvals": [],
+    "threshold": 2,
+    "stale": false,
+    "expired": false
+   },
+   {
+    "proposal_id": "71fb73f05ffbe1831751ec1379e2818e2277423d90ca641ae51c15169aa7f5fd",
+    "kind": "identity.level",
+    "payload": {
+     "level": 3,
+     "member_id": "SOV-4906-F59C-EEF5",
+     "reason": "release manager"
+    },
+    "base_head": "1ed7431a9d84abcbee0c4000e151f8f3e22263d196e8dcfd16d3b86d94ae483f",
+    "expires_at": "2026-11-21T18:33:00.000000Z",
+    "proposed_by": "SOV-845C-862C-36B2",
+    "approvals": [],
+    "threshold": 2,
+    "stale": false,
+    "expired": false
+   }
+  ],
+  "invites": [
+   {
+    "invite_id": "INV-b4aacd7fc8e5a2d2",
+    "level": 4,
+    "level_name": "Sovereign",
+    "projects": [
+     "*"
+    ],
+    "note": "founder",
+    "expires_at": "2026-11-20T16:00:00.000000Z",
+    "created_by": "BOOTSTRAP",
+    "via": "ledger",
+    "status": "used"
+   },
+   {
+    "invite_id": "INV-3fce33f140ed56c9",
+    "level": 4,
+    "level_name": "Sovereign",
+    "projects": [
+     "*"
+    ],
+    "note": "founder",
+    "expires_at": "2026-11-20T16:09:00.000000Z",
+    "created_by": "BOOTSTRAP",
+    "via": "ledger",
+    "status": "used"
+   },
+   {
+    "invite_id": "INV-b7677540af711dea",
+    "level": 4,
+    "level_name": "Sovereign",
+    "projects": [
+     "*"
+    ],
+    "note": "founder",
+    "expires_at": "2026-11-20T16:18:00.000000Z",
+    "created_by": "BOOTSTRAP",
+    "via": "ledger",
+    "status": "used"
+   },
+   {
+    "invite_id": "INV-b7b7de0d1aa8203c",
+    "level": 2,
+    "level_name": "Advise",
+    "projects": [
+     "*"
+    ],
+    "note": "seat for Dee",
+    "expires_at": "2026-11-23T15:27:00.000000Z",
+    "created_by": "SOV-A5F2-38BF-775C",
+    "via": "ledger",
+    "status": "used"
+   },
+   {
+    "invite_id": "INV-af092aa68e9a5efd",
+    "level": 2,
+    "level_name": "Advise",
+    "projects": [
+     "*"
+    ],
+    "note": "seat for Eli",
+    "expires_at": "2026-11-23T15:36:00.000000Z",
+    "created_by": "SOV-A5F2-38BF-775C",
+    "via": "ledger",
+    "status": "used"
+   },
+   {
+    "invite_id": "INV-a0eb896760e08c53",
+    "level": 1,
+    "level_name": "Observe",
+    "projects": [
+     "*"
+    ],
+    "note": "seat for Fen",
+    "expires_at": "2026-11-23T15:45:00.000000Z",
+    "created_by": "SOV-A5F2-38BF-775C",
+    "via": "ledger",
+    "status": "used"
+   },
+   {
+    "invite_id": "INV-cf16fe98c85d8020",
+    "level": 1,
+    "level_name": "Observe",
+    "projects": [
+     "*"
+    ],
+    "note": "seat for Gus",
+    "expires_at": "2026-11-23T15:54:00.000000Z",
+    "created_by": "SOV-A5F2-38BF-775C",
+    "via": "ledger",
+    "status": "used"
+   },
+   {
+    "invite_id": "INV-1cb0c76ac459a26d",
+    "level": 2,
+    "level_name": "Advise",
+    "projects": [
+     "*"
+    ],
+    "note": "seat for Hana",
+    "expires_at": "2026-11-23T16:03:00.000000Z",
+    "created_by": "SOV-A5F2-38BF-775C",
+    "via": "ledger",
+    "status": "used"
+   },
+   {
+    "invite_id": "INV-5cd0eda636d08834",
+    "level": 1,
+    "level_name": "Observe",
+    "projects": [
+     "*"
+    ],
+    "note": "seat for Ivo",
+    "expires_at": "2026-11-23T16:12:00.000000Z",
+    "created_by": "SOV-A5F2-38BF-775C",
+    "via": "ledger",
+    "status": "used"
+   },
+   {
+    "invite_id": "INV-5b1629efac9b0ee0",
+    "level": 1,
+    "level_name": "Observe",
+    "projects": [
+     "*"
+    ],
+    "note": "auditor, read-only",
+    "expires_at": "2026-11-27T18:33:00.000000Z",
+    "created_by": "SOV-A5F2-38BF-775C",
+    "via": "ledger",
+    "status": "open"
+   }
+  ]
+ },
+ "audit": {
+  "SOV-A5F2-38BF-775C": {
+   "member": {
+    "member_id": "SOV-A5F2-38BF-775C",
+    "display_name": "Ada Okafor",
+    "public_key": "aM1teUtRET-EAU_OxkCvZrh5jmDHxvpt6_3lztB56Ko",
+    "thumbprint": "a5f238bf775c7085f863d956fa3606915a4dc47c2ccca4e0f94c8d60f75fb519",
+    "key_id": "a5f238bf775c7085",
+    "level": 4,
+    "level_name": "Sovereign",
+    "projects": [
+     "*"
+    ],
+    "status": "active",
+    "registered_at": "2026-11-20T15:09:00.000000Z",
+    "invited_by": "BOOTSTRAP",
+    "invite_id": "INV-b4aacd7fc8e5a2d2",
+    "history": [
+     {
+      "at": "2026-11-20T15:09:00.000000Z",
+      "event": "registered",
+      "level": 4,
+      "ref": "identity:1"
+     }
+    ]
+   },
+   "entries": [
+    {
+     "seq": 35,
+     "at": "2026-11-20T19:33:00.000000Z",
+     "kind": "identity.revoked",
+     "by": "SOV-A5F2-38BF-775C",
+     "hash": "e6df351cb8592aa030010f7511d0ba07621ee504134d195fd86c40f71d769784",
+     "summary": "member_id SOV-C844-9CF7-513D, reason laptop reported stolen"
+    },
+    {
+     "seq": 33,
+     "at": "2026-11-20T18:33:00.000000Z",
+     "kind": "identity.invited",
+     "by": "SOV-A5F2-38BF-775C",
+     "hash": "90ae0abfc6bbd4611cab9b2e7f86596587ae3c84e2cf4d54669fd69d32ef4328",
+     "summary": "invite_id INV-5b1629efac9b0ee0, level 1"
+    },
+    {
+     "seq": 31,
+     "at": "2026-11-20T18:13:00.000000Z",
+     "kind": "identity.level_changed",
+     "by": "SOV-A5F2-38BF-775C",
+     "hash": "e3cbd317c9497d88c9021812674994c65336407a72133ea2c0f21d8bc7ea3d22",
+     "summary": "from 1, member_id SOV-9CF9-EB7E-F256, to 2"
+    },
+    {
+     "seq": 26,
+     "at": "2026-11-20T16:32:00.000000Z",
+     "kind": "governance.approved",
+     "by": "SOV-A5F2-38BF-775C",
+     "hash": "437f0e44da4f727f3946737f680d8d09f2efbbd7c51ca60227d0cde1701abf06",
+     "summary": "proposal 2e554b22333fa460… "
+    },
+    {
+     "seq": 25,
+     "at": "2026-11-20T16:21:00.000000Z",
+     "kind": "governance.proposed",
+     "by": "SOV-A5F2-38BF-775C",
+     "hash": "d11431696b727206b13b4f0036a9ef777b5c57f9f9a29f4a140930b6bfee151e",
+     "summary": "proposal 2e554b22333fa460… identity.level"
+    },
+    {
+     "seq": 22,
+     "at": "2026-11-20T16:12:00.000000Z",
+     "kind": "identity.invited",
+     "by": "SOV-A5F2-38BF-775C",
+     "hash": "88719a0dc2876a595214a00ceb969c2a2667be98fa422614a970cc59f87fef03",
+     "summary": "invite_id INV-5cd0eda636d08834, level 1"
+    },
+    {
+     "seq": 19,
+     "at": "2026-11-20T16:03:00.000000Z",
+     "kind": "identity.invited",
+     "by": "SOV-A5F2-38BF-775C",
+     "hash": "26a6992e9851288716781acb37721485f1f58dde7da956f99406c9b98cdd5401",
+     "summary": "invite_id INV-1cb0c76ac459a26d, level 2"
+    },
+    {
+     "seq": 16,
+     "at": "2026-11-20T15:54:00.000000Z",
+     "kind": "identity.invited",
+     "by": "SOV-A5F2-38BF-775C",
+     "hash": "0d552d47d8c98049a583e3bb4201f70c35d21a6a922a02bdbffc12757dcb4665",
+     "summary": "invite_id INV-cf16fe98c85d8020, level 1"
+    },
+    {
+     "seq": 13,
+     "at": "2026-11-20T15:45:00.000000Z",
+     "kind": "identity.invited",
+     "by": "SOV-A5F2-38BF-775C",
+     "hash": "a0944dfff23a7146878a5548bfa2fc0b5b4ec27bb38a9501018d632cbafc92fc",
+     "summary": "invite_id INV-a0eb896760e08c53, level 1"
+    },
+    {
+     "seq": 10,
+     "at": "2026-11-20T15:36:00.000000Z",
+     "kind": "identity.invited",
+     "by": "SOV-A5F2-38BF-775C",
+     "hash": "6d1cec7fcc15d17e91978814886c07e4f3fd80a545bd59a9fb5770ef72f13da6",
+     "summary": "invite_id INV-af092aa68e9a5efd, level 2"
+    },
+    {
+     "seq": 7,
+     "at": "2026-11-20T15:27:00.000000Z",
+     "kind": "identity.invited",
+     "by": "SOV-A5F2-38BF-775C",
+     "hash": "d2cd84785879b4e7bcb1a9d98a19479f5be5f3cb385af277abd0a132d3bf0007",
+     "summary": "invite_id INV-b7b7de0d1aa8203c, level 2"
+    },
+    {
+     "seq": 2,
+     "at": "2026-11-20T15:09:00.000000Z",
+     "kind": "identity.login",
+     "by": "SOV-A5F2-38BF-775C",
+     "hash": "7eb3943bf4460bd13072a6b4fee3bb9eb133422bee80e6b7a41ec87b94e50c2e",
+     "summary": "member_id SOV-A5F2-38BF-775C"
+    },
+    {
+     "seq": 1,
+     "at": "2026-11-20T15:09:00.000000Z",
+     "kind": "identity.registered",
+     "by": "SOV-A5F2-38BF-775C",
+     "hash": "4217ae68643e2068ba46b3f8d68e29a9c1d3dece1a71310476e6a1d4a25f1c19",
+     "summary": "invite_id INV-b4aacd7fc8e5a2d2, level 4, member_id SOV-A5F2-38BF-775C"
+    }
+   ],
+   "total": 13
+  },
+  "SOV-845C-862C-36B2": {
+   "member": {
+    "member_id": "SOV-845C-862C-36B2",
+    "display_name": "Bo Lindqvist",
+    "public_key": "VrhkJyAUUa1DxoSoy6OkMpoNkpCaMirLfnYVF4e7jwM",
+    "thumbprint": "845c862c36b2028c05424e41c6438e1d4068eb391b6d45e510342545c9606046",
+    "key_id": "845c862c36b2028c",
+    "level": 4,
+    "level_name": "Sovereign",
+    "projects": [
+     "*"
+    ],
+    "status": "active",
+    "registered_at": "2026-11-20T15:18:00.000000Z",
+    "invited_by": "BOOTSTRAP",
+    "invite_id": "INV-3fce33f140ed56c9",
+    "history": [
+     {
+      "at": "2026-11-20T15:18:00.000000Z",
+      "event": "registered",
+      "level": 4,
+      "ref": "identity:3"
+     }
+    ]
+   },
+   "entries": [
+    {
+     "seq": 32,
+     "at": "2026-11-20T18:33:00.000000Z",
+     "kind": "governance.proposed",
+     "by": "SOV-845C-862C-36B2",
+     "hash": "2b62846d6f10d2c6fb1251c12273bf20a69a3c7c03843d850866a3dcd69169d1",
+     "summary": "proposal 71fb73f05ffbe183… identity.level"
+    },
+    {
+     "seq": 27,
+     "at": "2026-11-20T16:43:00.000000Z",
+     "kind": "governance.approved",
+     "by": "SOV-845C-862C-36B2",
+     "hash": "e369e5400ca44ad5a1c9304cbfd3821beb39c962bcd488e2ab12dcfe9e8723d4",
+     "summary": "proposal 2e554b22333fa460… "
+    },
+    {
+     "seq": 4,
+     "at": "2026-11-20T15:18:00.000000Z",
+     "kind": "identity.login",
+     "by": "SOV-845C-862C-36B2",
+     "hash": "b635ae1341c8a994b58beb0dfda7d71d4b0209a46249d0a02daafa8fd7b3952f",
+     "summary": "member_id SOV-845C-862C-36B2"
+    },
+    {
+     "seq": 3,
+     "at": "2026-11-20T15:18:00.000000Z",
+     "kind": "identity.registered",
+     "by": "SOV-845C-862C-36B2",
+     "hash": "ae6c4de0e8d7e5df4032cc2398f534ddb8af510ca04924baa33219ae1b80ede8",
+     "summary": "invite_id INV-3fce33f140ed56c9, level 4, member_id SOV-845C-862C-36B2"
+    }
+   ],
+   "total": 4
+  },
+  "SOV-7491-429B-C85A": {
+   "member": {
+    "member_id": "SOV-7491-429B-C85A",
+    "display_name": "Cy Haddad",
+    "public_key": "D2ebe7nmb_ggilcjOh4suN9ox34dHapRqnwljpZ7SDA",
+    "thumbprint": "7491429bc85a484b8a7656acc3aaedf1bccc6ff278c2340f663e0cab4b979da4",
+    "key_id": "7491429bc85a484b",
+    "level": 4,
+    "level_name": "Sovereign",
+    "projects": [
+     "*"
+    ],
+    "status": "active",
+    "registered_at": "2026-11-20T15:27:00.000000Z",
+    "invited_by": "BOOTSTRAP",
+    "invite_id": "INV-b7677540af711dea",
+    "history": [
+     {
+      "at": "2026-11-20T15:27:00.000000Z",
+      "event": "registered",
+      "level": 4,
+      "ref": "identity:5"
+     }
+    ]
+   },
+   "entries": [
+    {
+     "seq": 34,
+     "at": "2026-11-20T18:33:00.000000Z",
+     "kind": "governance.proposed",
+     "by": "SOV-7491-429B-C85A",
+     "hash": "6847bdb222ded3e8e74fa6a31d09580945ff28c3de3651771eb11c3e209d595e",
+     "summary": "proposal 139daaf3a1bb1ef2… identity.invite"
+    },
+    {
+     "seq": 6,
+     "at": "2026-11-20T15:27:00.000000Z",
+     "kind": "identity.login",
+     "by": "SOV-7491-429B-C85A",
+     "hash": "d8b68ad97a6e7cc1b703746b88e9008e44021efe9b7e6f6fb842f928a2c8f81a",
+     "summary": "member_id SOV-7491-429B-C85A"
+    },
+    {
+     "seq": 5,
+     "at": "2026-11-20T15:27:00.000000Z",
+     "kind": "identity.registered",
+     "by": "SOV-7491-429B-C85A",
+     "hash": "73a07c30d9e8f819de473d16d56ce658c65be0de42f64f5a4380340799c7338a",
+     "summary": "invite_id INV-b7677540af711dea, level 4, member_id SOV-7491-429B-C85A"
+    }
+   ],
+   "total": 3
+  },
+  "SOV-D65D-C84F-E65E": {
+   "member": {
+    "member_id": "SOV-D65D-C84F-E65E",
+    "display_name": "Dee Marsh",
+    "public_key": "Ns25B6w1D2VRDVmBlACoa-Y6O4MP7jAfvnKw3nXUstg",
+    "thumbprint": "d65dc84fe65e18635bc4d10a80c33a499089f1263e57f1294451cbcc442a3d31",
+    "key_id": "d65dc84fe65e1863",
+    "level": 3,
+    "level_name": "Execute",
+    "projects": [
+     "*"
+    ],
+    "status": "active",
+    "registered_at": "2026-11-20T15:36:00.000000Z",
+    "invited_by": "SOV-A5F2-38BF-775C",
+    "invite_id": "INV-b7b7de0d1aa8203c",
+    "history": [
+     {
+      "at": "2026-11-20T15:36:00.000000Z",
+      "event": "registered",
+      "level": 2,
+      "ref": "identity:7"
+     },
+     {
+      "at": "2026-11-20T16:43:00.000000Z",
+      "event": "level",
+      "from": 2,
+      "to": 3,
+      "by": "quorum",
+      "ref": "vault:8",
+      "reason": "payments on-call"
+     }
+    ]
+   },
+   "entries": [
+    {
+     "seq": 30,
+     "at": "2026-11-20T17:33:00.000000Z",
+     "kind": "executor.veto",
+     "by": "sober-executor",
+     "hash": "265b21aaa8f5657e82991233ed0fab616ca2ffe2a3007fcf190eeb3ce9191ccb",
+     "summary": "deploy.production on repo:payments-api · MANDATE_BREACH"
+    },
+    {
+     "seq": 28,
+     "at": "2026-11-20T17:08:00.000000Z",
+     "kind": "executor.approve",
+     "by": "sober-executor",
+     "hash": "bd8338b88674a74fbb0a173ed832bba27a7f686b1f79965ad5b9f4fd49e4e443",
+     "summary": "deploy.production on repo:payments-api"
+    },
+    {
+     "seq": 9,
+     "at": "2026-11-20T15:36:00.000000Z",
+     "kind": "identity.login",
+     "by": "SOV-D65D-C84F-E65E",
+     "hash": "173cc8eca931432c25a69dc954c91c29eb52b5359fa15d3f57c89f4476216f33",
+     "summary": "member_id SOV-D65D-C84F-E65E"
+    },
+    {
+     "seq": 8,
+     "at": "2026-11-20T15:36:00.000000Z",
+     "kind": "identity.registered",
+     "by": "SOV-D65D-C84F-E65E",
+     "hash": "b55085f0fb94f6b697f3ff419ae9b2e679e5072cd46cd9494234cd4402b3a572",
+     "summary": "invite_id INV-b7b7de0d1aa8203c, level 2, member_id SOV-D65D-C84F-E65E"
+    }
+   ],
+   "total": 4
+  },
+  "SOV-4906-F59C-EEF5": {
+   "member": {
+    "member_id": "SOV-4906-F59C-EEF5",
+    "display_name": "Eli Vance",
+    "public_key": "jzowQHJQ_OoVzih4_o49rNswy50sAusR1Jazpwhfrko",
+    "thumbprint": "4906f59ceef555972e2183575b74c526cb13587875fc6fb59b8c8d57c5c2be0a",
+    "key_id": "4906f59ceef55597",
+    "level": 2,
+    "level_name": "Advise",
+    "projects": [
+     "*"
+    ],
+    "status": "active",
+    "registered_at": "2026-11-20T15:45:00.000000Z",
+    "invited_by": "SOV-A5F2-38BF-775C",
+    "invite_id": "INV-af092aa68e9a5efd",
+    "history": [
+     {
+      "at": "2026-11-20T15:45:00.000000Z",
+      "event": "registered",
+      "level": 2,
+      "ref": "identity:9"
+     }
+    ]
+   },
+   "entries": [
+    {
+     "seq": 12,
+     "at": "2026-11-20T15:45:00.000000Z",
+     "kind": "identity.login",
+     "by": "SOV-4906-F59C-EEF5",
+     "hash": "cf606b381745b6aa31fd4b9cc1ef9160afc72696d2e87379599a183ae7b4a343",
+     "summary": "member_id SOV-4906-F59C-EEF5"
+    },
+    {
+     "seq": 11,
+     "at": "2026-11-20T15:45:00.000000Z",
+     "kind": "identity.registered",
+     "by": "SOV-4906-F59C-EEF5",
+     "hash": "e3036dec33aa8c3ed558df4f02c7aaef24463f9753a964c9272c783b8a09d13b",
+     "summary": "invite_id INV-af092aa68e9a5efd, level 2, member_id SOV-4906-F59C-EEF5"
+    }
+   ],
+   "total": 2
+  },
+  "SOV-9CF9-EB7E-F256": {
+   "member": {
+    "member_id": "SOV-9CF9-EB7E-F256",
+    "display_name": "Gus Abara",
+    "public_key": "KMyiks2y8EpmWTu85Ml7rxxooe6tb5nwZF0bQ9-TCls",
+    "thumbprint": "9cf9eb7ef256520445625662789534838045b233c2a468acbf250eaa5ba116c9",
+    "key_id": "9cf9eb7ef2565204",
+    "level": 2,
+    "level_name": "Advise",
+    "projects": [
+     "*"
+    ],
+    "status": "active",
+    "registered_at": "2026-11-20T16:03:00.000000Z",
+    "invited_by": "SOV-A5F2-38BF-775C",
+    "invite_id": "INV-cf16fe98c85d8020",
+    "history": [
+     {
+      "at": "2026-11-20T16:03:00.000000Z",
+      "event": "registered",
+      "level": 1,
+      "ref": "identity:13"
+     },
+     {
+      "at": "2026-11-20T18:13:00.000000Z",
+      "event": "level",
+      "from": 1,
+      "to": 2,
+      "by": "SOV-A5F2-38BF-775C",
+      "ref": "identity:18",
+      "reason": "joined analysis"
+     }
+    ]
+   },
+   "entries": [
+    {
+     "seq": 31,
+     "at": "2026-11-20T18:13:00.000000Z",
+     "kind": "identity.level_changed",
+     "by": "SOV-A5F2-38BF-775C",
+     "hash": "e3cbd317c9497d88c9021812674994c65336407a72133ea2c0f21d8bc7ea3d22",
+     "summary": "from 1, member_id SOV-9CF9-EB7E-F256, to 2"
+    },
+    {
+     "seq": 18,
+     "at": "2026-11-20T16:03:00.000000Z",
+     "kind": "identity.login",
+     "by": "SOV-9CF9-EB7E-F256",
+     "hash": "14ac5626aec2978dcfdc9b3b4eb9ba004e91f7a79c072ee9d9dae078a5257728",
+     "summary": "member_id SOV-9CF9-EB7E-F256"
+    },
+    {
+     "seq": 17,
+     "at": "2026-11-20T16:03:00.000000Z",
+     "kind": "identity.registered",
+     "by": "SOV-9CF9-EB7E-F256",
+     "hash": "b21e82e797255ff0ad83fce289ad817ebcf435a93fa01d895565ed5e12dc371d",
+     "summary": "invite_id INV-cf16fe98c85d8020, level 1, member_id SOV-9CF9-EB7E-F256"
+    }
+   ],
+   "total": 3
+  },
+  "SOV-6E76-2A20-EFB2": {
+   "member": {
+    "member_id": "SOV-6E76-2A20-EFB2",
+    "display_name": "Hana Reyes",
+    "public_key": "JIGYDMlh3V23m933cRnqwzT0-fkbGU9lZL_pgTlx7gs",
+    "thumbprint": "6e762a20efb2a206e1d9aa9636ee5fee96cd1301b6c280de160752b3c922a49a",
+    "key_id": "6e762a20efb2a206",
+    "level": 2,
+    "level_name": "Advise",
+    "projects": [
+     "*"
+    ],
+    "status": "active",
+    "registered_at": "2026-11-20T16:12:00.000000Z",
+    "invited_by": "SOV-A5F2-38BF-775C",
+    "invite_id": "INV-1cb0c76ac459a26d",
+    "history": [
+     {
+      "at": "2026-11-20T16:12:00.000000Z",
+      "event": "registered",
+      "level": 2,
+      "ref": "identity:15"
+     }
+    ]
+   },
+   "entries": [
+    {
+     "seq": 21,
+     "at": "2026-11-20T16:12:00.000000Z",
+     "kind": "identity.login",
+     "by": "SOV-6E76-2A20-EFB2",
+     "hash": "6086e71de019c5750be9b5f06006a5c9750c75ad069d49157807aac06a1ee96c",
+     "summary": "member_id SOV-6E76-2A20-EFB2"
+    },
+    {
+     "seq": 20,
+     "at": "2026-11-20T16:12:00.000000Z",
+     "kind": "identity.registered",
+     "by": "SOV-6E76-2A20-EFB2",
+     "hash": "83f77c2615401c2e20265d4e0bb7ac164eb5c2afbc88c0096544e28c81eaabbe",
+     "summary": "invite_id INV-1cb0c76ac459a26d, level 2, member_id SOV-6E76-2A20-EFB2"
+    }
+   ],
+   "total": 2
+  },
+  "SOV-AAF8-0B69-A8B4": {
+   "member": {
+    "member_id": "SOV-AAF8-0B69-A8B4",
+    "display_name": "Fen Ito",
+    "public_key": "yTBSSnqvbOMcDKCc9CrwSZ5kf0-Xn56YX27I3FZzrYQ",
+    "thumbprint": "aaf80b69a8b42229764c039112c59ea732e6befbb7f27c8d42625e2171811869",
+    "key_id": "aaf80b69a8b42229",
+    "level": 1,
+    "level_name": "Observe",
+    "projects": [
+     "*"
+    ],
+    "status": "active",
+    "registered_at": "2026-11-20T15:54:00.000000Z",
+    "invited_by": "SOV-A5F2-38BF-775C",
+    "invite_id": "INV-a0eb896760e08c53",
+    "history": [
+     {
+      "at": "2026-11-20T15:54:00.000000Z",
+      "event": "registered",
+      "level": 1,
+      "ref": "identity:11"
+     }
+    ]
+   },
+   "entries": [
+    {
+     "seq": 15,
+     "at": "2026-11-20T15:54:00.000000Z",
+     "kind": "identity.login",
+     "by": "SOV-AAF8-0B69-A8B4",
+     "hash": "bf900c06285d77a0d6bef2e5b8b0f07790390726b2a31f24a0871f0cbda95d76",
+     "summary": "member_id SOV-AAF8-0B69-A8B4"
+    },
+    {
+     "seq": 14,
+     "at": "2026-11-20T15:54:00.000000Z",
+     "kind": "identity.registered",
+     "by": "SOV-AAF8-0B69-A8B4",
+     "hash": "5759aed185b716acb54c3354925ed68f7826ee587de714348686cfb2064c1371",
+     "summary": "invite_id INV-a0eb896760e08c53, level 1, member_id SOV-AAF8-0B69-A8B4"
+    }
+   ],
+   "total": 2
+  },
+  "SOV-C844-9CF7-513D": {
+   "member": {
+    "member_id": "SOV-C844-9CF7-513D",
+    "display_name": "Ivo Petrov",
+    "public_key": "GkWeTujeuoXL76ZVOP140VuuXcjGakeQ6H2CcvJ0iHo",
+    "thumbprint": "c8449cf7513d84087626aa64e2dae934a581c4fd1ac79098c710757c16a80064",
+    "key_id": "c8449cf7513d8408",
+    "level": 1,
+    "level_name": "Observe",
+    "projects": [
+     "*"
+    ],
+    "status": "revoked",
+    "registered_at": "2026-11-20T16:21:00.000000Z",
+    "invited_by": "SOV-A5F2-38BF-775C",
+    "invite_id": "INV-5cd0eda636d08834",
+    "history": [
+     {
+      "at": "2026-11-20T16:21:00.000000Z",
+      "event": "registered",
+      "level": 1,
+      "ref": "identity:17"
+     },
+     {
+      "at": "2026-11-20T19:33:00.000000Z",
+      "event": "revoked",
+      "by": "SOV-A5F2-38BF-775C",
+      "ref": "identity:20",
+      "reason": "laptop reported stolen"
+     }
+    ]
+   },
+   "entries": [
+    {
+     "seq": 35,
+     "at": "2026-11-20T19:33:00.000000Z",
+     "kind": "identity.revoked",
+     "by": "SOV-A5F2-38BF-775C",
+     "hash": "e6df351cb8592aa030010f7511d0ba07621ee504134d195fd86c40f71d769784",
+     "summary": "member_id SOV-C844-9CF7-513D, reason laptop reported stolen"
+    },
+    {
+     "seq": 24,
+     "at": "2026-11-20T16:21:00.000000Z",
+     "kind": "identity.login",
+     "by": "SOV-C844-9CF7-513D",
+     "hash": "5e6ae1e684ea0f23249b983a789e7354d54dd6fed773612b2f9a74e279d3fce8",
+     "summary": "member_id SOV-C844-9CF7-513D"
+    },
+    {
+     "seq": 23,
+     "at": "2026-11-20T16:21:00.000000Z",
+     "kind": "identity.registered",
+     "by": "SOV-C844-9CF7-513D",
+     "hash": "eee16ffc8b60c77885e7cd165acc79c81b1faa35e3cbfecccf4bd7f943d7270d",
+     "summary": "invite_id INV-5cd0eda636d08834, level 1, member_id SOV-C844-9CF7-513D"
+    }
+   ],
+   "total": 3
+  }
+ }
+}
+</script>
+<script src="id-core.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id), I = window.SovereignId;
+  const FX = JSON.parse($('reg-fixtures').textContent || '{}');
+  const LIVE = /\/registry\/?$/.test(location.pathname);
+  const POWERS = { 4: 'Sign rule changes · invite · purge', 3: 'Submit actions for their projects', 2: 'Check answers · score evidence', 1: 'Read · engage the kill switch' };
+  let session = null, key = null, viewer = null, data = null;
+  try { session = sessionStorage.getItem('sovereign.session'); } catch { /* storage unavailable */ }
+
+  function el(tag, cls, ...kids) { const e = document.createElement(tag); if (cls) e.className = cls;
+    for (const k of kids.flat()) if (k != null) e.append(k instanceof Node ? k : document.createTextNode(String(k))); return e; }
+  const when = (s) => (s || '').slice(0, 16).replace('T', ' ');
+  async function api(method, path, body) {
+    const r = await fetch(path, { method, headers: { 'Content-Type': 'application/json', ...(session ? { Authorization: 'Bearer ' + session } : {}) },
+      body: body ? JSON.stringify(body) : undefined });
+    return { status: r.status, data: await r.json().catch(() => ({})) };
+  }
+  function msg(node, ok, text) { node.className = 'msg ' + (ok ? 'ok' : 'bad'); node.textContent = text; }
+
+  // ---------- sign-in ----------
+  $('si-form').addEventListener('submit', async (e) => {
+    e.preventDefault(); const m = $('si-msg');
+    if (!LIVE) { msg(m, false, 'Demo: sign-in needs a live Hub. You are viewing as Ada Okafor.'); return; }
+    const unsupported = await I.supported(); if (unsupported) { msg(m, false, unsupported); return; }
+    try {
+      const f = $('si-file').files[0]; if (!f) throw new Error('choose your .pem file');
+      key = await I.importPem(await f.text());
+      const id = $('si-id').value.trim().toUpperCase();
+      const ch = await api('POST', '/api/identity/challenge', { member_id: id });
+      if (ch.status !== 200) throw new Error(ch.data.error || 'challenge refused');
+      const signature = await I.sign(key, I.PURPOSE.LOGIN, await I.loginDigest(id, ch.data.nonce, ch.data.hub_key_id));
+      const r = await api('POST', '/api/identity/login', { member_id: id, nonce: ch.data.nonce, signature });
+      if (r.status !== 200) throw new Error(r.data.error || 'sign-in refused');
+      session = r.data.session_token; try { sessionStorage.setItem('sovereign.session', session); } catch { /* ok */ }
+      $('si-file').value = ''; await boot();
+    } catch (err) { key = null; msg(m, false, err.message); }
+  });
+  $('signout').addEventListener('click', async () => { await api('POST', '/api/identity/logout');
+    session = null; key = null; try { sessionStorage.removeItem('sovereign.session'); } catch { /* ok */ } boot(); });
+
+  // ---------- render ----------
+  function thumb(hex) { const t = el('div', 'thumb'); t.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 32; i++) { const v = parseInt(hex[i], 16); t.append(el('i', v > 11 ? 'b' : v > 5 ? 'a' : '')); } return t; }
+  function card(mb) {
+    const me = viewer && mb.member_id === viewer.operator_id, l4 = viewer && viewer.level === 4;
+    const c = el('article', 'm' + (mb.status === 'revoked' ? ' revoked' : ''));
+    const last = mb.history[mb.history.length - 1] || {};
+    c.append(el('div', 'top2', el('span', 'nm', mb.display_name),
+      mb.quorum_signer ? el('span', 'badge g', 'signer') : null, me ? el('span', 'badge d', 'you') : null,
+      mb.status === 'revoked' ? el('span', 'badge r', 'revoked') : null),
+      el('div', 'sid', mb.member_id), thumb(mb.thumbprint),
+      el('div', 'kid', 'key ' + mb.key_id.match(/.{4}/g).join(' ') + ' · projects ' + mb.projects.join(', ')),
+      el('div', 'last', (last.event || '') + (last.to ? ' L' + last.from + '→L' + last.to : '') + ' · ' + when(last.at) + (last.by ? ' · by ' + (last.by === 'quorum' ? 'quorum' : last.by) : '')));
+    const acts = el('div', 'acts');
+    const audit = el('button', 'btn sm', 'Audit trail'); audit.addEventListener('click', () => openAudit(mb)); acts.append(audit);
+    if (l4 && !me && mb.status === 'active') {
+      const sel = el('select', 'in'); sel.setAttribute('aria-label', 'New level for ' + mb.display_name);
+      for (const l of [1, 2, 3, 4]) { const o = el('option', null, 'L' + l); o.value = l; if (l === mb.level) o.selected = true; sel.append(o); }
+      const go = el('button', 'btn sm', 'Change level');
+      const out = el('p', 'msg');
+      go.addEventListener('click', async () => {
+        const to = +sel.value; if (to === mb.level) return;
+        if (!LIVE) { msg(out, false, 'Demo: nothing is sent.'); return; }
+        const r = await api('POST', '/api/identity/level', { member_id: mb.member_id, level: to, reason: 'set in Registry' });
+        if (r.status === 200) { msg(out, true, 'Applied.'); load(); }
+        else if (r.status === 202) { msg(out, true, 'Proposed to the quorum: needs ' + r.data.proposal.threshold + ' signatures.'); load(); }
+        else msg(out, false, r.data.error || r.data.detail || 'HTTP ' + r.status);
+      });
+      const purge = el('button', 'btn sm danger', 'Purge');
+      purge.addEventListener('click', () => {
+        if (c.querySelector('.confirm')) return;
+        const box = el('div', 'confirm'), reason = el('input', 'in'), typed = el('input', 'in'), yes = el('button', 'btn sm danger', 'Revoke access now'), out2 = el('p', 'msg');
+        reason.placeholder = 'reason (recorded on the audit chain)'; typed.placeholder = 'type ' + mb.member_id.slice(-4) + ' to confirm';
+        box.append(el('p', null, 'Ends every session at once and the executor refuses this key on every action. Reinstating takes a quorum.'), reason, typed, yes, out2);
+        yes.addEventListener('click', async () => {
+          if (typed.value.trim().toUpperCase() !== mb.member_id.slice(-4)) { msg(out2, false, 'Confirmation does not match.'); return; }
+          if (!LIVE) { msg(out2, false, 'Demo: nothing is sent.'); return; }
+          const r = await api('POST', '/api/identity/revoke', { member_id: mb.member_id, reason: reason.value });
+          if (r.status === 200) load(); else msg(out2, false, r.data.error || 'HTTP ' + r.status);
+        });
+        c.append(box); typed.focus();
+      });
+      acts.append(sel, go, purge); c.append(acts, out);
+    } else c.append(acts);
+    return c;
+  }
+  function render() {
+    const lad = $('ladder'); lad.replaceChildren();
+    const L = data.ladder, levels = data.levels, all = [4, 3, 2, 1].flatMap(l => L[l]);
+    for (const l of [4, 3, 2, 1]) {
+      const cards = el('div', 'cards', L[l].length ? L[l].map(card) : el('div', 'empty', 'No members at this level.'));
+      lad.append(el('section', 'rung', el('div', null, el('div', 'lv l' + l, 'L' + l), el('div', 'ln', levels[l]), el('div', 'lp', POWERS[l]),
+        el('div', 'rule', l >= 3 ? 'changes need the quorum' : 'one L4 may change')), cards));
+    }
+    const signers = data.policy ? data.policy.signers.length : 0;
+    $('stats').replaceChildren(el('div', null, el('b', null, all.filter(m => m.status === 'active').length), el('span', null, 'active members')),
+      el('div', null, el('b', null, L[4].filter(m => m.status === 'active').length + L[3].filter(m => m.status === 'active').length), el('span', null, 'L3 + L4')),
+      el('div', null, el('b', null, data.policy ? data.policy.threshold + ' of ' + signers : '—'), el('span', null, 'quorum')),
+      el('div', 'bad', el('b', null, data.revocation_list.length), el('span', null, 'revoked')));
+    const rv = $('revoked'); rv.replaceChildren();
+    if (!data.revocation_list.length) rv.append(el('div', 'empty', 'Nobody is revoked.'));
+    for (const id of data.revocation_list) { const mb = all.find(m => m.member_id === id);
+      const h = mb && mb.history.filter(x => x.event === 'revoked').pop();
+      rv.append(el('div', 'inv', el('b', null, id), el('span', null, mb ? mb.display_name : ''), el('span', null, when(h && h.at)),
+        h && h.reason ? el('span', null, '“' + h.reason + '”') : null)); }
+    const l4 = viewer && viewer.level === 4;
+    $('tools-invite').hidden = !l4; $('tools-pending').hidden = !l4 && !(data.pending || []).length; $('tools-invites').hidden = !l4;
+    const pd = $('pending'); pd.replaceChildren();
+    if (!(data.pending || []).length) pd.append(el('div', 'empty', 'Nothing waiting.'));
+    for (const p of data.pending || []) {
+      const who = p.payload.member_id ? (all.find(m => m.member_id === p.payload.member_id) || {}).display_name || p.payload.member_id : 'new member';
+      const what = p.kind === 'identity.level' ? `${who} → L${p.payload.level}` : p.kind === 'identity.invite' ? `invite at L${p.payload.level}: ${p.payload.note || ''}` : `reinstate ${who}`;
+      const bar = el('div', 'bar', Array.from({ length: p.threshold }, (_, i) => el('i', i < p.approvals.length ? 'on' : '')));
+      const signed = viewer && p.approvals.includes(viewer.operator_id);
+      const btn = el('button', 'btn sm', signed ? 'Signed' : 'Sign with my key'); btn.disabled = !l4 || signed || (LIVE && !key);
+      const out = el('p', 'msg');
+      btn.addEventListener('click', async () => {
+        if (!LIVE) { msg(out, false, 'Demo: nothing is sent.'); return; }
+        const signature = await I.sign(key, I.PURPOSE.PROPOSAL, p.proposal_id);
+        const r = await api('POST', '/api/governance/approve', { proposal_id: p.proposal_id, signature });
+        if (r.status === 201) { msg(out, true, 'Applied at vault seq ' + r.data.seq); load(); }
+        else if (r.status === 202) { msg(out, true, 'Signed: ' + r.data.approvals.length + ' of ' + r.data.threshold); load(); }
+        else msg(out, false, r.data.error || 'HTTP ' + r.status);
+      });
+      pd.append(el('div', 'prop', el('div', 'k', what), bar,
+        el('div', 'd', `${p.approvals.length} of ${p.threshold} · by ${p.proposed_by} · expires ${when(p.expires_at)}` + (p.stale ? ' · STALE' : '')),
+        el('div', 'acts', btn), out, LIVE && !key && l4 ? el('div', 'd', 'Sign in again with your key file to sign proposals here, or use: cli sign --proposal ' + p.proposal_id.slice(0, 16) + '…') : null));
+    }
+    const iv = $('invites'); iv.replaceChildren();
+    for (const v of (data.invites || []).slice().reverse().slice(0, 8)) iv.append(el('div', 'inv', el('b', null, 'L' + v.level), el('span', null, (v.note || v.invite_id) + ' · ' + v.via),
+      el('span', 'badge ' + (v.status === 'open' ? 'g' : 'd'), v.status), el('span', null, ''), el('span', null, 'by ' + v.created_by + ' · until ' + when(v.expires_at))));
+  }
+
+  // ---------- invites ----------
+  $('iv-form').addEventListener('submit', async (e) => {
+    e.preventDefault(); const out = $('iv-out'); out.replaceChildren();
+    if (!LIVE) { out.append(el('p', 'msg bad', 'Demo: nothing is sent.')); return; }
+    const projects = $('iv-projects').value.split(',').map(s => s.trim()).filter(Boolean);
+    const r = await api('POST', '/api/identity/invites', { level: +$('iv-level').value, projects, note: $('iv-note').value, ttl_s: +$('iv-ttl').value });
+    if (r.status !== 201) { out.append(el('p', 'msg bad', r.data.error || r.data.detail || 'HTTP ' + r.status)); return; }
+    const link = location.origin + '/initiate';
+    const copy = el('button', 'btn sm', 'Copy token');
+    copy.addEventListener('click', () => navigator.clipboard && navigator.clipboard.writeText(r.data.invite_token).then(() => { copy.textContent = 'Copied'; }));
+    out.append(el('p', 'note', 'Shown once. Send it to the invitee over a channel you trust; it is stored only as a hash.'),
+      el('div', 'token', r.data.invite_token), el('div', 'acts', copy),
+      el('p', 'note', r.data.status === 'pending_quorum' ? 'L' + r.data.level + ' invite: it opens when the quorum signs the proposal.' : 'Open now at ' + link + ' until ' + when(r.data.expires_at) + '.'));
+    load();
+  });
+
+  // ---------- audit drawer ----------
+  async function openAudit(mb) {
+    const body = $('dr-body'); body.replaceChildren(el('p', 'note', 'Loading…'));
+    $('drawer').classList.add('on'); $('drawer').setAttribute('aria-hidden', 'false'); $('dr-close').focus();
+    $('dr-h').textContent = mb.display_name;
+    let a;
+    if (!LIVE) a = FX.audit[mb.member_id];
+    else { const r = await api('GET', '/api/identity/members/' + encodeURIComponent(mb.member_id) + '/audit'); a = r.status === 200 ? r.data : null; }
+    body.replaceChildren(el('div', 'sid', mb.member_id), el('div', 'kid', 'thumbprint ' + mb.thumbprint.match(/.{4}/g).join(' ')),
+      el('ul', 'hist', mb.history.map(x => el('li', null, when(x.at) + ' · ' + x.event + (x.to ? ' L' + x.from + '→L' + x.to : x.level ? ' L' + x.level : '') +
+        (x.by ? ' · ' + x.by : '') + (x.reason ? ' · “' + x.reason + '”' : '') + ' · ' + x.ref))),
+      el('h3', 'h', 'Audit ledger · ' + (a ? a.total : 0) + ' entries'));
+    for (const e of (a ? a.entries : [])) body.append(el('div', 'ev', el('span', 's', '#' + e.seq),
+      el('span', 'k' + (e.kind === 'executor.veto' ? ' veto' : e.kind === 'executor.approve' ? ' ok' : ''), e.kind),
+      el('span', 'x', when(e.at) + ' · ' + e.summary + ' · ' + e.hash.slice(0, 12) + '…')));
+    try { history.replaceState(null, '', '#audit-' + mb.member_id); } catch { /* ok */ }
+  }
+  function closeAudit() { $('drawer').classList.remove('on'); $('drawer').setAttribute('aria-hidden', 'true');
+    try { history.replaceState(null, '', location.pathname + location.search); } catch { /* ok */ } }
+  $('dr-close').addEventListener('click', closeAudit);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAudit(); });
+
+  // ---------- boot ----------
+  async function load() {
+    if (!LIVE) { data = FX.members; render(); return; }
+    const r = await api('GET', '/api/identity/members');
+    if (r.status === 200) { data = r.data; render(); } else if (r.status === 401) { session = null; boot(); }
+  }
+  async function boot() {
+    if (!LIVE) {
+      viewer = FX.viewer; $('demo-chip').hidden = false; $('signin').querySelector('.note').textContent = 'Demo: sign-in works on a live Hub at /registry.';
+    } else {
+      $('nav-cc').href = '/command-center'; $('nav-init').href = '/initiate';
+      const w = session ? await api('GET', '/api/identity/whoami') : { status: 401 };
+      viewer = w.status === 200 ? w.data : null;
+      if (!viewer) { session = null; try { sessionStorage.removeItem('sovereign.session'); } catch { /* ok */ } }
+    }
+    $('signin').hidden = !!viewer && LIVE; $('signout').hidden = !(viewer && LIVE);
+    $('who').hidden = !viewer;
+    if (viewer) $('who').replaceChildren(el('b', null, viewer.operator_id), 'L' + viewer.level + ' · ' + viewer.level_name + (LIVE && !key ? ' · no key loaded' : ''));
+    if (viewer) await load(); else { $('ladder').replaceChildren(el('div', 'empty', 'Sign in to see the Registry.')); }
+    const m = /^#audit-(SOV-[0-9A-F-]{14})$/.exec(location.hash);
+    if (m && data) { const mb = [4, 3, 2, 1].flatMap(l => data.ladder[l]).find(x => x.member_id === m[1]); if (mb) openAudit(mb); }
+  }
+  boot();
+}
+</script>
+</body>
+</html>

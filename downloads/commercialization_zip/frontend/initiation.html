@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sovereign Initiation</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/600.css">
+<style>
+/* VOICE: a sworn, quiet ritual; every sentence states what happens to your key.
+   IDEA: an initiation in three seals, each one closing behind you.
+   PICTURE: the seal rail and the key being forged locally, shown as its thumbprint grid.
+   COLOUR and TYPE: void #07080A, gold hairlines, red only for warnings; Inter + JetBrains Mono.
+   LAYOUT: seal rail left, the current step as one glass card right; stacks on phones. */
+:root { color-scheme: dark; --void: #07080A; --panel: rgba(13,15,18,0.62); --line: #232830; --line2: #2E343E;
+  --ink: #E6E8EB; --muted: #9AA3AE; --dim: #7A848F; --faint: #5F6874; --gold: #C9A85C; --gold-dim: #8A7340;
+  --edge: rgba(201,168,92,0.2); --neg: #E5584D;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace; --sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100vh; background: var(--void); color: var(--ink); font: 16px/1.55 var(--sans); overflow-x: clip;
+  background-image: radial-gradient(ellipse at 50% -20%, rgba(201,168,92,0.10), transparent 60%),
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size: auto, 48px 48px, 48px 48px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<style>
+.top { display: flex; align-items: center; gap: 20px; padding: 18px max(4vw, 16px); border-bottom: 1px solid var(--line); }
+.brand { font: 600 12px/1 var(--mono); letter-spacing: .22em; color: var(--gold); }
+.brand span { color: var(--dim); }
+.top .sp { flex: 1; } .top a { color: var(--muted); font-size: 14px; text-decoration: none; } .top a:hover { color: var(--ink); }
+.demo { font: 600 10px/1 var(--mono); letter-spacing: .14em; color: var(--dim); border: 1px dashed var(--line2); padding: 6px 8px; border-radius: 2px; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: clamp(28px, 6vw, 72px) max(4vw, 16px) 64px;
+  display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); }
+@media (max-width: 820px) { .wrap { grid-template-columns: 1fr; } }
+h1 { font: 600 clamp(32px, 4.4vw, 48px)/1.05 var(--sans); letter-spacing: -.02em; margin: 0 0 14px; text-wrap: balance; }
+h1 em { font-style: normal; color: var(--gold); }
+.intro { color: var(--muted); margin: 0 0 28px; }
+.rail { list-style: none; margin: 0; padding: 0; position: relative; }
+.rail::before { content: ""; position: absolute; left: 17px; top: 18px; bottom: 18px; border-left: 1px solid var(--line2); }
+.rail li { position: relative; display: grid; grid-template-columns: 36px 1fr; gap: 14px; padding: 10px 0; }
+.rail .n { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--line2); border-radius: 50%;
+  font: 600 13px/1 var(--mono); color: var(--faint); background: var(--void); z-index: 1; }
+.rail b { display: block; font-weight: 600; color: var(--muted); } .rail small { color: var(--faint); font-size: 13px; }
+.rail li.on .n { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 0 4px rgba(201,168,92,0.08); }
+.rail li.on b { color: var(--ink); }
+.rail li.done .n { background: var(--gold); color: var(--void); border-color: var(--gold); }
+.rail li.done b { color: var(--gold); }
+@media (max-width: 820px) { .rail { display: flex; gap: 8px; } .rail::before { display: none; } .rail li { grid-template-columns: 36px; padding: 0; }
+  .rail li div { display: none; } }
+</style>
+<header class="top">
+  <div class="brand">SOVEREIGN HUB <span>· INITIATION</span></div>
+  <div class="sp"></div>
+  <span class="demo" id="demo-chip" hidden>DEMO · NOTHING IS SENT</span>
+  <a href="registry.html" id="to-registry">Registry</a>
+</header>
+
+<main class="wrap">
+  <aside>
+    <h1>Your identity is a <em>key</em> only you hold.</h1>
+    <p class="intro">This page forges an Ed25519 key in your browser. The private half is saved to your device. The Hub
+      receives the public half and a signature proving you hold the private one.</p>
+    <ol class="rail" id="rail" aria-label="Initiation steps">
+      <li class="on"><span class="n">1</span><div><b>Invitation</b><small>Present the token you were given</small></div></li>
+      <li><span class="n">2</span><div><b>Authority</b><small>Confirm the level you are joining at</small></div></li>
+      <li><span class="n">3</span><div><b>Key</b><small>Forge it here, save it, register it</small></div></li>
+      <li><span class="n">✓</span><div><b>Sovereign ID</b><small>Your identity on the Hub</small></div></li>
+    </ol>
+  </aside>
+
+<style>
+.card { background: var(--panel); border: 1px solid var(--edge); border-radius: 2px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  padding: clamp(22px, 3vw, 36px); }
+.kicker { font: 600 11px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--gold); margin: 0 0 12px; }
+h2 { font: 600 26px/1.15 var(--sans); margin: 0 0 10px; }
+.card p { color: var(--muted); margin: 0 0 18px; }
+label.f { display: block; margin: 0 0 16px; }
+label.f span { display: block; font: 600 10px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--dim); margin-bottom: 8px; }
+input.t { width: 100%; min-height: 48px; background: rgba(0,0,0,.5); border: 1px solid var(--line2); border-radius: 2px; color: var(--ink);
+  font: 16px var(--mono); padding: 0 14px; }
+input.t:focus { outline: none; border-color: var(--gold-dim); }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 20px; border: 1px solid var(--gold); background: var(--gold);
+  color: var(--void); font: 600 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; border-radius: 2px; cursor: pointer; }
+.btn:hover { background: #d6b76b; } .btn[disabled] { opacity: .35; cursor: not-allowed; }
+.btn.ghost { background: transparent; color: var(--gold); border-color: var(--gold-dim); }
+.btn:focus-visible, input:focus-visible { outline: 1px solid var(--gold); outline-offset: 3px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.err { color: var(--neg); font: 13px/1.5 var(--mono); margin: 14px 0 0; min-height: 1em; }
+.step { display: none; } .step.on { display: block; animation: rise .35s cubic-bezier(.2,0,0,1); }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+.level { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; border: 1px solid var(--edge); padding: 18px; margin: 4px 0 18px;
+  background: rgba(201,168,92,0.04); }
+.level .badge { font: 600 34px/1 var(--mono); color: var(--gold); border: 3px double var(--gold); padding: 10px 14px; }
+.level b { font-size: 20px; } .level small { display: block; color: var(--muted); font-size: 14px; margin-top: 4px; }
+.facts { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 6px 14px; font: 13px/1.5 var(--mono); margin: 0 0 18px; }
+.facts dt { color: var(--dim); } .facts dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+.powers { margin: 0 0 18px; padding: 0; list-style: none; font-size: 14px; color: var(--muted); }
+.powers li { padding: 6px 0 6px 22px; position: relative; border-top: 1px solid var(--line); }
+.powers li::before { content: "◆"; position: absolute; left: 0; color: var(--gold-dim); font-size: 10px; top: 9px; }
+.powers li.no { color: var(--faint); } .powers li.no::before { content: "·"; color: var(--faint); }
+.oath { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--muted); margin: 0 0 18px; cursor: pointer; }
+.oath input { accent-color: var(--gold); width: 18px; height: 18px; margin-top: 2px; flex: none; }
+.forge { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 22px; align-items: center; margin: 6px 0 20px; }
+@media (max-width: 560px) { .forge { grid-template-columns: 1fr; } .facts { grid-template-columns: 1fr; } }
+.grid { width: 168px; height: 168px; display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; padding: 8px; border: 1px solid var(--line2); }
+.grid i { background: var(--line); transition: background .25s; } .grid i.g { background: var(--gold); } .grid i.d { background: var(--gold-dim); }
+.mono { font: 13px/1.6 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+.big-id { font: 600 clamp(24px, 4vw, 34px)/1.1 var(--mono); color: var(--gold); letter-spacing: .04em; margin: 6px 0 16px; overflow-wrap: anywhere; }
+.warn { border-left: 2px solid var(--neg); padding: 10px 14px; background: rgba(229,88,77,.06); color: #e9a29b; font-size: 14px; margin: 0 0 18px; }
+</style>
+  <section class="card" aria-live="polite">
+    <!-- 1 -->
+    <div class="step on" id="s1">
+      <p class="kicker">Seal one · Invitation</p>
+      <h2>Present your invitation</h2>
+      <p>An L4 operator gave you a token beginning <code>sov_inv_</code>. It works once and expires.</p>
+      <form id="f1" autocomplete="off">
+        <label class="f"><span>Invite token</span><input class="t" id="token" spellcheck="false" required></label>
+        <div class="row"><button class="btn" type="submit">Verify invitation</button></div>
+      </form>
+      <p class="err" id="e1" role="alert"></p>
+    </div>
+    <!-- 2 -->
+    <div class="step" id="s2">
+      <p class="kicker">Seal two · Authority</p>
+      <h2>Confirm the level you are joining at</h2>
+      <div class="level"><div class="badge" id="lv-badge">L—</div><div><b id="lv-name"></b><small id="lv-note"></small></div></div>
+      <ul class="powers" id="powers"></ul>
+      <dl class="facts" id="inv-facts"></dl>
+      <form id="f2" autocomplete="off">
+        <label class="f"><span>Your name as other members will see it</span><input class="t" id="name" maxlength="64" required></label>
+        <label class="oath"><input type="checkbox" id="oath" required><span>I understand the Hub never sees my private key and cannot
+          recover it. If I lose the file, an L4 must invite me again.</span></label>
+        <div class="row"><button class="btn" type="submit">Confirm and continue</button>
+          <button class="btn ghost" type="button" id="back1">Back</button></div>
+      </form>
+      <p class="err" id="e2" role="alert"></p>
+    </div>
+    <!-- 3 -->
+    <div class="step" id="s3">
+      <p class="kicker">Seal three · Key</p>
+      <h2>Forge your key, here</h2>
+      <p>Generated by your browser's own cryptography. Nothing is sent until you register, and then only the public key.</p>
+      <div class="forge">
+        <div class="grid" id="grid" aria-hidden="true"></div>
+        <dl class="facts" style="margin:0"><dt>Sovereign ID</dt><dd id="k-id">not yet forged</dd><dt>Public key</dt><dd id="k-pub">—</dd>
+          <dt>Private key</dt><dd id="k-priv">—</dd></dl>
+      </div>
+      <div class="row" id="forge-row"><button class="btn" type="button" id="forge">Forge my key</button></div>
+      <div id="save-box" hidden>
+        <div class="warn">Save the file now. It is the only copy of your private key, and it is your only way to sign in.</div>
+        <div class="row" style="margin-bottom:16px"><button class="btn ghost" type="button" id="dl">Download key file again</button></div>
+        <label class="oath"><input type="checkbox" id="saved"><span>I have saved <b class="mono" id="fname"></b> somewhere safe.</span></label>
+        <div class="row"><button class="btn" type="button" id="register" disabled>Register my public key</button></div>
+      </div>
+      <p class="err" id="e3" role="alert"></p>
+    </div>
+    <!-- done -->
+    <div class="step" id="s4">
+      <p class="kicker">Initiated</p>
+      <h2>Welcome to the Hub</h2>
+      <div class="big-id" id="done-id"></div>
+      <dl class="facts" id="done-facts"></dl>
+      <p id="done-note">Sign in at the Registry with your Sovereign ID and your key file.</p>
+      <div class="row"><a class="btn" href="registry.html" id="to-reg2">Open the Registry</a></div>
+    </div>
+  </section>
+</main>
+
+<script src="id-core.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id), I = window.SovereignId;
+  const LIVE = /\/initiate\/?$/.test(location.pathname);
+  const API = '';
+  const LEVELS = {
+    1: ['Observe', ['Read system status, the vault, facts and the audit ledger', 'Engage the kill switch in an emergency']],
+    2: ['Advise', ['Everything at L1', 'Score evidence and check AI answers against the Fact Store']],
+    3: ['Execute', ['Everything at L2', 'Submit actions to the Sober Executor for your projects']],
+    4: ['Sovereign', ['Everything at L3', 'Propose and sign rule changes (M-of-N)', 'Invite members, change levels, purge access']],
+  };
+  const DEMO_INVITE = { invite_id: 'INV-3c1f9a2be04d7781', level: 3, level_name: 'Execute', projects: ['payments', 'checkout'],
+    note: 'On-call engineer, payments', expires_at: '2026-12-10T14:32:07.000000Z', created_by: 'SOV-9B4E-61D0-2C7A',
+    via: 'quorum', status: 'open', hub_key_id: 'demo' };
+  let invite = null, token = '', forged = null, memberId = '';
+
+  if (!LIVE) { $('demo-chip').hidden = false; $('token').value = 'sov_inv_DEMO-only-this-token-is-not-real'; }
+  if (LIVE) { $('to-registry').href = '/registry'; $('to-reg2').href = '/registry'; }
+
+  function go(n) {
+    for (let i = 1; i <= 4; i++) $('s' + i).classList.toggle('on', i === n);
+    [...$('rail').children].forEach((li, i) => { li.classList.toggle('on', i === n - 1); li.classList.toggle('done', i < n - 1); });
+    const f = $('s' + n).querySelector('input,button'); if (f) f.focus({ preventScroll: true });
+  }
+  async function post(path, body) {
+    const r = await fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    return { status: r.status, data: await r.json().catch(() => ({})) };
+  }
+  function facts(dl, rows) { dl.replaceChildren(...rows.flatMap(([k, v]) => { const dt = document.createElement('dt'), dd = document.createElement('dd');
+    dt.textContent = k; dd.textContent = v; return [dt, dd]; })); }
+
+  $('f1').addEventListener('submit', async (e) => {
+    e.preventDefault(); $('e1').textContent = '';
+    token = $('token').value.trim();
+    if (!LIVE) invite = DEMO_INVITE;
+    else {
+      const r = await post('/api/identity/inspect', { invite_token: token });
+      if (r.status !== 200) { $('e1').textContent = r.data.error || 'This invitation is not valid.'; return; }
+      invite = r.data;
+    }
+    const [name, powers] = LEVELS[invite.level];
+    $('lv-badge').textContent = 'L' + invite.level; $('lv-name').textContent = name;
+    $('lv-note').textContent = invite.note || 'No note from the inviter.';
+    $('powers').replaceChildren(...powers.map(p => Object.assign(document.createElement('li'), { textContent: p })),
+      ...(invite.level < 4 ? [Object.assign(document.createElement('li'), { className: 'no', textContent: 'Higher levels are granted only by an M-of-N quorum' })] : []));
+    facts($('inv-facts'), [['Projects', invite.projects.join(', ')], ['Invited by', invite.created_by],
+      ['Approved by', invite.via === 'quorum' ? 'M-of-N quorum' : 'one L4 operator'], ['Expires', invite.expires_at.slice(0, 16).replace('T', ' ') + ' UTC']]);
+    go(2);
+  });
+  $('back1').addEventListener('click', () => go(1));
+  $('f2').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!I.cleanName($('name').value)) { $('e2').textContent = 'Enter a name.'; return; }
+    const unsupported = await I.supported();
+    if (unsupported) { $('e2').textContent = unsupported; return; }
+    go(3);
+  });
+
+  // thumbprint grid: 64 cells from the first 32 bytes of the public key's SHA-256
+  function grid(th) { const g = $('grid'); g.replaceChildren();
+    for (let i = 0; i < 64; i++) { const v = parseInt(th[i], 16); const c = document.createElement('i');
+      if (v > 11) c.className = 'g'; else if (v > 6) c.className = 'd'; g.append(c); } }
+  grid('0'.repeat(64));
+
+  function download() {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([forged.pem], { type: 'application/x-pem-file' }));
+    a.download = $('fname').textContent; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  $('forge').addEventListener('click', async () => {
+    $('e3').textContent = '';
+    try { forged = await I.generate(); } catch (err) { $('e3').textContent = 'Key generation failed: ' + err.message; return; }
+    memberId = await I.sovereignId(forged.publicKey);
+    grid(await I.thumbprint(forged.publicKey));
+    $('k-id').textContent = memberId; $('k-pub').textContent = forged.publicKey;
+    $('k-priv').textContent = 'in this tab only, then in your file';
+    $('fname').textContent = 'sovereign-' + memberId + '.pem';
+    $('forge-row').hidden = true; $('save-box').hidden = false;
+    download();
+  });
+  $('dl').addEventListener('click', download);
+  $('saved').addEventListener('change', () => { $('register').disabled = !$('saved').checked; });
+  $('register').addEventListener('click', async () => {
+    $('e3').textContent = ''; $('register').disabled = true;
+    const name = I.cleanName($('name').value);
+    const digest = await I.registrationDigest(token, forged.publicKey, name);
+    const signature = await I.sign(forged.key, I.PURPOSE.REGISTER, digest);
+    let level = invite.level;
+    if (LIVE) {
+      const r = await post('/api/identity/register', { invite_token: token, display_name: name, public_key: forged.publicKey, signature });
+      if (r.status !== 201) { $('e3').textContent = r.data.error || 'Registration failed.'; $('register').disabled = false; return; }
+      level = r.data.level;
+    }
+    forged.pem = ''; // drop our copy of the private key text
+    $('done-id').textContent = memberId;
+    facts($('done-facts'), [['Name', name], ['Level', 'L' + level + ' · ' + LEVELS[level][0]], ['Key thumbprint', (await I.thumbprint(forged.publicKey)).match(/.{1,4}/g).join(' ')],
+      ['Key file', $('fname').textContent]]);
+    if (!LIVE) $('done-note').textContent = 'Demo: the public key and signature were computed but not sent. On a live Hub this registers you.';
+    go(4);
+  });
+}
+</script>
+</body>
+</html>

@@ -34,6 +34,9 @@ truth.binding        which oracle may establish which predicate (backend/truth/m
 truth.binding.retire {"binding_id", "reason"}
 fact.assert          a fact the quorum vouches for
 fact.retract         {"subject", "predicate", "reason"}: forget a fact; the next claim re-verifies it
+identity.invite      an L3/L4 invite: {"invite_id", "token_sha256", "level", "projects", "note", "expires_at"}
+identity.level       {"member_id", "level", "reason"}: any change into or out of L3/L4
+identity.reinstate   {"member_id", "reason"}: undo a Purge
 
 Truth kinds (oracles, bindings, facts and the policy itself) need a strict
 majority of all signers, even if the general threshold is lower.
@@ -57,8 +60,10 @@ PROJECT, PROJECT_RETIRE = "mesh.project", "mesh.project.retire"
 XRULE, XRULE_RETIRE, CLEAR = "mesh.rule", "mesh.rule.retire", "mesh.clear"
 ARM = "system.arm"
 BINDING, BINDING_RETIRE, FACT_ASSERT, FACT_RETRACT = "truth.binding", "truth.binding.retire", "fact.assert", "fact.retract"
+ID_INVITE, ID_LEVEL, ID_REINSTATE = "identity.invite", "identity.level", "identity.reinstate"
 KINDS = (POLICY, COMMIT, REVOKE, ORACLE, ORACLE_RETIRE, PROJECT, PROJECT_RETIRE, XRULE, XRULE_RETIRE, CLEAR, ARM,
-         BINDING, BINDING_RETIRE, FACT_ASSERT, FACT_RETRACT)
+         BINDING, BINDING_RETIRE, FACT_ASSERT, FACT_RETRACT, ID_INVITE, ID_LEVEL, ID_REINSTATE)
+IDENTITY_KINDS = (ID_INVITE, ID_LEVEL, ID_REINSTATE)
 TRUTH_KINDS = (POLICY, ORACLE, ORACLE_RETIRE, BINDING, BINDING_RETIRE, FACT_ASSERT, FACT_RETRACT)
 
 OPERATOR_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
@@ -131,6 +136,7 @@ class VaultState:
     bindings: dict[str, Binding] = field(default_factory=dict)
     asserted_facts: list[dict[str, Any]] = field(default_factory=list)  # with seq and committed_at
     retractions: list[dict[str, Any]] = field(default_factory=list)
+    identity_events: list[dict[str, Any]] = field(default_factory=list)  # {kind, payload, seq, committed_at}
 
 
 def _reason(raw: Mapping[str, Any]) -> str:
@@ -209,6 +215,9 @@ def normalize_change(kind: str, payload: Any, state: VaultState) -> dict[str, An
         if kind == FACT_RETRACT:
             subject, predicate = check_key(payload.get("subject"), payload.get("predicate"))
             return {"subject": subject, "predicate": predicate, "reason": _reason(payload)}
+        if kind in IDENTITY_KINDS:
+            from ..identity.model import normalize_identity_change  # local import: identity imports governance
+            return normalize_identity_change(kind, payload)
         if kind == CLEAR:
             pid, ids = str(payload.get("project_id", "")), payload.get("halt_ids")
             if pid not in state.projects:
@@ -257,6 +266,8 @@ def apply_change(state: VaultState, kind: str, payload: Mapping[str, Any], seq: 
         state.asserted_facts.append({**payload, "seq": seq, "committed_at": committed_at})
     elif kind == FACT_RETRACT:
         state.retractions.append({**payload, "seq": seq, "committed_at": committed_at})
+    elif kind in IDENTITY_KINDS:
+        state.identity_events.append({"kind": kind, "payload": dict(payload), "seq": seq, "committed_at": committed_at})
 
 
 # -- proposals and signatures ----------------------------------------------------------

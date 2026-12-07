@@ -4,6 +4,8 @@ and the system that would carry it out.
 It never asks a model whether an action is safe. It runs a fixed checklist, in
 a fixed order, against the Cold Vault and the inputs it is handed:
 
+  0. identity    the actor is re-checked against the revocation list on every
+                 action, independent of how they signed in
   1. halt        kill switch engaged -> veto (except verbs explicitly exempted
                  at startup, e.g. rollbacks or position exits)
   2. vault       hash chain must verify
@@ -244,7 +246,7 @@ class RefusingActuator:
         raise RuntimeError("no actuator configured")
 
 
-GATES = ("halt", "vault", "action", "state", "evidence", "truth", "mandates")
+GATES = ("identity", "halt", "vault", "action", "state", "evidence", "truth", "mandates")
 
 
 # -- executor ---------------------------------------------------------------
@@ -263,6 +265,8 @@ class SoberExecutor:
         project_halts: ProjectHaltStore | None = None,
         certifier: CertificateIssuer | None = None,
         truth: TruthEngine | None = None,
+        identity: Callable[[str], str | None] | None = None,
+        require_actor: bool = False,
         clock: Callable[[], datetime] = utc_now,
     ):
         self._vault = vault
@@ -276,6 +280,8 @@ class SoberExecutor:
         self._project_halts = project_halts
         self._certifier = certifier
         self._truth = truth
+        self._identity = identity
+        self._require_actor = require_actor
         self._clock = clock
         self._lock = threading.Lock()  # one decision at a time: check and actuate are atomic
 
@@ -285,7 +291,8 @@ class SoberExecutor:
 
     # -- public -------------------------------------------------------------
     def evaluate(self, action: ActionIntent, snapshot: StateSnapshot, evidence: Mapping[str, Any] | None = None,
-                 evidence_ref: Mapping[str, Any] | None = None, *, record_facts: bool = False) -> Evaluation:
+                 evidence_ref: Mapping[str, Any] | None = None, *, record_facts: bool = False,
+                 actor: str | None = None) -> Evaluation:
         """Run the checklist without actuating anything. With record_facts=False (preflight)
         nothing is written; execute() records facts the truth gate verifies."""
         V: list[Violation] = []
@@ -296,6 +303,24 @@ class SoberExecutor:
             V.extend(found)
             gates.append({"gate": name, "status": "fail" if found else "skip" if skipped else "pass",
                           "detail": "; ".join(v.detail for v in found) if found else ok_detail})
+
+        # 0. Identity: who is asking, checked against the revocation list on every action.
+        iv: list[Violation] = []
+        if actor is None:
+            if self._require_actor:
+                iv.append(Violation("ACTOR_UNIDENTIFIED", "actions must be submitted by a registered member"))
+            id_detail = "no actor (direct call)"
+        elif actor.startswith("legacy:"):
+            id_detail = f"legacy token {actor[7:]}"
+        else:
+            code = self._identity(actor) if self._identity else "MEMBER_UNKNOWN"
+            if code:
+                iv.append(Violation(code, {"MEMBER_REVOKED": f"{actor} is on the revocation list",
+                                           "MEMBER_UNKNOWN": f"{actor} is not a registered member",
+                                           "IDENTITY_INTEGRITY": "identity ledger fails verification"}.get(code, code),
+                                    observed=actor))
+            id_detail = f"{actor} active"
+        gate("identity", iv, id_detail)
 
         # Read governance once. A broken vault is reported at gate 2.
         try:
@@ -336,7 +361,7 @@ class SoberExecutor:
 
         # 3. Action sanity.
         gate("action", self._check_action(action), f"{action.verb} on {action.scope}")
-        early_failure = any(v.gate in ("halt", "vault", "action") for v in V)
+        early_failure = any(v.gate in ("identity", "halt", "vault", "action") for v in V)
 
         # 4. State.
         values, state_v, invalid = self._check_state(action, snapshot)
@@ -444,6 +469,7 @@ class SoberExecutor:
              skipped=vstate is None)
 
         decision = {
+            "actor": actor,
             "action": action.to_dict(),
             "state": snapshot.to_dict(),
             "evidence": result.scorecard if result else None,
@@ -461,15 +487,19 @@ class SoberExecutor:
                           verdicts)
 
     def execute(self, action: ActionIntent, snapshot: StateSnapshot, evidence: Mapping[str, Any] | None = None,
-                evidence_ref: Mapping[str, Any] | None = None) -> Receipt:
+                evidence_ref: Mapping[str, Any] | None = None, *, actor: str | None = None) -> Receipt:
         with self._lock:
-            e = self.evaluate(action, snapshot, evidence, evidence_ref, record_facts=True)
+            e = self.evaluate(action, snapshot, evidence, evidence_ref, record_facts=True, actor=actor)
             record = {**e.decision, "decision_hash": e.decision_hash}
             if e.violations:
                 seq = self._record("executor.veto", record, best_effort=True)
                 raise VetoException(action.action_id, e.violations, e.decision_hash, seq, e)
 
-            # Final gate: re-read the kill switches immediately before actuation.
+            # Final gates: re-read the revocation list and the kill switches immediately before actuation.
+            if actor and not actor.startswith("legacy:") and self._identity and self._identity(actor):
+                v = [Violation("MEMBER_REVOKED", f"{actor} was revoked during evaluation", gate="identity")]
+                seq = self._record("executor.veto", {**record, "violations": [x.to_dict() for x in v]}, best_effort=True)
+                raise VetoException(action.action_id, v, e.decision_hash, seq, e)
             project_halts = self._project_halts.halts_for(e.project_id) if (self._project_halts and e.project_id) else []
             if ((self._halt.is_halted() or project_halts is None or project_halts)
                     and not self._is_exempt(action.verb)):

@@ -30,6 +30,7 @@ class Operator:
     operator_id: str
     level: int
     projects: tuple[str, ...] = ("*",)  # mesh projects this token may act on
+    kind: str = "legacy"                # "member" (key-based session) or "legacy" (static token)
 
     def may_act_on(self, project_id: str | None) -> bool:
         return "*" in self.projects or (project_id is not None and project_id in self.projects)

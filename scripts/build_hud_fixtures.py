@@ -223,6 +223,67 @@ def build() -> tuple[dict, dict]:
         return ev, hud
 
 
+def build_billing() -> dict:
+    """A Governor member, a Sovereign upgrade awaiting the quorum, and a blocked L4 Payment-Purge."""
+    from backend.billing.mailer import OutboxMailer
+    from backend.billing.plans import default_plans
+    from backend.billing.stripe import sign_webhook
+    from backend.identity.manager import registration_digest
+    from backend.identity.model import sovereign_id
+    prices = {"SOVEREIGN_STRIPE_PRICE_SENTRY": "price_sentry", "SOVEREIGN_STRIPE_PRICE_GOVERNOR": "price_governor",
+              "SOVEREIGN_STRIPE_PRICE_SOVEREIGN": "price_sovereign"}
+
+    def stripe(method, url, headers, body):
+        if "/subscriptions/" in url and method == "GET":
+            return 200, b'{"items": {"data": [{"id": "si_1"}]}}'
+        return 200, b'{"id": "cs_demo", "url": "https://checkout.stripe.com/c/pay/cs_demo"}'
+
+    with tempfile.TemporaryDirectory() as d:
+        svc = SovereignService(Config(data_dir=Path(d), stripe_secret_key="sk_demo", stripe_webhook_secret="whsec_demo",
+                                      public_url="https://hub.example", plans=default_plans(prices)),
+                               clock=lambda: NOW, stripe_transport=stripe, mailer=OutboxMailer(Path(d) / "outbox"))
+        for m in mandate_profiles()["universal"]:
+            svc.vault.commit(m, "GENESIS")
+
+        def person(name, token):
+            k = signing.generate()
+            pub = signing.public_b64(k)
+            svc.identity_register({"invite_token": token, "display_name": name, "public_key": pub,
+                                   "signature": signing.sign(k, signing.REGISTER, registration_digest(token, pub, name))})
+            _, ch = svc.identity_challenge({"member_id": sovereign_id(pub)})
+            return k, pub, svc.identity_login({"member_id": sovereign_id(pub), "nonce": ch["nonce"],
+                                               "signature": signing.sign(k, signing.LOGIN, ch["digest"])})[1]["session_token"]
+        founders = [person(n, svc.members.bootstrap_invite(4, "founder", 3600)[0]) for n in ("Ada", "Bo", "Cy")]
+        svc.vault.establish_policy({"threshold": 2, "signers": [{"operator_id": sovereign_id(f[1]), "public_key": f[1]}
+                                                                for f in founders]}, "GENESIS")
+        n = [0]
+
+        def hook(etype, obj):
+            n[0] += 1
+            raw = json.dumps({"id": f"evt_{n[0]}", "type": etype, "data": {"object": obj}}).encode()
+            return svc.billing_webhook(raw, sign_webhook(raw, "whsec_demo", int(NOW.timestamp())))
+
+        def sub(sid, price):
+            hook("customer.subscription.updated", {"id": sid, "status": "active", "customer": "cus_" + sid,
+                                                   "current_period_end": int((NOW + timedelta(days=23)).timestamp()),
+                                                   "items": {"data": [{"price": {"id": price}}]}})
+        hook("checkout.session.completed", {"subscription": "sub_dee", "customer": "cus_dee", "mode": "subscription",
+                                            "customer_details": {"email": "dee@example.com"}, "metadata": {"plan_id": "governor"}})
+        body = json.loads(next((Path(d) / "outbox").glob("*.json")).read_text())["body"]
+        dee = person("Dee Marsh", next(w for w in body.split() if w.startswith("sov_inv_")))
+        sub("sub_dee", "price_governor")
+        me_before = svc.billing_me(dee[2])[1]
+        for i, f in enumerate(founders[1:]):
+            hook("checkout.session.completed", {"subscription": f"sub_f{i}", "customer": f"cus_f{i}", "mode": "subscription",
+                                                "metadata": {"plan_id": "sovereign", "member_id": sovereign_id(f[1])}})
+        hook("invoice.payment_failed", {"subscription": "sub_f0"})
+        hook("invoice.payment_failed", {"subscription": "sub_f1"})
+        svc.billing_upgrade(dee[2], {"plan_id": "sovereign"})
+        sub("sub_dee", "price_sovereign")
+        return {"plans": svc.billing_plans()[1], "me": svc.billing_me(dee[2])[1], "me_before": me_before,
+                "overview": svc.billing_overview(founders[0][2])[1]}
+
+
 def _embed(html: str, block_id: str, data: dict) -> str:
     pat = re.compile(r'(<script type="application/json" id="%s">)(.*?)(</script>)' % block_id, re.S)
     if not pat.search(html):
@@ -233,6 +294,7 @@ def _embed(html: str, block_id: str, data: dict) -> str:
 
 def main() -> None:
     ev, hud = build()
+    hud["billing"] = build_billing()
     html = HTML.read_text(encoding="utf-8")
     html = _embed(_embed(html, "cm-fixtures", ev), "hud-fixtures", hud)
     HTML.write_text(html, encoding="utf-8")

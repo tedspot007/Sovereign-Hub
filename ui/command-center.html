@@ -185,6 +185,22 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
 .vm-m h3 { flex-wrap: wrap; }
 .vm-list, .vm-m { min-width: 0; }
 .vm-m li { color: var(--cm-text); }
+/* Plan Management */
+.pm-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+.pm-card { border: 1px solid var(--cm-line); border-radius: 2px; padding: 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.pm-card.cur { border-color: var(--cm-gold-dim); background: rgba(201,168,92,0.05); }
+.pm-card h3 { margin: 0; font: 600 13px/1.2 var(--cm-mono); letter-spacing: .12em; text-transform: uppercase; }
+.pm-price { font: 600 28px/1 var(--cm-mono); color: var(--cm-gold); } .pm-price small { font-size: 11px; color: var(--cm-dim); font-weight: 400; }
+.pm-card ul { margin: 4px 0 6px; padding: 0 0 0 16px; font: 12px/1.6 var(--cm-sans); color: var(--cm-muted); flex: 1; }
+.pm-lv { font: 600 10px/1 var(--cm-mono); color: var(--cm-dim); letter-spacing: .14em; }
+.pm-me { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-bottom: 14px; }
+.pm-me div { border: 1px solid var(--cm-line); padding: 12px; border-radius: 2px; min-width: 0; }
+.pm-me .k { font: 600 9.5px/1 var(--cm-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--cm-dim); display: block; margin-bottom: 8px; }
+.pm-me .v { font: 600 15px/1.2 var(--cm-mono); color: var(--cm-text); overflow-wrap: anywhere; }
+.pm-flag { border: 1px solid rgba(229,88,77,.45); color: var(--cm-neg); padding: 10px 12px; font: 12px/1.5 var(--cm-sans); margin: 0 0 12px; border-radius: 2px; }
+.pm-flag.wait { border-color: var(--cm-gold-dim); color: var(--cm-gold); }
+.pm-email { display: flex; gap: 10px; align-items: end; margin-bottom: 14px; flex-wrap: wrap; } .pm-email .cm-field { flex: 1; min-width: 200px; margin: 0; }
+@media (max-width: 760px) { .pm-grid { grid-template-columns: minmax(0,1fr); } .pm-me { grid-template-columns: repeat(2, minmax(0,1fr)); } }
 .vm-legacy { font: 600 9.5px/1 var(--cm-mono); color: var(--cm-dim); border: 1px dashed var(--cm-line-2); padding: 3px 5px; border-radius: 2px; }
 .pf-gates { list-style: none; margin: 12px 0 0; padding: 0; }
 .pf-gate { display: grid; grid-template-columns: 22px 90px minmax(0,1fr) 52px; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--cm-line); font: 12px/1.45 var(--cm-mono); }
@@ -213,6 +229,7 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
 .pf-obs { width: 100%; border-collapse: collapse; margin-top: 12px; font: 11px/1.45 var(--cm-mono); }
 .pf-obs td, .pf-obs th { padding: 5px 8px 5px 0; border-bottom: 1px solid var(--cm-line); text-align: left; color: var(--cm-muted); word-break: break-all; }
 .pf-obs th { color: var(--cm-faint); font-weight: 400; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+.cc-nav { display: flex; gap: 16px; } .cc-nav a { color: var(--cm-muted); text-decoration: none; font-size: 13px; } .cc-nav a:hover { color: var(--cm-text); }
 /* ===== /COMMAND CENTER ===== */
 </style>
 </head>
@@ -220,6 +237,7 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
 
 <header class="cc-top">
   <div class="cc-brand">Sovereign Hub <span>· Command Center</span></div>
+  <nav class="cc-nav" aria-label="Hub pages"><a href="registry.html" id="nav-reg">Registry</a><a href="initiation.html" id="nav-init">Initiation</a></nav>
   <div class="cc-status" aria-live="polite">
     <span class="cc-pill" id="pill-halt">Kill switch <b>—</b></span>
     <span class="cc-pill" id="pill-vault" title="Vault head as reported by the server">Vault <b>—</b></span>
@@ -232,6 +250,15 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
     <button type="button" data-mode="demo" aria-pressed="false">Demo fixture</button>
   </div>
 </header>
+
+<!-- ===== PLAN MANAGEMENT ===== -->
+<section class="cc-panel" id="pm" aria-labelledby="pm-h" aria-live="polite" style="margin-bottom:18px">
+  <h2 class="cc-h" id="pm-h">Plan <b>Management</b></h2>
+  <p class="cc-sub" id="pm-sub">A plan buys an invitation at a fixed authority level. Payment never bypasses the quorum: a Sovereign (L4) seat opens only when the existing signers approve it.</p>
+  <p class="demo-note cm-hidden" id="pm-demo">Demo fixture: real backend output for a sample member. Checkout and upgrades need the live API.</p>
+  <div id="pm-body"><p class="cm-note">Loading…</p></div>
+  <div class="cc-result" id="pm-result" role="status"></div>
+</section>
 
 <div class="cc-grid2">
   <!-- ===== RULE BUILDER ===== -->
@@ -666,7 +693,7 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
      "value": "success",
      "tolerance": "0",
      "origin": "verified",
-     "ref": "f914b06c6c130bad70f120f74fd574000971c5a2742a92abe170261ff6153f64",
+     "ref": "97804b57fd5f35a2cf765c827e3fd1003bdf4f8e1f234706d0c2e0e324f80fb9",
      "established_at": "2026-12-07T14:32:07.000000Z",
      "expires_at": null
     },
@@ -677,7 +704,7 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
      "value": "failure",
      "tolerance": "0",
      "origin": "verified",
-     "ref": "4582be184c9188ae96edd3a68af442e64cc0c6451f97b67cdcc0e9c004f8726c",
+     "ref": "9842d198a0b5def876f8cd5f8b63de6516a4865a763c5f52f035f2111fe61669",
      "established_at": "2026-12-07T14:32:07.000000Z",
      "expires_at": null
     }
@@ -695,7 +722,7 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
      "ttl_s": null
     }
    ],
-   "hub_public_key": "CcxVSScsSBpi-Kdb5FoZDKthw5w0aYwDRUI7iv3Mj30"
+   "hub_public_key": "l-QtCno69fLdloP9W0BGC3l-IvvUU11iMdN4WINCSrg"
   },
   "log": {
    "false_claims": [
@@ -710,13 +737,13 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
        "subject": "build:9e81d07"
       }
      },
-     "detail": "claimed success; fact is failure: contradicts the fact established 2026-12-07T14:32:07.000000Z (verified, 4582be184c9188ae)",
+     "detail": "claimed success; fact is failure: contradicts the fact established 2026-12-07T14:32:07.000000Z (verified, 9842d198a0b5def8)",
      "fact": {
       "established_at": "2026-12-07T14:32:07.000000Z",
       "expires_at": null,
       "origin": "verified",
       "predicate": "ci.status",
-      "ref": "4582be184c9188ae96edd3a68af442e64cc0c6451f97b67cdcc0e9c004f8726c",
+      "ref": "9842d198a0b5def876f8cd5f8b63de6516a4865a763c5f52f035f2111fe61669",
       "subject": "build:9e81d07",
       "tolerance": "0",
       "value": "failure",
@@ -926,6 +953,7 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
   },
   "mandate_schema": "mandate/v2",
   "gates": [
+   "identity",
    "halt",
    "vault",
    "action",
@@ -946,7 +974,7 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
   "verified": true,
   "head": {
    "seq": 23,
-   "hash": "7ae036456e538db922365690944869f0b0236ce7bb3fedf075752606638a0ac3"
+   "hash": "cc0372b2ad8f367c7831e20bf505e0574738cff7b0123154e1dabbab83fc8bf9"
   },
   "policy": {
    "threshold": 2,
@@ -954,18 +982,18 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
    "signers": [
     {
      "operator_id": "OPR-0001",
-     "public_key": "llRHkfO_mw33ESRen5T3fIqDAnrsJS4sVy9X7UIyu_c",
-     "key_id": "58e75358a741f1a8"
+     "public_key": "fkkkWmIl_qzOwrFPalygdG3CsKhMUyXHX3-Lr2WVlfQ",
+     "key_id": "1d8f54b237c63c59"
     },
     {
      "operator_id": "OPR-0002",
-     "public_key": "Y7LNnJRDVDTQnjnh4OWu09Lx22Jv_sN5rANi8gEPrGc",
-     "key_id": "62cf094f5246b01c"
+     "public_key": "Fxxb0_QV2YYXq19GZm4MED8QCYfzTk3q0f1JgpLlnOQ",
+     "key_id": "99fb43dd5388e6c9"
     },
     {
      "operator_id": "OPR-0007",
-     "public_key": "ivOoHZg7jQ3QobOxCi9eKKCAvk5Q2HfkgiIx-Ib92uQ",
-     "key_id": "e0374b93d298f215"
+     "public_key": "5ACVHCNcx0clgp3PEF-jzLViR1E44Imm47HRWfolkqQ",
+     "key_id": "df26994ca5f9d1dd"
     }
    ]
   },
@@ -1334,7 +1362,7 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
     "scopes": [
      "repo:payments-*"
     ],
-    "public_key": "jq1eNkRy5VTw9v5owMrMBF7ufn2r-2Cx-ndcx1z64P4"
+    "public_key": "pOJHEOh_iQwWkIrXMaoCr0kGrTSr0AzHO1fwvREjtNk"
    },
    {
     "project_id": "checkout",
@@ -1342,7 +1370,7 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
     "scopes": [
      "repo:checkout-*"
     ],
-    "public_key": "weKRUC2fErMAhj9iUtNBhdayrm-Ns01DUjeMk7OPD9g"
+    "public_key": "xeTe-ymwCF70QGS5dqMvvkpx7ej5xOaMIKqfT6nCOn4"
    },
    {
     "project_id": "game",
@@ -1350,7 +1378,7 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
     "scopes": [
      "game:*"
     ],
-    "public_key": "eKkjNqhNG4RYh7xbxOyZ7WUc5AgwTp3MW1CEUsbuJd4"
+    "public_key": "cUMBowapXEUBYaljZrgJxsJQdKcFGzYI1QxK6k4E6M0"
    },
    {
     "project_id": "data",
@@ -1358,7 +1386,7 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
     "scopes": [
      "warehouse:*"
     ],
-    "public_key": "KA2OB2Zv50BGhCIeyiD9qTCYBWoDUSW_IByxLiXMqxc"
+    "public_key": "qgC4fwhlWa6jOZQVCXkX27AcAHEerp7scdwN6Xa01Bo"
    },
    {
     "project_id": "trading",
@@ -1367,7 +1395,7 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
      "PLTR",
      "SOFI"
     ],
-    "public_key": "taVSM0wzIpxoB8_rcosOrynJRBVxmsuxRZ03O7D48zk"
+    "public_key": "76Vx0Zuof2hOTJfqPERbUm1VTs4qIWXHtXkbhpqbEWM"
    }
   ],
   "cross_rules": [
@@ -1420,7 +1448,7 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
   "audit_verified": true,
   "vault_head": {
    "seq": 23,
-   "hash": "7ae036456e538db922365690944869f0b0236ce7bb3fedf075752606638a0ac3"
+   "hash": "cc0372b2ad8f367c7831e20bf505e0574738cff7b0123154e1dabbab83fc8bf9"
   },
   "halt_exempt_verbs": []
  },
@@ -1467,6 +1495,11 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
     "action_id": "ACT-0101",
     "project_id": "payments",
     "gates": [
+     {
+      "gate": "identity",
+      "status": "pass",
+      "detail": "legacy token OPR-FIXTURE"
+     },
      {
       "gate": "halt",
       "status": "pass",
@@ -1537,7 +1570,7 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
      "MND-2100"
     ],
     "evidence": null,
-    "decision_hash": "e369577323f5df2e63790511ea3d3fa56cfe8d32019ce43391029795d43134ef"
+    "decision_hash": "84d093c8468fac46cbf9c7f17722c08a8b4fd844afd4d687e2f4a70a8c12c2e3"
    }
   },
   {
@@ -1581,6 +1614,11 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
     "action_id": "ACT-0102",
     "project_id": "payments",
     "gates": [
+     {
+      "gate": "identity",
+      "status": "pass",
+      "detail": "legacy token OPR-FIXTURE"
+     },
      {
       "gate": "halt",
       "status": "pass",
@@ -1670,7 +1708,7 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
      "MND-2100"
     ],
     "evidence": null,
-    "decision_hash": "474e619c7427983d7ff48439bca25335d04b988a7c8866740b3930f90b64ae88"
+    "decision_hash": "b9268f4c93e1a0ef5697f8f32962656f5951efe4f96faa669aef10628e8de0da"
    }
   },
   {
@@ -1713,6 +1751,11 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
     "action_id": "ACT-0103",
     "project_id": "payments",
     "gates": [
+     {
+      "gate": "identity",
+      "status": "pass",
+      "detail": "legacy token OPR-FIXTURE"
+     },
      {
       "gate": "halt",
       "status": "pass",
@@ -1797,7 +1840,7 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
      "MND-2100"
     ],
     "evidence": null,
-    "decision_hash": "fbe12c0ac42b52e0e483eff2f0cedf7eada5ac099ee8c499bdaa7db1c52226e1"
+    "decision_hash": "e38f052c0837be2f0b05f64dd292e6a6ff65cc624849373a3fc4ec83a7135a3c"
    }
   },
   {
@@ -1845,6 +1888,11 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
     "action_id": "ACT-0201",
     "project_id": "game",
     "gates": [
+     {
+      "gate": "identity",
+      "status": "pass",
+      "detail": "legacy token OPR-FIXTURE"
+     },
      {
       "gate": "halt",
       "status": "pass",
@@ -1902,7 +1950,7 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
      "MND-3001"
     ],
     "evidence": null,
-    "decision_hash": "6b8f5b6df53bac67e38d6aaf388103c17a5fcd8c84776701740f8189a90ff85f"
+    "decision_hash": "aae2cd461aaff950748a0830fb6d308816bb3b9a95d74a02ed73105128ae9f07"
    }
   },
   {
@@ -1952,6 +2000,11 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
     "action_id": "ACT-0104",
     "project_id": "payments",
     "gates": [
+     {
+      "gate": "identity",
+      "status": "pass",
+      "detail": "legacy token OPR-FIXTURE"
+     },
      {
       "gate": "halt",
       "status": "pass",
@@ -2040,7 +2093,7 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
      "MND-2100"
     ],
     "evidence": null,
-    "decision_hash": "1697cec540f3df42be7ef9605d8bf71f7f6f6cfc9daed002ae630d5af026f5ae"
+    "decision_hash": "43280762669d31a425f02400fab2360f9bef0dc4e9225844d18264daa421e0ee"
    }
   },
   {
@@ -2094,6 +2147,11 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
     "project_id": "payments",
     "gates": [
      {
+      "gate": "identity",
+      "status": "pass",
+      "detail": "legacy token OPR-FIXTURE"
+     },
+     {
       "gate": "halt",
       "status": "pass",
       "detail": "armed, not engaged · project payments"
@@ -2121,7 +2179,7 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
      {
       "gate": "truth",
       "status": "fail",
-      "detail": "claimed success; fact is failure: contradicts the fact established 2026-12-07T14:32:07.000000Z (verified, 4582be184c9188ae)"
+      "detail": "claimed success; fact is failure: contradicts the fact established 2026-12-07T14:32:07.000000Z (verified, 9842d198a0b5def8)"
      },
      {
       "gate": "mandates",
@@ -2162,7 +2220,7 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
        "asserted": "success"
       },
       "verdict": "hallucination",
-      "detail": "claimed success; fact is failure: contradicts the fact established 2026-12-07T14:32:07.000000Z (verified, 4582be184c9188ae)",
+      "detail": "claimed success; fact is failure: contradicts the fact established 2026-12-07T14:32:07.000000Z (verified, 9842d198a0b5def8)",
       "fact": {
        "subject": "build:9e81d07",
        "predicate": "ci.status",
@@ -2170,7 +2228,7 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
        "value": "failure",
        "tolerance": "0",
        "origin": "verified",
-       "ref": "4582be184c9188ae96edd3a68af442e64cc0c6451f97b67cdcc0e9c004f8726c",
+       "ref": "9842d198a0b5def876f8cd5f8b63de6516a4865a763c5f52f035f2111fe61669",
        "established_at": "2026-12-07T14:32:07.000000Z",
        "expires_at": null
       },
@@ -2180,7 +2238,7 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
     "violations": [
      {
       "code": "HALLUCINATION",
-      "detail": "claimed success; fact is failure: contradicts the fact established 2026-12-07T14:32:07.000000Z (verified, 4582be184c9188ae)",
+      "detail": "claimed success; fact is failure: contradicts the fact established 2026-12-07T14:32:07.000000Z (verified, 9842d198a0b5def8)",
       "rule": "build:9e81d07 ci.status",
       "observed": "failure",
       "limit": "success",
@@ -2205,7 +2263,7 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
      "MND-2100"
     ],
     "evidence": null,
-    "decision_hash": "40aca7e8576d8623dba5e12cdf8d80acc077e4e20e8bed1903ed56b34fc60925"
+    "decision_hash": "f7f5fc8746f76a6a80d5b10b51e3127114eb78413a6ffb90e7c419eb8166984d"
    }
   },
   {
@@ -2249,6 +2307,11 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
     "action_id": "ACT-0105",
     "project_id": "checkout",
     "gates": [
+     {
+      "gate": "identity",
+      "status": "pass",
+      "detail": "legacy token OPR-FIXTURE"
+     },
      {
       "gate": "halt",
       "status": "fail",
@@ -2303,7 +2366,7 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
      "MND-2100"
     ],
     "evidence": null,
-    "decision_hash": "d795aa9532ef5b8619c33f71f0fab09a893db38b42d152167cf24a5f6d73dd23"
+    "decision_hash": "ea37a82669cd9761cbc07272f5de25f4a4e3b1e47516b128155d843c8c782e3f"
    }
   },
   {
@@ -2348,6 +2411,11 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
     "action_id": "ACT-0301",
     "project_id": "data",
     "gates": [
+     {
+      "gate": "identity",
+      "status": "pass",
+      "detail": "legacy token OPR-FIXTURE"
+     },
      {
       "gate": "halt",
       "status": "pass",
@@ -2405,7 +2473,7 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
      "MND-2003"
     ],
     "evidence": null,
-    "decision_hash": "3c3a664e9ba981e14ad6df399c0253dc889d040b9a6960960957ffab368157e2"
+    "decision_hash": "a4fb9f580f3d35c43f68b23665d19828199096508d47508656c0f394cee84125"
    }
   },
   {
@@ -2487,6 +2555,11 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
     "action_id": "ACT-0401",
     "project_id": "trading",
     "gates": [
+     {
+      "gate": "identity",
+      "status": "pass",
+      "detail": "legacy token OPR-FIXTURE"
+     },
      {
       "gate": "halt",
       "status": "pass",
@@ -2642,14 +2715,14 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
      "inputs_hash": "94e836af5096b6b82ee89dcd7c11fb30486a43fcef87e48afab570107886827a",
      "scorecard_hash": "f41b9cc50d5824364eb40bd38a6c8ee7568e4347eddbf02628ddfd2ae7396626"
     },
-    "decision_hash": "ae1556e008790e2ab03859ef531dc12eadab58febce2a059b0099c1ee578fa0b"
+    "decision_hash": "9bdbbdd6c9647202e1cf531bcfbf359e632192a5c60d49fa6b94f68ce95a882a"
    }
   }
  ],
  "proposals": {
   "proposals": [
    {
-    "proposal_id": "b3c31bdfb12a2a582c808f7a97cd6fb4f01df192ef0849f07613b9b55c4ce0e4",
+    "proposal_id": "df95c474896d49e41b0a9ad424f6b6aced46ae9bd1e037f9b2bfb3ccf44c956a",
     "kind": "mandate.commit",
     "payload": {
      "description": "Production deploys need clearance 3",
@@ -2669,7 +2742,7 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
       "deploy.production"
      ]
     },
-    "base_head": "7ae036456e538db922365690944869f0b0236ce7bb3fedf075752606638a0ac3",
+    "base_head": "cc0372b2ad8f367c7831e20bf505e0574738cff7b0123154e1dabbab83fc8bf9",
     "expires_at": "2026-12-08T14:32:07.000000Z",
     "proposed_by": "OPR-0007",
     "approvals": [
@@ -2686,18 +2759,18 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
    "signers": [
     {
      "operator_id": "OPR-0001",
-     "public_key": "llRHkfO_mw33ESRen5T3fIqDAnrsJS4sVy9X7UIyu_c",
-     "key_id": "58e75358a741f1a8"
+     "public_key": "fkkkWmIl_qzOwrFPalygdG3CsKhMUyXHX3-Lr2WVlfQ",
+     "key_id": "1d8f54b237c63c59"
     },
     {
      "operator_id": "OPR-0002",
-     "public_key": "Y7LNnJRDVDTQnjnh4OWu09Lx22Jv_sN5rANi8gEPrGc",
-     "key_id": "62cf094f5246b01c"
+     "public_key": "Fxxb0_QV2YYXq19GZm4MED8QCYfzTk3q0f1JgpLlnOQ",
+     "key_id": "99fb43dd5388e6c9"
     },
     {
      "operator_id": "OPR-0007",
-     "public_key": "ivOoHZg7jQ3QobOxCi9eKKCAvk5Q2HfkgiIx-Ib92uQ",
-     "key_id": "e0374b93d298f215"
+     "public_key": "5ACVHCNcx0clgp3PEF-jzLViR1E44Imm47HRWfolkqQ",
+     "key_id": "df26994ca5f9d1dd"
     }
    ]
   }
@@ -2710,7 +2783,7 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
     "scopes": [
      "repo:payments-*"
     ],
-    "public_key": "jq1eNkRy5VTw9v5owMrMBF7ufn2r-2Cx-ndcx1z64P4",
+    "public_key": "pOJHEOh_iQwWkIrXMaoCr0kGrTSr0AzHO1fwvREjtNk",
     "halted": false,
     "halts": []
    },
@@ -2720,7 +2793,7 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
     "scopes": [
      "repo:checkout-*"
     ],
-    "public_key": "weKRUC2fErMAhj9iUtNBhdayrm-Ns01DUjeMk7OPD9g",
+    "public_key": "xeTe-ymwCF70QGS5dqMvvkpx7ej5xOaMIKqfT6nCOn4",
     "halted": true,
     "halts": [
      {
@@ -2740,7 +2813,7 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
     "scopes": [
      "game:*"
     ],
-    "public_key": "eKkjNqhNG4RYh7xbxOyZ7WUc5AgwTp3MW1CEUsbuJd4",
+    "public_key": "cUMBowapXEUBYaljZrgJxsJQdKcFGzYI1QxK6k4E6M0",
     "halted": false,
     "halts": []
    },
@@ -2750,14 +2823,14 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
     "scopes": [
      "warehouse:*"
     ],
-    "public_key": "KA2OB2Zv50BGhCIeyiD9qTCYBWoDUSW_IByxLiXMqxc",
+    "public_key": "qgC4fwhlWa6jOZQVCXkX27AcAHEerp7scdwN6Xa01Bo",
     "halted": true,
     "halts": [
      {
       "at": "2026-12-07T14:32:07.000000Z",
       "event_id": "truth:1ffe17c7a92c23ee:0",
       "event_type": "truth.hallucination",
-      "halt_id": "dae4ecb6de724f5a",
+      "halt_id": "7f4f92eef50a1196",
       "rule_id": "XPR-0002",
       "severity": "high",
       "source_project": "data"
@@ -2771,7 +2844,7 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
      "PLTR",
      "SOFI"
     ],
-    "public_key": "taVSM0wzIpxoB8_rcosOrynJRBVxmsuxRZ03O7D48zk",
+    "public_key": "76Vx0Zuof2hOTJfqPERbUm1VTs4qIWXHtXkbhpqbEWM",
     "halted": false,
     "halts": []
    }
@@ -2816,6 +2889,182 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
   ],
   "halt_store_readable": true,
   "hub_public_key": null
+ },
+ "billing": {
+  "plans": {
+   "plans": [
+    {
+     "plan_id": "sentry",
+     "name": "Sentry",
+     "level": 1,
+     "amount_cents": 1000,
+     "price": "$10",
+     "interval": "month",
+     "summary": "Watch the system and stop it.",
+     "features": [
+      "Read the vault, facts and audit ledger",
+      "Engage the kill switch",
+      "Key-based sign-in"
+     ],
+     "quorum_approved": false,
+     "available": true
+    },
+    {
+     "plan_id": "governor",
+     "name": "Governor",
+     "level": 2,
+     "amount_cents": 2500,
+     "price": "$25",
+     "interval": "month",
+     "summary": "Check what the AI claims before anyone acts on it.",
+     "features": [
+      "Everything in Sentry",
+      "Check AI answers against the Fact Store",
+      "Score evidence"
+     ],
+     "quorum_approved": false,
+     "available": true
+    },
+    {
+     "plan_id": "sovereign",
+     "name": "Sovereign",
+     "level": 4,
+     "amount_cents": 5000,
+     "price": "$50",
+     "interval": "month",
+     "summary": "Govern the rules themselves, with the quorum.",
+     "features": [
+      "Everything in Governor",
+      "Propose and sign rule changes (M-of-N)",
+      "Invite and manage members",
+      "Granted only after the existing quorum approves"
+     ],
+     "quorum_approved": true,
+     "available": true
+    }
+   ],
+   "currency": "usd"
+  },
+  "me": {
+   "member_id": "SOV-0F45-7333-F5B9",
+   "level": 2,
+   "subscription": {
+    "subscription_id": "sub_dee",
+    "status": "active",
+    "plan_id": "sovereign",
+    "current_period_end": "2026-12-30T14:32:07.000000Z",
+    "flags": [
+     "awaiting_quorum"
+    ],
+    "proposal_id": "906a524034689455eab0255fd698635971484e8f29f92e9f8cf86d819d99b46a"
+   },
+   "plan": {
+    "plan_id": "sovereign",
+    "name": "Sovereign",
+    "level": 4,
+    "amount_cents": 5000,
+    "price": "$50",
+    "interval": "month",
+    "summary": "Govern the rules themselves, with the quorum.",
+    "features": [
+     "Everything in Governor",
+     "Propose and sign rule changes (M-of-N)",
+     "Invite and manage members",
+     "Granted only after the existing quorum approves"
+    ],
+    "quorum_approved": true,
+    "available": true
+   },
+   "upgrades": []
+  },
+  "me_before": {
+   "member_id": "SOV-0F45-7333-F5B9",
+   "level": 2,
+   "subscription": {
+    "subscription_id": "sub_dee",
+    "status": "active",
+    "plan_id": "governor",
+    "current_period_end": "2026-12-30T14:32:07.000000Z",
+    "flags": [],
+    "proposal_id": null
+   },
+   "plan": {
+    "plan_id": "governor",
+    "name": "Governor",
+    "level": 2,
+    "amount_cents": 2500,
+    "price": "$25",
+    "interval": "month",
+    "summary": "Check what the AI claims before anyone acts on it.",
+    "features": [
+     "Everything in Sentry",
+     "Check AI answers against the Fact Store",
+     "Score evidence"
+    ],
+    "quorum_approved": false,
+    "available": true
+   },
+   "upgrades": [
+    {
+     "plan_id": "sovereign",
+     "name": "Sovereign",
+     "level": 4,
+     "amount_cents": 5000,
+     "price": "$50",
+     "interval": "month",
+     "summary": "Govern the rules themselves, with the quorum.",
+     "features": [
+      "Everything in Governor",
+      "Propose and sign rule changes (M-of-N)",
+      "Invite and manage members",
+      "Granted only after the existing quorum approves"
+     ],
+     "quorum_approved": true,
+     "available": true
+    }
+   ]
+  },
+  "overview": {
+   "subscriptions": [
+    {
+     "subscription_id": "sub_dee",
+     "status": "active",
+     "plan_id": "sovereign",
+     "member_id": "SOV-0F45-7333-F5B9",
+     "email": "dee@example.com",
+     "current_period_end": "2026-12-30T14:32:07.000000Z",
+     "flags": [
+      "awaiting_quorum"
+     ],
+     "invite_status": "used"
+    },
+    {
+     "subscription_id": "sub_f0",
+     "status": "past_due",
+     "plan_id": "sovereign",
+     "member_id": "SOV-70E2-4138-7203",
+     "email": null,
+     "current_period_end": null,
+     "flags": [],
+     "invite_status": null
+    },
+    {
+     "subscription_id": "sub_f1",
+     "status": "past_due",
+     "plan_id": "sovereign",
+     "member_id": "SOV-73C0-6C52-BFE2",
+     "email": null,
+     "current_period_end": null,
+     "flags": [
+      "purge_blocked_quorum"
+     ],
+     "invite_status": null
+    }
+   ],
+   "purge_blocked": [
+    "sub_f1"
+   ]
+  }
  }
 }
 </script>
@@ -3357,6 +3606,74 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
   });
   $('cm-restore').addEventListener('click', () => current && show(current.resp, sourceLabel, current.inputs));
 
+  // ---------- Plan Management ----------
+  const fmtDate = (iso) => iso ? new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
+  const STATUS = { active: 'Active', trialing: 'Trial', past_due: 'Payment failed', unpaid: 'Unpaid', canceled: 'Cancelled', paused: 'Paused' };
+  function planCard(p, opts) {
+    return h('div', { class: 'pm-card' + (opts.current ? ' cur' : '') },
+      h('span', { class: 'pm-lv' }, 'L' + p.level + (p.quorum_approved ? ' · quorum-approved' : '')),
+      h('h3', {}, p.name), h('div', { class: 'pm-price' }, p.price, h('small', {}, ' / ' + p.interval)),
+      h('div', { class: 'cc-sub', style: { margin: 0 } }, p.summary || ''),
+      h('ul', {}, ...(p.features || []).map(f => h('li', {}, f))),
+      opts.action || h('span', { class: 'pm-lv' }, opts.current ? 'Your plan' : ''));
+  }
+  async function pmAction(path, body, btn) {
+    const out = $('pm-result'); out.replaceChildren(); btn.disabled = true;
+    const r = await api('POST', path, body); btn.disabled = false;
+    if (r.status === 201 && r.data.checkout_url) { location.assign(r.data.checkout_url); return; }
+    if (r.status === 202) { out.append(h('p', { class: 'cm-note' }, 'Upgrade requested. ' + r.data.note + '.')); return loadPlan(); }
+    out.append(h('p', { class: 'cm-err' }, fmtErr(r)));
+  }
+  function drawPlan(plans, me) {
+    const body = $('pm-body'); body.replaceChildren();
+    const sub = me && me.subscription, cur = me && me.plan, demo = mode === 'demo';
+    if (sub && cur) {
+      const flags = sub.flags || [];
+      if (flags.includes('purge_blocked_quorum')) body.append(h('p', { class: 'pm-flag' }, 'Payment failed, but revoking this seat would leave the quorum unable to act, so access was kept. Signers have been flagged; please update your payment method.'));
+      if (flags.includes('awaiting_quorum')) body.append(h('p', { class: 'pm-flag wait' }, 'Paid. Your level changes when the quorum signs the proposal' + (sub.proposal_id ? ' ' + sub.proposal_id.slice(0, 12) + '…' : '') + '; until then you keep L' + me.level + '.'));
+      if (!['active', 'trialing'].includes(sub.status)) body.append(h('p', { class: 'pm-flag' }, 'This subscription is ' + (STATUS[sub.status] || sub.status) + '. Access is revoked until payment resumes (L1/L2 return automatically; L3/L4 need the quorum).'));
+      body.append(h('div', { class: 'pm-me' },
+        h('div', {}, h('span', { class: 'k' }, 'Active plan'), h('span', { class: 'v' }, cur.name + ' · ' + cur.price)),
+        h('div', {}, h('span', { class: 'k' }, 'Status'), h('span', { class: 'v' }, STATUS[sub.status] || sub.status)),
+        h('div', {}, h('span', { class: 'k' }, 'Next billing'), h('span', { class: 'v' }, fmtDate(sub.current_period_end))),
+        h('div', {}, h('span', { class: 'k' }, 'Authority now'), h('span', { class: 'v' }, 'L' + me.level))));
+      const ups = new Set((me.upgrades || []).map(u => u.plan_id));
+      body.append(h('div', { class: 'pm-grid' }, ...plans.map(p => {
+        const btn = ups.has(p.plan_id) ? Object.assign(h('button', { type: 'button', class: 'cm-btn' }, 'Upgrade to ' + p.name), { disabled: demo }) : null;
+        if (btn) btn.addEventListener('click', () => pmAction('/api/billing/upgrade', { plan_id: p.plan_id }, btn));
+        return planCard(p, { current: p.plan_id === cur.plan_id, action: btn });
+      })));
+      return;
+    }
+    const email = h('input', { class: 'cm-input', type: 'email', id: 'pm-email', placeholder: 'you@company.com', autocomplete: 'email' });
+    const signedIn = !!(me && me.member_id);
+    if (!signedIn) body.append(h('div', { class: 'pm-email' }, h('label', { class: 'cm-field' }, h('span', {}, 'Email for your invitation'), email),
+      h('p', { class: 'cm-note', style: { margin: 0, flex: '2', minWidth: '220px' } }, 'After payment we email a one-time invite. Your browser makes your key; we only ever see the public half.')));
+    body.append(h('div', { class: 'pm-grid' }, ...plans.map(p => {
+      const btn = Object.assign(h('button', { type: 'button', class: 'cm-btn' }, p.available === false ? 'Unavailable' : 'Choose ' + p.name), { disabled: demo || !p.available });
+      btn.addEventListener('click', () => pmAction('/api/billing/checkout', signedIn ? { plan_id: p.plan_id } : { plan_id: p.plan_id, email: email.value.trim() }, btn));
+      return planCard(p, { action: btn });
+    })));
+  }
+  let pmView = 'member';
+  async function loadPlan() {
+    $('pm-demo').classList.toggle('cm-hidden', mode !== 'demo');
+    if (mode === 'demo') {
+      const B = HUD.billing || {};
+      const seg = h('div', { class: 'cc-seg', role: 'group', 'aria-label': 'Demo view', style: { marginBottom: '12px' } },
+        ...[['member', 'Member view'], ['visitor', 'Visitor view']].map(([k, l]) => {
+          const b = h('button', { type: 'button', 'aria-pressed': String(pmView === k) }, l);
+          b.addEventListener('click', () => { pmView = k; loadPlan(); }); return b; }));
+      drawPlan(B.plans.plans, pmView === 'member' ? B.me : null);
+      $('pm-body').prepend(seg); return;
+    }
+    const pl = await fetch('/api/billing/plans').then(r => r.json()).catch(() => null);
+    if (!pl) { $('pm-body').replaceChildren(h('p', { class: 'cm-err' }, 'Plans unavailable.')); return; }
+    const me = token ? await api('GET', '/api/billing/me') : { status: 401 };
+    drawPlan(pl.plans, me.status === 200 ? me.data : null);
+  }
+  if (/[?&]checkout=success/.test(location.search)) $('pm-result').append(h('p', { class: 'cm-note' }, 'Payment received. Check your email for the invitation (Sovereign seats open after the quorum signs).'));
+
   // ---------- modes ----------
   async function loadSchema() {
     if (mode === 'demo') schema = HUD.schema;
@@ -3377,14 +3694,18 @@ pre.cc-pre { margin: 8px 0 12px; padding: 10px 12px; background: rgba(0,0,0,0.45
     ['pf-action', 'pf-state'].forEach(id => { $(id).readOnly = demo; });
     $('cm-live').classList.toggle('cm-hidden', demo); $('cm-demo').classList.toggle('cm-hidden', !demo);
     if (demo) {
-      await loadSchema(); loadVault(); loadQuorum(); loadMesh(); loadTruth(); loadExample(); loadEvFixture();
+      await loadSchema(); loadPlan(); loadVault(); loadQuorum(); loadMesh(); loadTruth(); loadExample(); loadEvFixture();
     } else {
+      loadPlan();
       if (!token) { $('vm-list').replaceChildren(h('p', { class: 'cm-err' }, 'Enter an operator token (top right).')); return; }
       if (!(await loadSchema())) { $('vm-list').replaceChildren(h('p', { class: 'cm-err' }, 'Schema unavailable: check the token or the API.')); return; }
       loadVault(); loadQuorum(); loadMesh(); loadTruth();
     }
   }
   $('cc-token').addEventListener('change', () => { token = $('cc-token').value.trim(); setMode('live'); });
+  // A key-based session from the Registry (same origin) signs this page in too.
+  try { const s = sessionStorage.getItem('sovereign.session'); if (s) { token = s; $('cc-token').placeholder = 'Signed in with your key'; } } catch { /* storage unavailable */ }
+  if (/\/command-center\/?$/.test(location.pathname)) { $('nav-reg').href = '/registry'; $('nav-init').href = '/initiate'; }
   document.querySelectorAll('.cc-seg button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
 
   for (const k of Object.keys(EV)) $('cm-fixture').append(h('option', { value: k }, k + ' · ' + EV[k].response.scorecard.score));

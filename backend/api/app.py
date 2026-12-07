@@ -13,7 +13,7 @@ from typing import Any
 
 from pathlib import Path
 
-from fastapi import Body, FastAPI, Header
+from fastapi import Body, FastAPI, Header, Request
 from fastapi.responses import FileResponse, JSONResponse
 
 from .service import Config, SovereignService
@@ -70,6 +70,88 @@ def create_app(service: SovereignService | None = None) -> FastAPI:
     @app.get("/api/truth/log")
     def truth_log(limit: int = 100, authorization: str | None = Header(None)):
         return reply(svc.truth_log(_token(authorization), limit))
+
+    # -- Identity Suite --------------------------------------------------------------
+    @app.post("/api/identity/invites")
+    def identity_invite(body: dict = Body(...), authorization: str | None = Header(None)):
+        return reply(svc.identity_invite(_token(authorization), body))
+
+    @app.post("/api/identity/inspect")  # the invite token is the credential
+    def identity_inspect(body: dict = Body(...)):
+        return reply(svc.identity_inspect(body))
+
+    @app.post("/api/identity/register")  # invite token + proof of key possession
+    def identity_register(body: dict = Body(...)):
+        return reply(svc.identity_register(body))
+
+    @app.post("/api/identity/challenge")
+    def identity_challenge(body: dict = Body(...)):
+        return reply(svc.identity_challenge(body))
+
+    @app.post("/api/identity/login")
+    def identity_login(body: dict = Body(...)):
+        return reply(svc.identity_login(body))
+
+    @app.post("/api/identity/logout")
+    def identity_logout(authorization: str | None = Header(None)):
+        return reply(svc.identity_logout(_token(authorization)))
+
+    @app.get("/api/identity/whoami")
+    def identity_whoami(authorization: str | None = Header(None)):
+        return reply(svc.identity_whoami(_token(authorization)))
+
+    @app.get("/api/identity/members")
+    def identity_members(authorization: str | None = Header(None)):
+        return reply(svc.identity_members(_token(authorization)))
+
+    @app.post("/api/identity/level")
+    def identity_level(body: dict = Body(...), authorization: str | None = Header(None)):
+        return reply(svc.identity_level(_token(authorization), body))
+
+    @app.post("/api/identity/revoke")
+    def identity_revoke(body: dict = Body(...), authorization: str | None = Header(None)):
+        return reply(svc.identity_revoke(_token(authorization), body))
+
+    @app.get("/api/identity/members/{member_id}/audit")
+    def identity_member_audit(member_id: str, authorization: str | None = Header(None)):
+        return reply(svc.identity_member_audit(_token(authorization), member_id))
+
+    # -- Commercialization Layer ---------------------------------------------------
+    @app.get("/api/billing/plans")
+    def billing_plans():
+        return reply(svc.billing_plans())
+
+    @app.post("/api/billing/checkout")
+    def billing_checkout(body: dict = Body(...), authorization: str | None = Header(None)):
+        return reply(svc.billing_checkout(_token(authorization), body))
+
+    @app.post("/api/billing/webhook")  # authenticated by the Stripe-Signature header over the raw body
+    async def billing_webhook(request: Request):
+        return reply(svc.billing_webhook(await request.body(), request.headers.get("stripe-signature")))
+
+    @app.get("/api/billing/me")
+    def billing_me(authorization: str | None = Header(None)):
+        return reply(svc.billing_me(_token(authorization)))
+
+    @app.post("/api/billing/upgrade")
+    def billing_upgrade(body: dict = Body(...), authorization: str | None = Header(None)):
+        return reply(svc.billing_upgrade(_token(authorization), body))
+
+    @app.get("/api/billing/overview")
+    def billing_overview(authorization: str | None = Header(None)):
+        return reply(svc.billing_overview(_token(authorization)))
+
+    @app.get("/id-core.js")
+    def id_core():
+        return FileResponse(FRONTEND / "id-core.js", media_type="text/javascript")
+
+    @app.get("/initiate")
+    def initiate_page():
+        return FileResponse(FRONTEND / "initiation.html", media_type="text/html")
+
+    @app.get("/registry")
+    def registry_page():
+        return FileResponse(FRONTEND / "registry.html", media_type="text/html")
 
     @app.get("/api/mesh")
     def mesh_status(authorization: str | None = Header(None)):

@@ -487,8 +487,8 @@ def test_preflight_runs_every_gate_and_records_nothing(env):
                                                  "state": {**GOOD_STATE, "logic": {"verification_score": "70",
                                                                                    "contradiction_count": 0}}}})
     assert status == 200 and out["approved"] is False
-    assert [g["gate"] for g in out["gates"]] == ["halt", "vault", "action", "state", "evidence", "truth", "mandates"]
-    assert [g["status"] for g in out["gates"]] == ["pass", "pass", "pass", "pass", "skip", "skip", "fail"]
+    assert [g["gate"] for g in out["gates"]] == ["identity", "halt", "vault", "action", "state", "evidence", "truth", "mandates"]
+    assert [g["status"] for g in out["gates"]] == ["pass", "pass", "pass", "pass", "pass", "skip", "skip", "fail"]
     assert len(svc.audit.entries()) == before and act.executed == []
 
 

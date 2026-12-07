@@ -8,6 +8,7 @@
                                                   write the genesis quorum policy; prints the anchor hash
   python -m backend.cli sign --key opr-0007.pem --proposal <proposal_id>      sign a proposal
   python -m backend.cli sign-event --key project.pem --event event.json       sign a mesh event
+  python -m backend.cli invite --level 4 --note "founding member"             founding invites, before quorum-init
   python -m backend.cli verify                    verify vault and audit chains
   python -m backend.cli status                    print halt state and vault head
 """
@@ -43,6 +44,10 @@ def main(argv: list[str] | None = None) -> int:
     sg = sub.add_parser("sign")
     sg.add_argument("--key", required=True)
     sg.add_argument("--proposal", required=True)
+    iv = sub.add_parser("invite")
+    iv.add_argument("--level", type=int, choices=[1, 2, 3, 4], required=True)
+    iv.add_argument("--note", default="")
+    iv.add_argument("--ttl-hours", type=int, default=72)
     se = sub.add_parser("sign-event")
     se.add_argument("--key", required=True)
     se.add_argument("--event", required=True, help="path to the event JSON")
@@ -92,10 +97,15 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"genesis_seq": e.seq, "genesis_anchor": e.hash,
                           "next": "set SOVEREIGN_GENESIS_ANCHOR to genesis_anchor on every Hub and verifier"}))
         return 0
+    if args.cmd == "invite":
+        tok, inv = svc.members.bootstrap_invite(args.level, args.note, args.ttl_hours * 3600)
+        print(json.dumps({"invite_token": tok, "invite_id": inv["invite_id"], "level": args.level,
+                          "expires_at": inv["expires_at"], "next": "open /initiate and paste the token"}))
+        return 0
     if args.cmd == "verify":
-        v, a = svc.vault.verify(), svc.audit.verify()
-        print(json.dumps({"vault_verified": v, "audit_verified": a}))
-        return 0 if (v and a) else 2
+        v, a, i, f = svc.vault.verify(), svc.audit.verify(), svc.members.verify(), svc.facts.verify()
+        print(json.dumps({"vault_verified": v, "audit_verified": a, "identity_verified": i, "facts_verified": f}))
+        return 0 if (v and a and i and f) else 2
     if args.cmd == "status":
         print(json.dumps({"system_halt": svc.halt.state(), "vault_head": svc.vault.head()}, indent=2))
         return 0
