@@ -68,7 +68,7 @@ h2 { font: 600 clamp(28px, 3.6vw, 40px)/1.08 var(--sans); letter-spacing: -.01em
     <a class="brand" href="#top">GIVEME2STUDIOS <span>· SOVEREIGN HUB</span></a>
     <div class="nav-links">
       <a href="#ledger">Ledger</a><a href="#gates">Checklist</a><a href="#audit">Run an audit</a>
-      <a href="#vault">Cold Vault</a><a href="#boundary">What it proves</a><a href="#access">Access</a>
+      <a href="#vault">Cold Vault</a><a href="#boundary">What it proves</a><a href="#ecosystem">Ecosystem</a><a href="#access">Access</a>
     </div>
     <span class="head-chip" id="head-chip" title="Head of the Cold Vault shown on this page, recomputed in your browser"><span class="lbl">VAULT HEAD </span><b id="head-hash">verifying…</b></span>
   </div>
@@ -359,6 +359,41 @@ h1 em { font-style: normal; color: var(--gold); }
         <li>Market data is honest. A hash proves which number was used, not that the number was true.</li>
         <li>Head hashes are anchored outside the operators' reach.</li>
       </ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ECOSYSTEM ============ -->
+<style>
+.eco-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-top: 36px; }
+.eco-card { background: var(--panel); border: 1px solid var(--edge); padding: 24px; position: relative; transition: border-color .2s; cursor: default; }
+.eco-card:hover { border-color: var(--gold-dim); }
+.eco-card h3 { font: 600 16px/1.2 var(--sans); margin: 0 0 10px; color: var(--ink); }
+.eco-card p { font-size: 14px; color: var(--muted); margin: 0 0 20px; line-height: 1.5; }
+.eco-card .tool-link { font: 600 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--gold); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.eco-card .tool-link:hover { color: var(--ink); }
+.eco-card .badge { position: absolute; top: 24px; right: 24px; font: 10px/1 var(--mono); color: var(--dim); border: 1px solid var(--line2); padding: 2px 6px; border-radius: 2px; }
+</style>
+<section class="band" id="ecosystem" aria-labelledby="eco-h">
+  <div class="wrap">
+    <p class="kicker">The Sovereign Ecosystem</p>
+    <h2 id="eco-h">Beyond Trading. Deterministic Utilities.</h2>
+    <p class="lede">The Architecture of Certainty extends to the entire financial workflow. We build the hardened tools that replace human error with mathematical proof.</p>
+    <div class="eco-grid">
+      <!-- Bookkeeping Suite Entry -->
+      <div class="eco-card">
+        <span class="badge">UTILITY</span>
+        <h3>Sovereign Bookkeeping Suite</h3>
+        <p>Deterministic financial verification for professional bookkeepers. Prove data integrity to the cent with a Sovereign Close Certificate. 100% local, zero-retention.</p>
+        <a href="/bookkeeping" class="tool-link">Launch Utility →</a>
+      </div>
+      <!-- Placeholder for next tool -->
+      <div class="eco-card" style="opacity: 0.5; filter: grayscale(1);">
+        <span class="badge">COMING SOON</span>
+        <h3>Sovereign Tax Auditor</h3>
+        <p>Automated, deterministic tax compliance verification. Cross-reference ledger entries against statutory rules in a sealed vault.</p>
+        <span class="tool-link" style="cursor:not-allowed">Locked</span>
+      </div>
     </div>
   </div>
 </section>
@@ -813,7 +848,6 @@ footer .wrap { display: flex; gap: 20px; flex-wrap: wrap; justify-content: space
   ['opt-halt', 'opt-drift'].forEach(i => $(i).addEventListener('change', () => runAudit($('tk').value)));
 
   // ---------- access form ----------
-  // Set to your intake endpoint (POST, JSON). Left empty, the form says so instead of pretending to send.
   const ACCESS_ENDPOINT = '';
   $('access-form').addEventListener('submit', async e => {
     e.preventDefault(); const f = e.target, msg = $('form-msg');
